@@ -1,0 +1,49 @@
+using Sticky.Core;
+int bad = 0;
+void Test(string name, Action a) { try { a(); Console.WriteLine("pass  " + name); } catch (Exception e) { bad++; Console.WriteLine("FAIL  " + name + ": " + e.Message); } }
+void Eq<T>(T want, T got, string what = "") { if (!Equals(want, got)) throw new Exception($"{what} wanted {want}, got {got}"); }
+var A = new StickInfo("A", "AAA", "G:\\", "H:\\", false); var B = A with { Key = "B", Serial = "BBB", CdRoot = "I:\\", DataRoot = "J:\\" };
+
+Test("correct password unlocks once", () => { var f = new Fake(A); f.Pump(5); Eq(1, f.Submits); Eq(StickState.Unlocked, f.State("A")); Eq(0, f.Rec("A").Failures); });
+Test("each re-plug unlocks again", () => { var f = new Fake(A); f.Pump(3); f.Unplug("A"); f.Pump(1); f.Plug(A); f.Pump(3); Eq(2, f.Submits); Eq(StickState.Unlocked, f.State("A")); });
+Test("wrong password: one submission across 12 re-plugs", () => { var f = new Fake(A) { Right = false }; for (int i = 0; i < 12; i++) { f.Pump(4); f.Unplug("A"); f.Pump(1); f.Plug(A); } f.Pump(3); Eq(1, f.Submits); Eq(StickState.Paused, f.State("A")); });
+Test("pause survives restart", () => { var p = Path.GetTempFileName(); File.Delete(p); var f = new Fake(A) { Right = false }; f.Build(p); f.Pump(3); f.Build(p); f.Pump(5); Eq(1, f.Submits); Eq(StickState.Paused, f.State("A")); });
+Test("crash after submit still counts", () => { var p = Path.GetTempFileName(); File.Delete(p); var f = new Fake(A) { CrashAfterSubmit = true }; f.Build(p); f.Pump(3); f.CrashAfterSubmit = false; f.Build(p); f.Pump(5); Eq(1, f.Submits); });
+Test("manual retries stop at the cap", () => { var f = new Fake(A) { Right = false }; f.Pump(3); for (int i = 0; i < 20; i++) { f.M.RequestUnlock("A"); f.Pump(2); } Eq(StickManager.MaxFailures, f.Submits); });
+Test("changing password cannot bypass the cap", () => { var f = new Fake(A) { Right = false }; for (int i = 0; i < 20; i++) { f.M.SetPassword("Abc123" + i); f.Pump(3); } Eq(StickManager.MaxFailures, f.Submits); });
+Test("success in Kingston's window clears the count", () => { var f = new Fake(A) { Right = false }; f.Pump(3); f.Open("A"); f.Pump(1); Eq(0, f.Rec("A").Failures); Eq(StickState.Unlocked, f.State("A")); });
+Test("no submission if the failure can't be recorded", () => { var d = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString()); File.WriteAllText(d, ""); var f = new Fake(A); f.Build(Path.Combine(d, "s.json")); f.Pump(4); Eq(0, f.Submits); });
+Test("unknown launcher never gets the password until trusted", () => { var f = new Fake(A) { Print = "other" }; f.Pump(5); Eq(0, f.Calls); Eq(StickState.NeedsTrust, f.State("A")); f.M.Trust("A"); f.Pump(2); Eq(1, f.Submits); });
+Test("auto-unlock off means no tries", () => { var f = new Fake(A); f.M.AutoUnlock = false; f.Pump(5); Eq(0, f.Calls); f.M.RequestUnlock("A"); f.Pump(2); Eq(1, f.Submits); });
+Test("locked by the user: not reopened", () => { var f = new Fake(A); f.Pump(3); f.Close("A"); f.Pump(5); Eq(1, f.Submits); Eq(StickState.Locked, f.State("A")); });
+Test("a one-scan blip changes nothing", () => { var f = new Fake(A, B); f.Pump(4); f.Blink(); f.M.Refresh(); f.Blink(); f.Pump(4); Eq(2, f.Submits); Eq(StickState.Unlocked, f.State("A")); Eq(0, f.Removed); });
+Test("sticks locked by a neighbour's re-plug are unlocked again, once", () => { var f = new Fake(A, B); f.Pump(4); for (int i = 1; i <= 3; i++) { f.Unplug("B"); f.Pump(3); f.Plug(B); f.Close("A"); f.Pump(5); Eq(i == 1 ? StickState.Unlocked : StickState.Locked, f.State("A")); Eq(StickState.Unlocked, f.State("B")); } Eq(6, f.Submits); });
+Test("two sticks, one failing, stay independent", () => { var f = new Fake(A, B) { WrongFor = "B" }; f.Pump(6); Eq(StickState.Unlocked, f.State("A")); Eq(StickState.Paused, f.State("B")); Eq(2, f.Submits); });
+Test("no window is not counted as a failure, nor retried by itself", () => { var f = new Fake(A) { NoWindow = true }; f.Pump(6); Eq(1, f.Calls); Eq(0, f.Rec("A").Failures); Eq(StickState.Problem, f.State("A")); });
+Test("new stick: setup by hand, then recognised", () => { var f = new Fake(A) { Setup = true }; f.Pump(5); Eq(StickState.NeedsSetup, f.State("A")); f.Open("A"); f.Pump(1); Eq(StickState.Unlocked, f.State("A")); Eq(0, f.Submits); });
+Test("no password saved: no tries", () => { var f = new Fake(A) { Pw = null }; f.Build(null); f.Pump(4); Eq(0, f.Calls); f.M.SetPassword("Abc123"); f.Pump(3); Eq(1, f.Submits); });
+Test("password rules match the manual", () => { Eq(null, PasswordRules.Problem("Bob411")); Eq(null, PasswordRules.Problem("ABC$123")); Eq(false, PasswordRules.Problem("abcdef1") == null); Eq(false, PasswordRules.Problem("Ab1") == null); });
+Test("requirements: right advice for each WSL state", () => { Eq("wsl --install", Needs.Wsl(null, false).Command); Eq("wsl --update", Needs.Wsl(null, true).Command); Eq("wsl --install -d Ubuntu", Needs.Wsl("3.0.1", false).Command); Eq(Needs.MdadmCommand, Needs.Wsl("3.0.1", true).Command); foreach (var n in new[] { Needs.Wsl(null, false), Needs.Wsl(null, true), Needs.Wsl("3", false) }) Eq(NeedState.Optional, n.State); Eq(NeedState.Missing, Needs.Letters(1).State); Eq(NeedState.Ok, Needs.Windows(new(10, 0, 19045), true).State); });
+VaultTests.Run(Test);
+Console.WriteLine(bad == 0 ? "All passed" : bad + " failed"); return bad;
+
+class Fake : IStickScanner, IUnlocker, ILauncherTrust, IPasswordStore
+{
+    readonly Dictionary<string, StickInfo> _in = new(); Settings _s = null!; public StickManager M = null!;
+    public bool Right = true, CrashAfterSubmit, NoWindow, Setup; public string? WrongFor, Pw = "Abc123", Print = StickManager.KnownLauncher; public int Submits, Calls;
+    public Fake(params StickInfo[] s) { foreach (var i in s) Plug(i); Build(null); }
+    public void Build(string? path) { _s = new Settings(path); M = new StickManager(this, this, this, this, _s); }
+    public void Pump(int n) { for (int i = 0; i < n; i++) { M.Refresh(); while (M.ProcessNext()) { } } }
+    public void Plug(StickInfo i) => _in[i.Key] = i; public void Unplug(string k) => _in.Remove(k);
+    public void Open(string k) => _in[k] = _in[k] with { DataReady = true, SizeBytes = 1 }; public void Close(string k) => _in[k] = _in[k] with { DataReady = false };
+    public StickState State(string k) => M.Snapshot().First(x => x.Stick.Info.Key == k).Stick.State; public StickRecord Rec(string k) => _s.For(k);
+    public IReadOnlyList<StickInfo> Scan() => _blink ? [] : _in.Values.ToList();
+    public UnlockOutcome Unlock(StickInfo s, string p, int n, Func<bool> u, Action before)
+    {
+        Calls++; if (NoWindow) return new(UnlockKind.NoWindow, "none"); if (Setup) return new(UnlockKind.NeedsSetup, "new");
+        before(); Submits++; if (CrashAfterSubmit) throw new Exception("crash");
+        if (!Right || WrongFor == s.Key) return new(UnlockKind.Rejected, "no", 9); Open(s.Key); return new(UnlockKind.Unlocked);
+    }
+    public int Removed; bool _blink; public void Blink() => _blink = !_blink; public void StickRemoved(string k) => Removed++; public string? Fingerprint(StickInfo s) => Print;
+    public string? Load() => Pw; public void Save(string p) => Pw = p; public void Delete() => Pw = null;
+}

@@ -1,0 +1,37 @@
+using Sticky.Core; using Sticky.Windows; using System.Diagnostics;
+// Run on Windows (or Wine) with the folder of mock launcher files as the only argument.
+var dir = args[0].TrimEnd('\\') + "\\"; int bad = 0;
+void Clean() { foreach (var p in Process.GetProcessesByName("DT5000Svc")) { p.Kill(); p.WaitForExit(); } foreach (var f in new[] { "submits.txt", "unlocked.flag", "setup.flag", "linger.flag" }) File.Delete(dir + f); }
+void Case(string name, string pw, UnlockKind want, int submits, int? left = null, Action? prep = null, int locked = 1)
+{
+    Clean(); prep?.Invoke(); int recorded = 0;
+    var o = new LauncherUnlocker { ResultTimeout = TimeSpan.FromSeconds(8), WindowTimeout = TimeSpan.FromSeconds(12) }
+        .Unlock(new("k", "s1", dir, null, false), pw, locked, () => File.Exists(dir + "unlocked.flag"), () => recorded++);
+    int n = File.Exists(dir + "submits.txt") ? File.ReadAllText(dir + "submits.txt").Length : 0;
+    bool ok = o.Kind == want && n == submits && recorded == submits && o.AttemptsLeft == left; if (!ok) bad++;
+    Console.WriteLine($"{(ok ? "pass" : "FAIL")}  {name}: {o} submits={n} recorded={recorded}");
+}
+void Start() { Process.Start(dir + "DT5000_Launcher.exe")!.WaitForExit(); Thread.Sleep(1500); }
+Case("right password", "Bob411", UnlockKind.Unlocked, 1);
+Case("wrong password", "Wrong99!", UnlockKind.Rejected, 1, 9);
+Case("new stick shows setup", "Bob411", UnlockKind.NeedsSetup, 0, prep: () => File.WriteAllText(dir + "setup.flag", ""));
+Case("window already open, one stick", "Bob411", UnlockKind.Unlocked, 1, prep: Start);
+Case("window already open, two sticks", "Bob411", UnlockKind.Ambiguous, 0, prep: Start, locked: 2);
+File.Move(dir + "DT5000.zip", dir + "good.zip"); File.Move(dir + "other.zip", dir + "DT5000.zip");
+Case("impostor login program", "Bob411", UnlockKind.Error, 0);
+File.Move(dir + "DT5000.zip", dir + "other.zip"); File.Move(dir + "good.zip", dir + "DT5000.zip");
+Clean();
+// What happened on real sticks: the app is restarted, a stick is pulled out, and Kingston's old helper is still running when it comes back.
+{
+    Clean(); File.WriteAllText(dir + "linger.flag", ""); Directory.CreateDirectory(dir + "temp\\s2"); File.Copy(dir + "temp\\s1\\DT5000Svc.exe", dir + "temp\\s2\\DT5000Svc.exe", true);
+    UnlockOutcome Go() => new LauncherUnlocker { ResultTimeout = TimeSpan.FromSeconds(8), WindowTimeout = TimeSpan.FromSeconds(12) }.Unlock(new("k", "s1", dir, null, false), "Bob411", 1, () => File.Exists(dir + "unlocked.flag"), () => { });
+    var one = Go(); int old = Process.GetProcessesByName("DT5000Svc").Single().Id; File.Move(dir + "linger.flag", dir + "x.flag");
+    using var other = Process.Start(dir + "temp\\s2\\DT5000Svc.exe", dir + "temp\\s2")!; Thread.Sleep(1500); foreach (var h in Native.TopWindows()) { Native.GetWindowThreadProcessId(h, out uint o); if (o == other.Id) Native.ShowWindow(h, 0); } // another stick's helper, hidden as usual
+    File.Delete(dir + "unlocked.flag"); var two = Go(); File.Delete(dir + "x.flag");
+    bool ok = one.Kind == UnlockKind.Unlocked && two.Kind == UnlockKind.Unlocked && !other.HasExited && Process.GetProcesses().All(p => p.Id != old); if (!ok) bad++;
+    Console.WriteLine($"{(ok ? "pass" : "FAIL")}  stick comes back while its old helper is still running: {one.Kind}, {two.Kind}, other stick's helper {(other.HasExited ? "was closed" : "left alone")}");
+    if (!other.HasExited) other.Kill(); Clean();
+}
+var c = new CredentialStore("StickyTest"); c.Save("Pä$$1"); bool cred = c.Load() == "Pä$$1"; c.Delete(); cred &= c.Load() == null; if (!cred) bad++;
+Console.WriteLine((cred ? "pass" : "FAIL") + "  credential store round trip");
+Console.WriteLine(new StickScanner().Scan().Count + " sticks scanned without error\n" + (bad == 0 ? "All passed" : bad + " failed")); return bad;

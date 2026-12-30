@@ -1,0 +1,42 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Sticky.UI.App" RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark" Accent="#F2B84B" RegionColor="#0F1216" ErrorText="#FF7A7A" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <Style Selector="Button.quiet">
+      <Setter Property="Background" Value="#232932"/><Setter Property="Foreground" Value="#E8EBEF"/>
+      <Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="14,8"/><Setter Property="FontWeight" Value="Medium"/>
+    </Style>
+    <Style Selector="Button.main">
+      <Setter Property="Background" Value="#F2B84B"/><Setter Property="Foreground" Value="#1A1408"/>
+      <Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="14,8"/><Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Button.main:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#FFCB66"/><Setter Property="Foreground" Value="#1A1408"/></Style>
+    <Style Selector="Button.main:pressed /template/ ContentPresenter"><Setter Property="Background" Value="#D9A038"/><Setter Property="Foreground" Value="#1A1408"/></Style>
+    <Style Selector="Button.danger">
+      <Setter Property="Background" Value="#33232A"/><Setter Property="Foreground" Value="#FFA3A3"/>
+      <Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="14,8"/><Setter Property="FontWeight" Value="Medium"/>
+    </Style>
+    <Style Selector="Button.danger:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#4A2C33"/><Setter Property="Foreground" Value="#FFC0C0"/></Style>
+    <Style Selector="Border.card"><Setter Property="Background" Value="#181D24"/><Setter Property="BorderBrush" Value="#29303A"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="14"/><Setter Property="Padding" Value="18,15"/><Setter Property="Margin" Value="0,0,0,12"/></Style>
+    <Style Selector="RadioButton.tab">
+      <Setter Property="Foreground" Value="#B4BDC9"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><ControlTemplate>
+        <Border Name="Back" Background="Transparent" CornerRadius="8" Padding="15,8"><ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"/></Border>
+      </ControlTemplate></Setter>
+    </Style>
+    <Style Selector="RadioButton.tab:pointerover /template/ Border#Back"><Setter Property="Background" Value="#1B2028"/></Style>
+    <Style Selector="RadioButton.tab:checked /template/ Border#Back"><Setter Property="Background" Value="#2A313C"/></Style>
+    <Style Selector="RadioButton.tab:checked"><Setter Property="Foreground" Value="#FFFFFF"/></Style>
+    <Style Selector="RadioButton.tab:focus-visible /template/ Border#Back"><Setter Property="BorderBrush" Value="#F2B84B"/><Setter Property="BorderThickness" Value="2"/></Style>
+    <Style Selector="TextBlock.dim"><Setter Property="Foreground" Value="#9BA5B3"/></Style>
+    <Style Selector="TextBox.name">
+      <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="0,2"/>
+      <Setter Property="FontSize" Value="17"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="MinHeight" Value="0"/>
+    </Style>
+    <Style Selector="TextBox.name:disabled /template/ Border#PART_BorderElement"><Setter Property="Background" Value="Transparent"/></Style>
+  </Application.Styles>
+</Application>
