@@ -138,6 +138,67 @@ static class VaultTests
         });
         test("vault: restoring twice never overwrites; odd labels are safe", () => { var s = Sticks(2); var v = Vault.Create("a/b: ?", Archive.Collect([Source(5)]).Items, s, 2); var d = Path.Combine(Base, "twice"); Directory.CreateDirectory(d); var a = Vault.Open(v, d).Folder; var b = Vault.Open(v, d).Folder; Must(a != b && Path.GetDirectoryName(a) == d, a + b); });
         test("vault: two vaults share sticks, delete removes one", () => { var s = Sticks(3); var a = Make(Source(5), s, 2); Make(Source(6), s, 2); Must(Vault.Scan(s).Count == 2, "two"); Must(Vault.Delete(a) == 3, "deleted"); Must(Vault.Scan(s).Count == 1, "one"); });
+        test("edit: add, replace, remove, move, rename; the rest is untouched", () =>
+        {
+            var src = Source(3_500_000, 1_200_000, 900_000, 50, 2_000_000, 0); var s = Sticks(4); Make(src, s, 3); var v = Vault.Scan(s).Single(); var oldRoot = Path.GetDirectoryName(Restore(v))!;
+            var all = Vault.List(v); var ed = new VaultEdit(v.Label, all); Must(!ed.Dirty && ed.Summary == "No changes yet.", ed.Summary); var files = all.Where(i => !i.IsFolder).ToList(); Must(files.Count >= 3, "need files");
+            Entry E(string n) => ed.Entries.Single(e => e.Name == n && !e.Removed); var data = Path.Combine(Base, "editnew"); Directory.CreateDirectory(Path.Combine(data, "Box", "In")); var big = new byte[2_300_000]; new Random(4).NextBytes(big); File.WriteAllBytes(Path.Combine(data, "Box", "In", "big.bin"), big); File.WriteAllText(Path.Combine(data, "Box", "a.txt"), "hello");
+            var swap = Path.Combine(data, Path.GetFileName(files[0].Name)); File.WriteAllText(swap, "replaced"); var dir = files[0].Name[..files[0].Name.LastIndexOf('/')];
+            ed.Add(Archive.Collect([Path.Combine(data, "Box")]).Items, "", false); var inc = Archive.Collect([swap]).Items; Must(ed.Clashes(inc, dir).Count == 1, "clash"); ed.Add(inc, dir, true);
+            ed.Remove([E(files[1].Name)]); ed.Move([E(files[2].Name)], "Box/In"); ed.Label = "New name"; Must(ed is { Added: 2, Replaced: 1, Removed: 1, Moved: 1 }, ed.Summary);
+            var (n, warn) = Vault.Edit(v, ed.Label, ed.Final, s); Must(warn == null, warn ?? ""); var now = Vault.Scan(s).Single(); Must(now.Id == n.Id && now.Id != v.Id && now.Label == "New name" && now.K == 3 && now.Present == 4, "new version");
+            Must(!now.Common.SequenceEqual(v.Common) && Vault.Check(now, false).Clean, "check"); var outRoot = Path.GetDirectoryName(Restore(now))!; string At(string d, string p) => Path.Combine(d, p);
+            var expect = Vault.List(now).Where(i => !i.IsFolder).Select(i => i.Name).ToHashSet(); Must(expect.SetEquals(ed.Final.Where(e => !e.IsFolder).Select(e => e.Name)), "names");
+            Must(File.ReadAllBytes(At(outRoot, "Box/In/big.bin")).AsSpan().SequenceEqual(big), "big"); Must(File.ReadAllText(At(outRoot, files[0].Name)) == "replaced", "replaced"); Must(!File.Exists(At(outRoot, files[1].Name)), "removed");
+            Must(File.ReadAllBytes(At(outRoot, "Box/In/" + Path.GetFileName(files[2].Name))).AsSpan().SequenceEqual(File.ReadAllBytes(At(oldRoot, files[2].Name))), "moved");
+            foreach (var f in files.Skip(3)) Must(File.ReadAllBytes(At(outRoot, f.Name)).AsSpan().SequenceEqual(File.ReadAllBytes(At(oldRoot, f.Name))), f.Name);
+        });
+        test("edit: every kind of interruption leaves a whole vault", () =>
+        {
+            foreach (var stop in new[] { 0.01, 0.3, 0.59, 0.61, 0.9 })
+            {
+                var src = Source(4_000_000); var s = Sticks(3); Make(src, s, 2); var v = Vault.Scan(s).Single(); var ed = new VaultEdit(v.Label, Vault.List(v)); ed.Label = "Second"; var c = new CancellationTokenSource();
+                Throws<OperationCanceledException>(() => Vault.Edit(v, "Second", ed.Final, s, new Now(p => { if (p >= stop) c.Cancel(); }), c.Token), "cancel " + stop); var left = Vault.Scan(s).Single(); Must(left.Id == v.Id && left.Present == 3 && Digest(Restore(left)) == Digest(src), "old " + stop);
+                Must(s.All(p => Directory.GetFiles(Path.Combine(p.Root, Vault.Folder)).Length == 1), "leftovers " + stop);
+            }
+            {   // power cut after the new version is complete, before the old one is deleted
+                var src = Source(1_000_000); var s = Sticks(3); Make(src, s, 2); var v = Vault.Scan(s).Single(); Throws<ApplicationException>(() => Vault.Edit(v, v.Label, new VaultEdit(v.Label, Vault.List(v)).Final, s, saved: () => throw new ApplicationException()), "cut");
+                var both = Vault.Scan(s); Must(both.Count == 2 && both.All(b => Digest(Restore(b)) == Digest(src)), "both open");
+            }
+            {   // power cut while writing: half-written pieces are ignored, then cleared by the next save
+                var src = Source(1_000_000); var s = Sticks(3); Make(src, s, 2); var v = Vault.Scan(s).Single(); File.WriteAllBytes(Path.Combine(s[0].Root, Vault.Folder, "vault-x-1.piece.tmp"), new byte[5000]); Must(Vault.Scan(s).Single().Id == v.Id, "ignored");
+                Vault.Edit(v, "Again", new VaultEdit(v.Label, Vault.List(v)).Final, s); Must(s.All(p => Directory.GetFiles(Path.Combine(p.Root, Vault.Folder)).Length == 1), "cleared");
+            }
+            {   // a stick lost part way
+                var src = Source(6_000_000); var s = Sticks(3); Make(src, s, 2); var v = Vault.Scan(s).Single(); bool gone = false;
+                try { Vault.Edit(v, "x", new VaultEdit(v.Label, Vault.List(v)).Final, s, new Now(p => { if (p > 0.62 && !gone) { gone = true; foreach (var f in Directory.GetFiles(Path.Combine(s[1].Root, Vault.Folder), "*.tmp")) File.WriteAllText(f, ""); } })); throw new Exception("no error"); } catch (IOException e) { Must(e.Message.Contains("Stick 2"), e.Message); }
+                var left = Vault.Scan(s).Single(); Must(left.Id == v.Id && Digest(Restore(left)) == Digest(src), "old");
+            }
+        });
+        test("edit: refuses when a stick is missing or full, or nothing is left", () =>
+        {
+            var s = Sticks(3); Make(Source(3_000_000), s, 2); var v = Vault.Scan(s).Single(); var f = new VaultEdit(v.Label, Vault.List(v)).Final;
+            Throws<InvalidOperationException>(() => Vault.Edit(Vault.Scan(s.Take(2)).Single(), "x", f, s), "missing"); Throws<IOException>(() => Vault.Edit(v, "x", f, s.Take(2).ToList()), "unplugged"); Throws<IOException>(() => Vault.Edit(v, "x", f, s.Select(p => p with { FreeBytes = 1_000_000 }).ToList()), "full"); Throws<InvalidOperationException>(() => Vault.Edit(v, "x", [], s), "empty"); Must(Vault.Scan(s).Single().Id == v.Id, "old kept");
+        });
+        test("edit: a damaged piece is healed by saving", () => { var src = Source(3_000_000); var s = Sticks(3); Make(src, s, 2); var v = Vault.Scan(s).Single(); Flip(v.Pieces[0].Path, 9000); Vault.Edit(v, v.Label, new VaultEdit(v.Label, Vault.List(v)).Final, s); var n = Vault.Scan(s).Single(); Must(Vault.Check(n, false).Clean && Digest(Restore(n)) == Digest(src), "healed"); });
+        test("edit list: undo, put back, clashes and moves", () =>
+        {
+            SourceItem F(string n) => new(n, "p", 1, DateTime.UtcNow); SourceItem D(string n) => new(n, null, 0, DateTime.UtcNow, true); string Show(VaultEdit x) => string.Join("|", x.Entries.Select(e => (e.Removed ? "-" : e.From == null ? "+" : "") + e.Name));
+            var e = new VaultEdit("v", [D("A"), F("A/1.txt"), D("A/B"), F("A/B/2.txt"), F("A b.txt"), F("z.txt")]); var start = Show(e); Must(start == "A|A/1.txt|A/B|A/B/2.txt|A b.txt|z.txt", start); Entry G(string n) => e.Entries.First(x => x.Name == n);
+            e.Remove([G("A")]); Must(Show(e) == "-A|-A/1.txt|-A/B|-A/B/2.txt|A b.txt|z.txt" && e.Removed == 2, Show(e)); e.PutBack(G("A/B/2.txt")); Must(Show(e) == "A|-A/1.txt|A/B|A/B/2.txt|A b.txt|z.txt", Show(e)); e.Undo(); e.Undo(); Must(Show(e) == start && !e.Dirty && !e.CanUndo, "undo");
+            e.Add([F("Z.TXT")], "", false); Must(Show(e).EndsWith("|+Z (2).TXT|z.txt"), Show(e)); e.Undo(); e.Add([F("Z.TXT")], "", true); Must(e.Replaced == 1 && Show(e).EndsWith("+Z.TXT") && !Show(e).Contains("z.txt"), Show(e)); e.Remove([G("Z.TXT")]); Must(Show(e).EndsWith("-z.txt"), Show(e)); e.PutBack(G("z.txt")); Must(Show(e) == start && !e.Dirty, "back");
+            e = new("v", [D("A"), F("A/1.txt"), D("A/B"), F("A/B/2.txt"), F("A b.txt"), F("z.txt")]); Must(!e.CanMove([G("A")], "A/B") && !e.CanMove([G("A")], "A") && !e.CanMove([G("z.txt")], "") && !e.CanMove([G("z.txt")], "A b.txt"), "bad moves"); e.Move([G("A/B"), G("A/B/2.txt")], ""); Must(Show(e) == "A|A/1.txt|A b.txt|B|B/2.txt|z.txt" && e.Moved == 1, Show(e)); e.Undo();
+            e.Add([D("A"), F("A/1.txt"), F("A/new.txt"), D("z.txt"), F("z.txt/in.txt")], "", true); Must(Show(e) == "A|+A/1.txt|A/B|A/B/2.txt|+A/new.txt|A b.txt|+z (2).txt|+z (2).txt/in.txt|z.txt", Show(e)); e.Remove([G("A")]); e.Add([F("q")], "A/B", false); Must(e.Entries.Any(x => x.Name == "q"), "into a removed folder");
+            var n = new VaultEdit("v", [F("a")]); n.Remove([]); n.Move([n.Entries[0]], ""); Must(!n.CanUndo, "no-ops aren't steps");
+        });
+        test("public report: names, serials, paths and emails are removed, even old ones", () =>
+        {
+            var r = new PublicReport(); r.Hide("stick", "Mum's house"); r.Hide("stick", "Desk"); r.Hide("vault", "Tax 2025"); r.Hide("vault", "Tax"); r.Hide("serial", "02000000A000A1B2"); r.Hide("array", "Garden R6");
+            var t = r.Clean("Tax 2025: 3 pieces deleted. Desk, mum's house (E:) Desktop\nReading the list for Tax: Could not find 'C:\\Users\\bob smith\\Tax 2025\\p60.pdf' now\nsaved in D:\\My Files\\x y. These\nGarden R6 at \\\\wsl.localhost\\Ubuntu\\mnt\nStick 00A1B2: unlocking 02000000A000A1B2 a.b@c.co.uk /home/bob/x\nsee https://github.com/a/b/issues\nStick 00A1B2 (K:)");
+            foreach (var bad in new[] { "Tax", "mum", "bob", "p60", "00A1B2", "Garden", "My Files", "@c", "Ubuntu" }) Must(!t.Contains(bad, StringComparison.OrdinalIgnoreCase), bad + " in " + t);
+            Must(t.Contains("Desktop") && t.Contains("(E:)") && t.Contains("https://github.com/a/b/issues") && t.Contains("(K:)") && t.Contains("3 pieces deleted"), t);
+            var d = r.Details("- v1", Enumerable.Range(0, 500).Select(i => $"line {i} ```" + new string('é', 60))); var u = r.Address("It broke & burned on Desk", d); var b = Uri.UnescapeDataString(u); Must(u.Length <= PublicReport.MaxUrl && b.Contains("line 0 ") && !b.Contains("line 59 ") && b.Split("```").Length == 3 && b.Contains("burned on [stick 2]"), "size"); Must(r.Address("x", new string('a', 90000)).Length <= PublicReport.MaxUrl, "huge"); Must(PublicReport.Title("The stick would not rejoin. Then more") == "The stick would not rejoin", "title");
+        });
         test("hunt: clues readable, message needs enough finds, one port is enough", () =>
         {
             var s = Sticks(5); Vault.Create("Hunt", Vault.Message("The cake is in the oven ✓"), s, 3, true, ["under the stairs", "b", "c", "d", "e"]); var m = new HuntMemory(); var one = m.Merge(Vault.Scan([s[0]])).Single(); Must(one.Pieces[0].Clue == "under the stairs", "clue");

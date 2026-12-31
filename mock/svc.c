@@ -10,6 +10,8 @@ LRESULT CALLBACK P(HWND h,UINT m,WPARAM w,LPARAM l){
   if(m==WM_DESTROY){PostQuitMessage(0);return 0;} return DefWindowProcA(h,m,w,l);}
 int WINAPI WinMain(HINSTANCE i,HINSTANCE p,LPSTR c,int s){
   strcpy(dir,c); char me[MAX_PATH];GetModuleFileNameA(0,me,MAX_PATH);for(char*q=me;*q;q++)if(*q=='\\'||*q==':')*q='_';CreateMutexA(0,0,me);if(GetLastError()==ERROR_ALREADY_EXISTS)return 0;
+  char g[MAX_PATH];sprintf(g,"%s\\stall.flag",dir);FILE*z=fopen(g,"r+");if(z){int n=fgetc(z)-'0';if(n>0){rewind(z);fputc('0'+n-1,z);fclose(z);Sleep(INFINITE);}fclose(z);} // starts but never shows a window, that many times
+  sprintf(g,"%s\\slow.flag",dir);if(GetFileAttributesA(g)!=INVALID_FILE_ATTRIBUTES)Sleep(5000);
   WNDCLASSA k={0};k.lpfnWndProc=P;k.hInstance=i;k.lpszClassName="mock";RegisterClassA(&k);
   char f[MAX_PATH];sprintf(f,"%s\\setup.flag",dir);BOOL setup=GetFileAttributesA(f)!=INVALID_FILE_ATTRIBUTES;
   HWND h=CreateWindowA("mock",setup?"Device Initialization - DT5000":"Login device - DT5000",WS_OVERLAPPEDWINDOW|WS_VISIBLE,50,50,400,200,0,0,i,0);

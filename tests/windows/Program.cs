@@ -1,15 +1,15 @@
 using Sticky.Core; using Sticky.Windows; using System.Diagnostics;
 // Run on Windows (or Wine) with the folder of mock launcher files as the only argument.
 var dir = args[0].TrimEnd('\\') + "\\"; int bad = 0;
-void Clean() { foreach (var p in Process.GetProcessesByName("DT5000Svc")) { p.Kill(); p.WaitForExit(); } foreach (var f in new[] { "submits.txt", "unlocked.flag", "setup.flag", "linger.flag" }) File.Delete(dir + f); }
-void Case(string name, string pw, UnlockKind want, int submits, int? left = null, Action? prep = null, int locked = 1)
+void Clean() { foreach (var p in Process.GetProcessesByName("DT5000Svc")) { p.Kill(); p.WaitForExit(); } foreach (var f in new[] { "submits.txt", "unlocked.flag", "setup.flag", "linger.flag", "stall.flag", "slow.flag" }) File.Delete(dir + f); }
+void Case(string name, string pw, UnlockKind want, int submits, int? left = null, Action? prep = null, int locked = 1, int notes = 0, int retry = 60)
 {
-    Clean(); prep?.Invoke(); int recorded = 0;
-    var o = new LauncherUnlocker { ResultTimeout = TimeSpan.FromSeconds(8), WindowTimeout = TimeSpan.FromSeconds(12) }
+    Clean(); prep?.Invoke(); int recorded = 0, noted = 0;
+    var o = new LauncherUnlocker { Note = (_, _) => noted++, RetryAfter = TimeSpan.FromSeconds(retry), ResultTimeout = TimeSpan.FromSeconds(8), WindowTimeout = TimeSpan.FromSeconds(12) }
         .Unlock(new("k", "s1", dir, null, false), pw, locked, () => File.Exists(dir + "unlocked.flag"), () => recorded++);
     int n = File.Exists(dir + "submits.txt") ? File.ReadAllText(dir + "submits.txt").Length : 0;
-    bool ok = o.Kind == want && n == submits && recorded == submits && o.AttemptsLeft == left; if (!ok) bad++;
-    Console.WriteLine($"{(ok ? "pass" : "FAIL")}  {name}: {o} submits={n} recorded={recorded}");
+    bool ok = o.Kind == want && n == submits && recorded == submits && o.AttemptsLeft == left && noted == notes; if (!ok) bad++;
+    Console.WriteLine($"{(ok ? "pass" : "FAIL")}  {name}: {o} submits={n} recorded={recorded} retries={noted}");
 }
 void Start() { Process.Start(dir + "DT5000_Launcher.exe")!.WaitForExit(); Thread.Sleep(1500); }
 Case("right password", "Bob411", UnlockKind.Unlocked, 1);
@@ -17,6 +17,10 @@ Case("wrong password", "Wrong99!", UnlockKind.Rejected, 1, 9);
 Case("new stick shows setup", "Bob411", UnlockKind.NeedsSetup, 0, prep: () => File.WriteAllText(dir + "setup.flag", ""));
 Case("window already open, one stick", "Bob411", UnlockKind.Unlocked, 1, prep: Start);
 Case("window already open, two sticks", "Bob411", UnlockKind.Ambiguous, 0, prep: Start, locked: 2);
+Case("window never opens the first time", "Bob411", UnlockKind.Unlocked, 1, prep: () => File.WriteAllText(dir + "stall.flag", "1"), notes: 1, retry: 4);
+Case("window never opens at all: one retry, nothing submitted", "Bob411", UnlockKind.NoWindow, 0, prep: () => File.WriteAllText(dir + "stall.flag", "5"), notes: 1, retry: 4);
+Case("window opens late, after the retry began", "Bob411", UnlockKind.Unlocked, 1, prep: () => File.WriteAllText(dir + "slow.flag", ""), notes: 1, retry: 3);
+Case("wrong password is never retried", "Wrong99!", UnlockKind.Rejected, 1, 9, retry: 1, notes: 0, prep: Start);
 File.Move(dir + "DT5000.zip", dir + "good.zip"); File.Move(dir + "other.zip", dir + "DT5000.zip");
 Case("impostor login program", "Bob411", UnlockKind.Error, 0);
 File.Move(dir + "DT5000.zip", dir + "other.zip"); File.Move(dir + "good.zip", dir + "DT5000.zip");

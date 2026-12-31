@@ -210,10 +210,11 @@ public static class Vault
             n = Math.Min(n, _len - _at); Array.Copy(_buf, _at, b, o, n); _at += n; return n;
         }
         /// <summary>Jumps ahead without reading the blocks in between.</summary>
-        public void Skip(long n)
+        public void Skip(long n) { if (n <= _len - _at) _at += (int)n; else Seek((_block - 1) * Block + _at + n); }
+        public void Seek(long to)
         {
-            if (n <= _len - _at) { _at += (int)n; return; }
-            long to = (_block - 1) * Block + _at + n; if (to > length) throw new InvalidDataException("The vault's file list is damaged.");
+            if (to < 0 || to > length) throw new InvalidDataException("The vault's file list is damaged.");
+            if (_len > 0 && to / Block == _block - 1 && to % Block <= _len) { _at = (int)(to % Block); return; }
             _block = to / Block; _at = _len = 0; if (to % Block is var o && o > 0) { ct.ThrowIfCancellationRequested(); _len = r.Read(_block++, _buf, false); _at = (int)o; }
             progress?.Report((double)_block / Blocks(length));
         }
@@ -234,6 +235,7 @@ public static class Vault
         if (places.Select(p => p.Key).Distinct().Count() != n) throw new ArgumentException("Each piece needs its own stick.");
         if (clues != null && clues.Any(c => c.Length > MaxClue)) throw new ArgumentException($"Clues can be up to {MaxClue} characters.");
         long length = Archive.Length(items), need = PieceSize(length, k);
+        foreach (var p in places) Quietly(() => { foreach (var f in PieceFiles(p.Root).Where(f => f.EndsWith(".tmp"))) File.Delete(f); }); // left by a power cut
         foreach (var p in places) if (p.FreeBytes < need + Block) throw new IOException($"{p.Name} doesn't have enough free space: each stick needs {need / 1048576.0 + 1:0} MB.");
 
         var id = Guid.NewGuid(); var key = RandomNumberGenerator.GetBytes(32);
@@ -318,6 +320,36 @@ public static class Vault
         var (key, _) = Unlock(v);
         try { using var r = new Reader(v, key); var s = new PlainStream(r, v.Length, progress, ct); return Archive.List(s, s.Skip, ct); }
         finally { CryptographicOperations.ZeroMemory(key); }
+    }
+
+    /// <summary>
+    /// Saves a changed vault as a complete new version with its own key, checks it, and only then deletes the old one.
+    /// The old key is never used to write again. Unchanged files are copied stick to stick in memory, never through this PC's disk.
+    /// Returns a warning if the new version is safe but some of the old one could not be deleted.
+    /// </summary>
+    public static (VaultInfo New, string? Warning) Edit(VaultInfo v, string label, IReadOnlyList<Entry> entries, IReadOnlyList<Place> places, IProgress<double>? progress = null, CancellationToken ct = default, Action? saved = null)
+    {
+        if (v.IsHunt) throw new InvalidOperationException("Treasure hunts can't be edited.");
+        if (entries.All(e => e.IsFolder)) throw new InvalidOperationException("A vault needs at least one file. To get rid of it, use Delete this vault.");
+        if (v.Present < v.N) throw new InvalidOperationException("Every stick holding this vault must be plugged in to change it.");
+        var to = Enumerable.Range(1, v.N).Select(i => places.FirstOrDefault(p => v.Pieces.Any(x => x.Index == i && x.Place.Key == p.Key)) ?? throw new IOException($"The stick holding piece {i} is no longer plugged in.")).ToList();
+        var (key, _) = Unlock(v); VaultInfo made;
+        try
+        {
+            using var r = new Reader(v, key); var s = new PlainStream(r, v.Length, null, ct); var at = new Dictionary<string, (SourceItem Item, long Start)>(); long pos = 0;
+            foreach (var i in Archive.List(s, s.Skip, ct)) { at[i.Name] = (i, pos); pos += Archive.Length([i]) - 1; }
+            SourceItem From(Entry e)
+            {
+                if (e.From == null || e.IsFolder) return e.Item with { Name = e.Name };
+                if (!at.TryGetValue(e.From, out var o)) throw new InvalidDataException("The vault has changed since it was opened. Open it again.");
+                return o.Item with { Name = e.Name, Open = () => { s.Seek(o.Start); Archive.Enter(s, o.Item); return s; } };
+            }
+            made = Create(label, entries.Select(From).ToList(), to, v.K, false, null, progress, ct);
+        }
+        finally { CryptographicOperations.ZeroMemory(key); }
+        saved?.Invoke();
+        try { Delete(v); return (made, null); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return (made, "The new version is saved and checked, but some of the old one could not be deleted. " + e.Message); }
     }
     static bool IsInside(string path, string root) => (Path.GetFullPath(path).TrimEnd('\\', '/') + Path.DirectorySeparatorChar).StartsWith(Path.GetFullPath(root).TrimEnd('\\', '/') + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
     static string SafeName(string s)

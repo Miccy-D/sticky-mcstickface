@@ -14,7 +14,7 @@ Sticky McStickface keeps old Kingston DT5000 sticks useful. It unlocks them for 
 ### First time
 
 1. Plug in one stick. If it is brand new, Kingston's setup window opens. Finish it once, using the password you want for all your sticks.
-2. Click **Settings**, then **Set password**, and type that same password.
+2. Click **Settings**, then **Set password**, type that same password and click **Save password**.
 3. Plug in the rest, one at a time. Each unlocks by itself.
 
 **Unofficial.** This app is not made, endorsed or supported by Kingston. It cannot recover or guess a password, and it cannot remove the stick's encryption or its small CD drive.
@@ -51,8 +51,10 @@ Click a stick's name to rename it. Naming sticks after where you keep them works
 - **Unlocked**: ready to use.
 - **Waiting** or **Unlocking**: sticks unlock one at a time. Leave Kingston's window alone while it works.
 - **Needs setup**: a new stick. Finish Kingston's window using your shared password.
-- **Paused**: the last try failed, so the app won't try again by itself. Check the password, then click **Try again**.
+- **Paused**: the login failed, so the app won't try again by itself. Check the password, then click **Try again**.
 - **Check needed**: the stick has a Kingston software version this app doesn't know. Trust it only if you know where the stick came from.
+
+If Kingston's login window doesn't open, the app restarts the stick's Kingston program once and waits again. This happens before any password is entered, so it can't use up a try.
 
 A DT5000 locks itself after 10 wrong passwords and must then be formatted. The app stops after 5 failed tries of its own to keep you away from that limit.
 
@@ -74,7 +76,7 @@ A vault encrypts your files, then splits them so that, for example, any 3 of 5 s
 2. Click **New vault**, or drop files onto the Vaults page.
 3. Give it a name. The name can be read on every stick, so keep secrets out of it.
 4. Tick the sticks to use and choose how many are needed to open it.
-5. Click **Create**, and leave the sticks plugged in until it finishes.
+5. Click **Create vault**, and leave the sticks plugged in until it finishes.
 
 ![Making a vault. The green text tells you what your choice means.](new-vault.png)
 
@@ -86,7 +88,29 @@ Plug in enough of its sticks and click **Open**. You see the files inside and ca
 
 ![The files inside a vault.](inside.png)
 
-Files opened this way are temporary, read-only copies. They are deleted when too few sticks are left or the app closes. Changes are not saved back to the vault. Programs and scripts can't be opened from this list.
+Files opened this way are temporary, read-only copies. They are deleted when too few sticks are left or the app closes. Changes to them are not saved back: save your own copy, then drop it on the vault to replace the old one. Programs and scripts can't be opened from this list.
+
+### Change what's inside
+
+All of the vault's sticks must be plugged in and unlocked. If one is lost, use **Replace a lost piece** first.
+
+1. Click **Edit** on the vault, or drop files straight onto it.
+2. Add files with the buttons, or drop them on the list. Drop them on a folder to put them inside it. The orange label says where they will go.
+3. Drag a file or folder onto another folder to move it.
+4. Click **Remove**, or press Delete, to take something out. You can also change the vault's name at the top.
+5. Click **Save changes** and leave the sticks plugged in.
+
+![Editing a vault. Each change is marked, and nothing happens to the vault until you save.](edit-vault.png)
+
+**Undo**, or Ctrl+Z, takes back one change at a time until you save. The app warns you before you lose anything: when a file has the same name as one inside, when saving would remove or replace files for good, and when you close without saving.
+
+**Saving is safe to interrupt.** The app writes a complete new version, checks it, and only then deletes the old one. If you cancel, or a stick is pulled out before that check, the old vault still opens. This needs free space on each stick for both versions, and takes about as long as making the vault again.
+
+- After a power cut you may see the vault twice. Open the newer one, by its date, to check it, then delete the older one.
+- Removed files are deleted from the sticks, not wiped. Someone with enough of the sticks and recovery tools might get them back.
+- Files you add stay on your PC too.
+
+You can't change which sticks a vault uses, or how many are needed. Make a new vault for that.
 
 ### Save copies to your PC
 
@@ -105,8 +129,6 @@ Click **More** on the vault for these:
 - **Delete this vault** removes the pieces on the sticks plugged in now.
 
 **Delete all** removes every vault from the sticks plugged in. Arrays, treasure hunts and your other files are left alone.
-
-To change what's in a vault, make a new one and delete the old one.
 
 ## Arrays
 
@@ -127,7 +149,7 @@ An array joins sticks into one folder that you use like a drive: copy files in, 
 1. Open the **Arrays** page and click **New array**.
 2. Name it, tick the sticks, then choose how to join them.
 3. Choose how much space to use on each stick. The rest stays free for vaults and other files.
-4. Click **Create**. Large arrays take several minutes, because every part is written in full.
+4. Click **Create array**. Large arrays take several minutes, because every part is written in full.
 5. Click **Open folder** and use it like any other folder.
 
 ![Making an array. The green text shows the space you get and what you can afford to lose.](new-array.png)
@@ -162,7 +184,7 @@ Split a secret message across sticks, hide them, and leave a clue on each.
 
 1. Click **Make a hunt** and give it a name.
 2. Write the secret message, tick the sticks and type a clue for each.
-3. Choose how many sticks players must find, then click **Create**.
+3. Choose how many sticks players must find, then click **Create hunt**.
 4. Hide the sticks. A clue is shown when its stick is unlocked.
 
 ![Making a hunt.](new-hunt.png)
@@ -190,7 +212,7 @@ One big job runs at a time. While you make a vault or run a health check, other 
 ## If something goes wrong
 
 - **A vault or array is missing.** Check that its sticks say Unlocked, then click **Look again**.
-- **A stick won't unlock.** Unplug it, wait a few seconds and plug it back in. Close any Kingston windows left open.
+- **A stick won't unlock.** Click **Try again**. If that fails, unplug it, wait a few seconds and plug it back in. Close any Kingston windows left open.
 - **A stick won't rejoin its array.** It has to unlock first. On the **Sticks** page, click **Try again** if it isn't unlocked. If it is, click **Look again** on the Arrays page.
 - **A stick has no drive letter.** Windows has run out. Unplug other drives, then plug the stick back in.
 - **Linux isn't answering.** Close your Linux windows, then run this in PowerShell. It stops everything running in WSL.
@@ -199,11 +221,27 @@ One big job runs at a time. While you make a vault or run a health check, other 
 
 ### Report a problem
 
-Click **Report a problem** as soon as it happens. It saves a text file on your Desktop with the activity log, the names of your sticks and vaults, serial numbers, and the names of top-level files on the sticks. It never includes your password or what's inside a vault. Nothing is sent anywhere, so read it before you share it.
+Click **Report a problem**, or **Report this** beside a failure, as soon as it happens.
+
+1. Say what you were doing and what went wrong.
+2. Read the details underneath. The app takes out the names you chose, serial numbers and file paths. You can change or delete anything else.
+3. Click **Continue on GitHub**. Your browser opens with the report filled in. GitHub receives the text when the page opens, but **nothing is posted until you click Create there.** You need a free GitHub account, and anyone can read what you post.
+
+![A report, with everything that would be shared on show.](report.png)
+
+No GitHub account? Click **Copy** and paste it wherever you like.
+
+**Save full report** puts a more detailed file on your Desktop. It includes the names of your sticks and vaults, serial numbers, and top-level file names on the sticks, so send it only to someone you trust.
+
+Neither one includes your password or what's inside a vault.
+
+### Activity
+
+The list at the bottom shows what the app has done. A tick means it worked and an exclamation mark means it needs attention. **Problems only** hides the rest. For older entries, click **Settings**, then **Open log**.
 
 ## Privacy
 
-The app has no accounts, adverts or tracking, and it sends nothing anywhere. The one time it goes online is if you agree to **Add the RAID tool**, when Ubuntu downloads it from its own package store.
+The app has no accounts, adverts or tracking, and it sends nothing by itself. It goes online only if you agree to **Add the RAID tool**, when Ubuntu downloads it from its own package store. **Continue on GitHub** opens your browser with a report for you to check and post.
 
 Your shared password is kept in Windows Credential Manager on this PC. That is convenient, but anyone using your unlocked Windows account can open your sticks.
 

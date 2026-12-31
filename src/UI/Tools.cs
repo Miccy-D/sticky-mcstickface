@@ -4,28 +4,37 @@ using Avalonia.Threading;
 using Sticky.Core;
 namespace Sticky.UI;
 
-public sealed class InsideRow(SourceItem i)
+/// <summary>One line in the list of what's inside a vault.</summary>
+public sealed class InsideRow(Entry e, bool editing) : Notifier
 {
-    public SourceItem Item => i;
-    public string Tip => i.IsFolder ? i.Name : OpenedFiles.WouldRun(i.Name) ? "Programs and scripts can't be opened from here" : "Click to open " + Name;
-    public Avalonia.Input.Cursor? Pointer => i.IsFolder ? null : new(Avalonia.Input.StandardCursorType.Hand);
-    public IBrush Colour => Brush.Parse(i.IsFolder ? "#E8EBEF" : OpenedFiles.WouldRun(i.Name) ? "#9BA5B3" : "#F6CF85");
-    readonly int _depth = i.Name.Count(c => c == '/');
-    public string Name => new((i.Name[(i.Name.LastIndexOf('/') + 1)..] + (i.IsFolder ? "/" : "")).Select(c => char.IsControl(c) || c is '\u202E' or '\u202D' ? '?' : c).ToArray());
-    public string Size => i.IsFolder ? "" : i.Size == 0 ? "Empty" : VaultCard.Size(i.Size); public string When => i.Modified.ToLocalTime().ToString("d MMM yyyy");
-    public Avalonia.Thickness Indent => new(Math.Min(_depth, 12) * 20, 0, 12, 0); public FontWeight Weight => i.IsFolder ? FontWeight.SemiBold : FontWeight.Normal;
+    bool _aimed; SourceItem I => e.Item;
+    public Entry Entry => e; public SourceItem Item => I; public bool Editing => editing;
+    public bool Aimed { get => _aimed; set { _aimed = value; Raise(nameof(Back)); } } public IBrush Back => _aimed ? Brush.Parse("#4A3D1E") : Brushes.Transparent;
+    bool Openable => !editing && !I.IsFolder; bool Runs => OpenedFiles.WouldRun(I.Name);
+    public string Tip => editing ? Show(e.Name) + (e.Moved ? "\nWas " + Show(e.From!) : "") : I.IsFolder ? Show(I.Name) : Runs ? "Programs and scripts can't be opened from here" : "Click to open " + Name;
+    public Avalonia.Input.Cursor? Pointer => Openable ? new(Avalonia.Input.StandardCursorType.Hand) : null;
+    public IBrush Colour => Brush.Parse(e.Removed ? "#8A94A2" : editing || I.IsFolder ? "#E8EBEF" : Runs ? "#9BA5B3" : "#F6CF85");
+    public TextDecorationCollection? Strike => e.Removed ? TextDecorations.Strikethrough : null;
+    public string Mark => !editing ? "" : e.Removed ? "Will be removed" : e.Old != null ? "Replaces old one" : e.From == null ? "New" : e.Moved ? "Moved" : ""; public bool HasMark => Mark != "";
+    public IBrush MarkTint => Brush.Parse(e.Removed ? "#FF9C9C" : e.From == null && e.Old == null ? "#4CCB8F" : "#F2B84B");
+    public string Button => e.Removed ? "Put back" : "Remove"; public string ButtonTip => $"{Button} {Name}";
+    readonly int _depth = e.Name.Count(c => c == '/');
+    public static string Show(string n) => new(n.Select(c => char.IsControl(c) || c is '\u202E' or '\u202D' ? '?' : c).ToArray());
+    public string Name => Show(e.Leaf + (I.IsFolder ? "/" : ""));
+    public string Size => I.IsFolder ? "" : I.Size == 0 ? "Empty" : VaultCard.Size(I.Size); public string When => editing ? "" : I.Modified.ToLocalTime().ToString("d MMM yyyy");
+    public Avalonia.Thickness Indent => new(Math.Min(_depth, 12) * 20, 0, 12, 0); public FontWeight Weight => I.IsFolder ? FontWeight.SemiBold : FontWeight.Normal;
 }
 
 public sealed record Dot(IBrush Fill, string Tip);
 
-public sealed class VaultCard(VaultInfo v, Func<string, string> name, Func<int, string?>? missing = null)
+public sealed class VaultCard(VaultInfo v, Func<string, string> name, Func<int, string?>? missing = null, bool twin = false)
 {
     static readonly IBrush On = Brush.Parse("#4CCB8F"), Off = Brush.Parse("#333C48");
     public VaultInfo V => v;
     public string Label => v.Label;
     public string Count => v.CanOpen ? "Ready to open" : $"{v.K - v.Present} more needed";
     public IBrush Tint => v.CanOpen ? On : Brush.Parse("#F2B84B"); public IBrush PillBack => Brush.Parse(v.CanOpen ? "#17332A" : "#352A15");
-    public string About => $"Any {v.K} of {v.N} pieces open it. {v.Present} {(v.IsHunt ? "found" : "here")}." + (v.IsHunt ? "" : $" {Size(v.Length)}, made {v.Created.ToLocalTime():d MMM yyyy}.");
+    public string About => $"Any {v.K} of {v.N} pieces open it. {v.Present} {(v.IsHunt ? "found" : "here")}." + (v.IsHunt ? "" : $" {Size(v.Length)}, saved {v.Created.ToLocalTime():d MMM yyyy}{(twin ? $" at {v.Created.ToLocalTime():HH:mm}" : "")}.") + (twin ? " Another vault here has the same name. If saving was interrupted, open the newer one, then delete the older." : "");
     public List<Dot> Dots => Enumerable.Range(1, v.N).Select(i => new Dot(v.Pieces.Any(p => p.Index == i) ? On : Off, $"Piece {i}")).ToList();
     public string Where => string.Join("   ", Enumerable.Range(1, v.N).Select(i => v.Pieces.FirstOrDefault(p => p.Index == i) is { } p ? $"{i}: {name(p.Place.Key)}" : missing?.Invoke(i) is { } m ? $"{i}: {m}" : null).OfType<string>());
     public List<string> Clues => v.Pieces.Where(p => p.Clue != "").Select(p => $"Clue on {name(p.Place.Key)}: {p.Clue}").ToList();
@@ -78,7 +87,7 @@ public sealed class ToolsModel : Notifier
     public bool NoVaults => Vaults.Count == 0; public bool NoHunts => Hunts.Count == 0; public bool NoRows => Rows.Count == 0;
     public bool EnoughSticks => Rows.Count >= 2 && Idle;
     public bool AllOn { get => Rows.Count > 0 && Rows.All(r => r.On); set { foreach (var r in Rows) r.On = value; Raise(); } }
-    public Action? RowsChanged; public Action? VaultsChanged;
+    public Action? ReportAsked; public Action? RowsChanged; public Action? VaultsChanged;
 
     List<(Place Place, HealthResult? Health)> Places() => _m.Snapshot().Where(s => s.Stick.State == StickState.Unlocked && s.Stick.Info is { DataRoot: not null, FileSystem: not null })
         .Select(s => (new Place(s.Stick.Info.Key, _m.Name(s.Stick.Info), _root(s.Stick.Info), Math.Min(s.Stick.Info.FreeBytes, _cap)), s.Record.Health)).ToList();
@@ -117,7 +126,7 @@ public sealed class ToolsModel : Notifier
                 var states = _m.Snapshot().ToDictionary(s => s.Stick.Info.Key, s => s.Stick.State);
                 string? Missing(string id, int i) => !_known[id].Sticks.TryGetValue(i, out var s) ? null : $"{s.Name} ({(!states.TryGetValue(s.Key, out var st) ? "not plugged in" : st == StickState.Unlocked ? "no piece found on it" : "not unlocked")})";
                 Vaults.Clear();
-                foreach (var (id, k) in _known.OrderBy(k => k.Value.Vault.Label, StringComparer.CurrentCultureIgnoreCase)) Vaults.Add(new(all.FirstOrDefault(v => Vault.Identity(v) == id) ?? Vault.WithoutPieces(k.Vault), Name, i => Missing(id, i)));
+                foreach (var (id, k) in _known.OrderBy(k => k.Value.Vault.Label, StringComparer.CurrentCultureIgnoreCase)) Vaults.Add(new(all.FirstOrDefault(v => Vault.Identity(v) == id) ?? Vault.WithoutPieces(k.Vault), Name, i => Missing(id, i), _known.Values.Count(o => o.Vault.Label.Equals(k.Vault.Label, StringComparison.OrdinalIgnoreCase)) > 1));
                 Hunts.Clear(); foreach (var v in _hunts.Merge(all)) Hunts.Add(new(v, Name));
                 Arrays?.Found(arrays, states);
                 var summary = string.Join("; ", all.Select(v => $"{v.Label}: {v.Present} of {v.N} pieces here, {v.K} needed")); if (summary != _lastFound) { _lastFound = summary; if (summary != "") _log("Found " + summary); }
@@ -138,7 +147,7 @@ public sealed class ToolsModel : Notifier
         var progress = new Direct(v => { long t = Environment.TickCount64; if (t - last < 80 && v < 1) return; last = t; Dispatcher.UIThread.Post(() => Progress = v * 100); });
         try { var token = _cts.Token; var t = await Task.Run(() => work(progress, token)); Say(t); if (t != "") _log(t); ok = true; }
         catch (OperationCanceledException) { Say("Cancelled.", false); _log(title + ": cancelled"); }
-        catch (Exception e) { Say(e.Message, false); _log($"{title}: {e.Message} [{e.GetType().Name} 0x{e.HResult:X8}] Sticks: {string.Join(", ", Rows.Select(r => r.Name + " " + r.Place.Root))}"); }
+        catch (Exception e) { Say(e.Message, false); Offer("Report this", () => ReportAsked?.Invoke()); _log($"{title}: {e.Message}\t[{e.GetType().Name} 0x{e.HResult:X8}] Sticks: {string.Join(", ", Rows.Select(r => r.Name + " " + r.Place.Root))}"); }
         _cts.Dispose(); _cts = null; Flags(); await Rescan(); return ok;
     }
     void Flags() { Raise(nameof(Busy)); Raise(nameof(Idle)); Arrays?.Flags(); Raise(nameof(EnoughSticks)); }

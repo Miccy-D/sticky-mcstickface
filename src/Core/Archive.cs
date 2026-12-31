@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 using System.Text;
 namespace Sticky.Core;
 
-public sealed record SourceItem(string Name, string? Path, long Size, DateTime Modified, bool IsFolder = false, byte[]? Memory = null);
+public sealed record SourceItem(string Name, string? Path, long Size, DateTime Modified, bool IsFolder = false, byte[]? Memory = null, Func<Stream>? Open = null);
 
 /// <summary>A minimal file list + contents stream. It only ever exists encrypted on the sticks.</summary>
 public static class Archive
@@ -51,8 +51,8 @@ public static class Archive
             yield return Head(i);
             if (i.IsFolder) continue;
             if (i.Memory != null) { yield return i.Memory; continue; }
-            using var f = new FileStream(i.Path!, FileMode.Open, FileAccess.Read, FileShare.Read);
-            if (f.Length != i.Size) throw new IOException("This file changed while it was being stored: " + i.Path);
+            using var f = i.Open?.Invoke() ?? new FileStream(i.Path!, FileMode.Open, FileAccess.Read, FileShare.Read);
+            if (i.Open == null && f.Length != i.Size) throw new IOException("This file changed while it was being stored: " + i.Path);
             for (long left = i.Size; left > 0;)
             {
                 int n = f.Read(buf, 0, (int)Math.Min(buf.Length, left)); if (n == 0) throw new IOException("This file changed while it was being stored: " + i.Path);
@@ -91,6 +91,13 @@ public static class Archive
             return true;
         });
         return path ?? throw new FileNotFoundException("That file is no longer in the vault.");
+    }
+
+    /// <summary>Checks that a file starts at this point in the stream, and leaves the stream at its contents.</summary>
+    public static void Enter(Stream s, SourceItem i)
+    {
+        var h = new byte[Head(i).Length]; s.ReadExactly(h); int n = BinaryPrimitives.ReadUInt16LittleEndian(h.AsSpan(1));
+        if (h[0] != 1 || n != h.Length - 19 || Encoding.UTF8.GetString(h, 3, n) != i.Name || BinaryPrimitives.ReadInt64LittleEndian(h.AsSpan(11 + n)) != i.Size) throw new InvalidDataException("The vault's file list is damaged.");
     }
 
     static string Safe(string root, string name)

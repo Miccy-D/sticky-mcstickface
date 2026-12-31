@@ -19,7 +19,14 @@ public sealed class NeedRow(Need n)
     public IBrush Back => Brush.Parse(n.State switch { NeedState.Ok => "#17332A", NeedState.Optional => "#262D36", _ => "#3B2024" });
 }
 
-public sealed record EventLine(string Time, string Text);
+/// <summary>One line of activity. Anything after a tab is technical detail that only the log file needs.</summary>
+public sealed record EventLine(string Time, string Raw)
+{
+    static readonly System.Text.RegularExpressions.Regex Bad = new(@"\b(could not|couldn't|can't|did not|didn't|failed|isn't responding|unexpectedly|would not|damaged|stopped responding|not accept|has gone|^Linux: Error)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase), Good = new(@"(\bunlocked|\bis unlocked|checked on|perfect|No problems found|finished|is running|is ready|saved)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    public string Text => Raw.Split('\t')[0]; public bool IsProblem => Raw.Contains('\t') || Bad.IsMatch(Raw); public bool IsGood => !IsProblem && Good.IsMatch(Raw);
+    public string Sign => IsProblem ? "!" : IsGood ? "✓" : ""; public Avalonia.Media.IBrush Tint => Avalonia.Media.Brush.Parse(IsProblem ? "#FF9C9C" : IsGood ? "#4CCB8F" : "#9BA5B3");
+    public string Kind => IsProblem ? "Problem" : IsGood ? "Done" : "";
+}
 
 public sealed class Card : Notifier
 {
