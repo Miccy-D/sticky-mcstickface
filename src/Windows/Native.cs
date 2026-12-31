@@ -119,6 +119,15 @@ static unsafe class Native
         finally { CloseHandle(h); }
     }
 
+    [DllImport("ntdll")] static extern int NtQueryInformationProcess(nint p, int what, nint* data, int size, out int got);
+    /// <summary>The program that started this one, or 0. Windows reuses numbers, so also check that it is the older of the two.</summary>
+    public static uint ParentOf(uint pid)
+    {
+        var h = OpenProcess(0x1000, false, pid); if (h == 0) return 0;
+        try { nint* d = stackalloc nint[6]; return NtQueryInformationProcess(h, 0, d, 6 * sizeof(nint), out _) == 0 ? (uint)d[5] : 0; }
+        finally { CloseHandle(h); }
+    }
+
     // ---- credential manager ----
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     struct CREDENTIAL
