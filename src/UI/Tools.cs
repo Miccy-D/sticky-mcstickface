@@ -81,7 +81,8 @@ public sealed class ToolsModel : Notifier
     {
         int v = Vaults.Count(c => c.V.Pieces.Any(p => p.Place.Key == key)), h = Hunts.Count(c => c.V.Pieces.Any(p => p.Memory == null && p.Place.Key == key)), a = Arrays?.List.Count(c => c.Info.Pieces.Any(p => p.Place.Key == key)) ?? 0;
         static string? N(int n, string one, string many) => n == 0 ? null : $"{n} {(n == 1 ? one : many)}";
-        return string.Join(", ", new[] { N(v, "vault piece", "vault pieces"), N(a, "array piece", "array pieces"), N(h, "hunt piece", "hunt pieces") }.OfType<string>());
+        var spare = Arrays?.SpareFor(key) is { Length: > 0 } f ? "spare for " + f : null; if (spare != null && v + h + a == 0) return "S" + spare[1..];
+        return string.Join(", ", new[] { N(v, "vault piece", "vault pieces"), N(a, "array piece", "array pieces"), N(h, "hunt piece", "hunt pieces"), spare }.OfType<string>());
     }
     public ArraysModel? Arrays;
     public bool NoVaults => Vaults.Count == 0; public bool NoHunts => Hunts.Count == 0; public bool NoRows => Rows.Count == 0;

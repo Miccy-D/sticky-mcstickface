@@ -9,12 +9,24 @@ public sealed class StickRecord
     /// <summary>Auto-unlock stays off for this stick until the user acts.</summary>
     public bool Paused { get; set; }
     public HealthResult? Health { get; set; }
+    /// <summary>It has been unlocked here before, so it may hold files and is never set up automatically.</summary>
+    public bool Used { get; set; }
 }
+
+/// <summary>A stick kept ready to take over in one array.</summary>
+public sealed record SpareStick(string Array, string Key, string Name);
 
 public sealed class SettingsData
 {
     public bool AutoUnlock { get; set; } = true;
     public bool StayInFront { get; set; } = true;
+    /// <summary>On only after the user agrees to Kingston's licence being accepted for them.</summary>
+    public bool AutoSetup { get; set; }
+    public bool AskedSetup { get; set; }
+    public bool AutoReplace { get; set; }
+    public List<SpareStick> Spares { get; set; } = new();
+    /// <summary>When each replaced array piece was made, by "array/piece", so an older copy is never taken for the current one.</summary>
+    public Dictionary<string, DateTime> Replaced { get; set; } = new();
     public Dictionary<string, StickRecord> Sticks { get; set; } = new();
     public HashSet<string> TrustedLaunchers { get; set; } = new();
 }

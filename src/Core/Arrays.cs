@@ -22,12 +22,15 @@ public sealed record ArrayKind(string Level, string Name, string Raid, int Min, 
     public long Usable(int n, long piece) => Level switch { "1" => piece, "5" => (n - 1) * piece, "6" => (n - 2) * piece, _ => n * piece };
 }
 
-public sealed record ArrayPiece(int Index, Place Place, string Path);
+public sealed record ArrayPiece(int Index, Place Place, string Path, DateTime Made = default);
 
 public sealed class ArrayInfo
 {
     public required string Id; public required string Name; public required ArrayKind Kind; public required int N; public required long PieceBytes; public required DateTime Created;
     public List<ArrayPiece> Pieces = new();
+    /// <summary>Pieces another stick has since taken over. They are out of date and never used.</summary>
+    public List<ArrayPiece> Old = new();
+    public IEnumerable<int> Missing => Enumerable.Range(1, N).Where(i => Pieces.All(p => p.Index != i));
     public bool CanStart => Pieces.Count >= Kind.Needed(N);
     /// <summary>Name of the folder Linux shows the array under.</summary>
     public string FolderName => "sticky-" + (Regex.Replace(Name, "[^A-Za-z0-9]+", "-").Trim('-') is { Length: > 0 } s ? s[..Math.Min(30, s.Length)].TrimEnd('-') + "-" : "") + Id[..4];
@@ -37,12 +40,12 @@ public sealed class ArrayInfo
 public static class ArrayFiles
 {
     public const string Folder = "StickyArray"; public const long Reserve = 16L << 20, MinPiece = 64L << 20, MaxPiece = 3072L << 20; public const int MaxSticks = 16;
-    sealed record Label(int Format, string Id, string Name, string Level, int Sticks, int Piece, long Bytes, DateTime Created);
+    sealed record Label(int Format, string Id, string Name, string Level, int Sticks, int Piece, long Bytes, DateTime Created, DateTime Made = default);
     static string Stem(string id, int i) => $"array-{id}-{i}";
 
     public static List<ArrayInfo> Scan(IEnumerable<Place> places, List<string>? problems = null)
     {
-        var found = new Dictionary<string, ArrayInfo>();
+        var found = new List<ArrayInfo>();
         foreach (var p in places)
             try
             {
@@ -52,13 +55,22 @@ public static class ArrayFiles
                     Label? l; try { l = JsonSerializer.Deserialize<Label>(File.ReadAllText(f)); } catch (JsonException) { problems?.Add($"An array label on {p.Name} is damaged."); continue; }
                     if (l == null || l.Format != 1 || !Regex.IsMatch(l.Id ?? "", "^[0-9a-f]{32}$") || ArrayKind.All.All(k => k.Level != l.Level) || l.Sticks is < 2 or > MaxSticks || l.Piece < 1 || l.Piece > l.Sticks) { problems?.Add($"An array label on {p.Name} makes no sense."); continue; }
                     var img = Path.Combine(d, Stem(l.Id!, l.Piece) + ".img"); if (!File.Exists(img)) { problems?.Add($"{p.Name} has an array label but its piece is missing."); continue; }
-                    if (!found.TryGetValue(l.Id!, out var a)) found[l.Id!] = a = new() { Id = l.Id!, Name = Clean(l.Name), Kind = ArrayKind.Of(l.Level), N = l.Sticks, PieceBytes = l.Bytes, Created = l.Created };
-                    if (a.Pieces.All(x => x.Index != l.Piece)) a.Pieces.Add(new(l.Piece, p, img));
+                    found.Add(new() { Id = l.Id!, Name = Clean(l.Name), Kind = ArrayKind.Of(l.Level), N = l.Sticks, PieceBytes = l.Bytes, Created = l.Created, Pieces = { new(l.Piece, p, img, l.Made) } });
                 }
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { problems?.Add($"{p.Name} could not be read: {e.Message}"); }
-        foreach (var a in found.Values) a.Pieces.Sort((x, y) => x.Index - y.Index);
-        return found.Values.OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        return found.GroupBy(a => a.Id).Select(g => Merge(g)).OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+    /// <summary>Puts together what several sticks say about one array. If two sticks hold the same piece, the newer is current and the other is old.</summary>
+    /// <param name="newest">When this PC last replaced a piece, so an old stick isn't mistaken for current while the new one is unplugged.</param>
+    public static ArrayInfo Merge(IEnumerable<ArrayInfo> parts, Func<int, DateTime>? newest = null)
+    {
+        var all = parts.ToList(); var f = all[0]; var a = new ArrayInfo { Id = f.Id, Name = f.Name, Kind = f.Kind, N = all.Max(x => x.N), PieceBytes = f.PieceBytes, Created = f.Created };
+        foreach (var g in all.SelectMany(x => x.Pieces.Concat(x.Old)).GroupBy(p => p.Index).OrderBy(g => g.Key))
+        {
+            var s = g.OrderByDescending(p => p.Made).ToList(); int skip = s[0].Made < (newest?.Invoke(g.Key) ?? default) ? 0 : 1; if (skip == 1) a.Pieces.Add(s[0]); a.Old.AddRange(s.Skip(skip));
+        }
+        return a;
     }
     static string Clean(string? s) => new((s ?? "").Where(c => !char.IsControl(c) && c is not ('\u202E' or '\u202D')).Take(60).ToArray());
 
@@ -77,14 +89,7 @@ public static class ArrayFiles
             {
                 try
                 {
-                    Directory.CreateDirectory(Path.GetDirectoryName(p.Path)!); var zero = new byte[1 << 20];
-                    using (var f = new FileStream(p.Path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.WriteThrough))
-                    {
-                        for (long w = 0; w < piece; w += zero.Length) { stop.Token.ThrowIfCancellationRequested(); f.Write(zero); progress?.Report((double)Interlocked.Add(ref done, zero.Length) / all); }
-                        f.Flush(true);
-                    }
-                    var label = JsonSerializer.SerializeToUtf8Bytes(new Label(1, a.Id, a.Name, kind.Level, a.N, p.Index, piece, a.Created));
-                    using var j = new FileStream(Path.ChangeExtension(p.Path, ".json"), FileMode.CreateNew); j.Write(label); j.Flush(true);
+                    Write(a, p, n => progress?.Report((double)Interlocked.Add(ref done, n) / all), stop.Token);
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { stop.Cancel(); throw new IOException($"{p.Place.Name} stopped accepting data: {e.Message}"); }
             }, TaskCreationOptions.LongRunning)).ToArray());
@@ -92,21 +97,64 @@ public static class ArrayFiles
         }
         catch (AggregateException e)
         {
-            Remove(a); ct.ThrowIfCancellationRequested();
+            Remove(a.Pieces); ct.ThrowIfCancellationRequested();
             throw e.Flatten().InnerExceptions.FirstOrDefault(x => x is IOException) ?? e.InnerException!;
         }
+    }
+
+    static void Write(ArrayInfo a, ArrayPiece p, Action<int> wrote, CancellationToken ct)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(p.Path)!); var zero = new byte[1 << 20];
+        using (var f = new FileStream(p.Path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.WriteThrough))
+        {
+            for (long w = 0; w < a.PieceBytes; w += zero.Length) { ct.ThrowIfCancellationRequested(); f.Write(zero); wrote(zero.Length); }
+            f.Flush(true);
+        }
+        PutLabel(p.Path, new Label(1, a.Id, a.Name, a.Kind.Level, a.N, p.Index, a.PieceBytes, a.Created, p.Made)); // last, so a half-written piece is never mistaken for a real one
+    }
+    static void PutLabel(string img, Label l)
+    {
+        var to = Path.ChangeExtension(img, ".json"); var tmp = to + ".new";
+        using (var j = new FileStream(tmp, FileMode.Create)) { j.Write(JsonSerializer.SerializeToUtf8Bytes(l)); j.Flush(true); }
+        File.Move(tmp, to, true);
+    }
+
+    /// <summary>Room this stick would have for a new piece, counting anything old of this array that would be deleted first.</summary>
+    public static bool Fits(ArrayInfo a, Place to) => a.Pieces.All(p => p.Place.Key != to.Key) && to.FreeBytes + a.Old.Where(p => p.Place.Key == to.Key).Sum(_ => a.PieceBytes) >= a.PieceBytes + Reserve;
+
+    /// <summary>Writes a blank piece onto another stick to stand in for a missing one, or one more copy for a mirror if <paramref name="index"/> is one past the end. Linux fills it in when it joins.</summary>
+    public static ArrayPiece Replace(ArrayInfo a, int index, Place to, IProgress<double>? progress = null, CancellationToken ct = default)
+    {
+        bool extra = index == a.N + 1; if (!a.Kind.Safe || index < 1 || index > a.N + 1 || extra && a.Kind.Level != "1") throw new ArgumentException($"{a.Kind.Name} can't do that.");
+        if (index > MaxSticks) throw new ArgumentException($"An array can have up to {MaxSticks} sticks."); if (a.Pieces.Any(p => p.Index == index)) throw new InvalidOperationException("That piece isn't missing.");
+        if (a.Pieces.Any(p => p.Place.Key == to.Key)) throw new InvalidOperationException($"{to.Name} already holds a piece of {a.Name}."); if (!Fits(a, to)) throw new IOException($"{to.Name} doesn't have room.");
+        DeleteOld(a, to.Key); var img = Path.Combine(to.Root, Folder, Stem(a.Id, index) + ".img"); if (File.Exists(img)) File.Delete(img); // left by a run that was cut short
+        var newest = a.Old.Where(p => p.Index == index).Select(p => p.Made).DefaultIfEmpty().Max(); var made = DateTime.UtcNow; if (made <= newest) made = newest.AddTicks(1); // a PC with a wrong clock must not make the new piece look older
+        var piece = new ArrayPiece(index, to, img, made); var b = extra ? new ArrayInfo { Id = a.Id, Name = a.Name, Kind = a.Kind, N = index, PieceBytes = a.PieceBytes, Created = a.Created } : a; long done = 0;
+        try { Write(b, piece, n => progress?.Report((double)(done += n) / a.PieceBytes), ct); }
+        catch (Exception e) { Remove([piece]); if (e is IOException or UnauthorizedAccessException) throw new IOException($"{to.Name} stopped accepting data: {e.Message}"); throw; }
+        // The other sticks should know about the extra one too. The new stick's own label is enough if one of these can't be changed.
+        if (extra) foreach (var p in a.Pieces) try { var l = Path.ChangeExtension(p.Path, ".json"); PutLabel(p.Path, JsonSerializer.Deserialize<Label>(File.ReadAllText(l))! with { Sticks = index }); } catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { }
+        return piece;
+    }
+
+    /// <summary>Deletes out-of-date pieces from one stick, or from every stick here.</summary>
+    public static int DeleteOld(ArrayInfo a, string? key = null)
+    {
+        var l = a.Old.Where(p => key == null || p.Place.Key == key).ToList(); Remove(l); var left = l.FirstOrDefault(p => File.Exists(p.Path));
+        return left == null ? l.Count : throw new IOException($"The old piece on {left.Place.Name} could not be deleted. Another program may be using it.");
     }
 
     /// <summary>Deletes this array's own files from the sticks present and confirms they are gone. Returns how many pieces went.</summary>
     public static int Delete(ArrayInfo a)
     {
-        Remove(a); var left = a.Pieces.Where(p => File.Exists(p.Path)).ToList();
+        var mine = a.Pieces.Concat(a.Old).ToList(); Remove(mine); var left = mine.Where(p => File.Exists(p.Path)).ToList();
         if (left.Count > 0) throw new IOException($"The array piece on {string.Join(" and ", left.Select(p => p.Place.Name))} could not be deleted. Another program may be using it.");
-        return a.Pieces.Count;
+        return mine.Count;
     }
-    static void Remove(ArrayInfo a)
+    static void Remove(IEnumerable<ArrayPiece> pieces)
     {
-        foreach (var p in a.Pieces)
+        foreach (var p in pieces)
             try
             {
                 // The label goes last, so a piece that can't be deleted still shows up in the app.
@@ -136,7 +184,8 @@ public interface IArrayHost : IDisposable
     void Create(ArrayInfo a); void Start(ArrayInfo a, bool force);
     /// <summary>Returns false if the array could not carry on without that piece and was closed.</summary>
     bool Drop(string id, int piece);
-    void Join(string id, ArrayPiece p); ArrayStatus Status(string id, int n); void Verify(string id); void Stop(string id, bool force);
+    /// <param name="n">How many sticks the array should have. A mirror grows if this is more than before.</param>
+    void Join(string id, ArrayPiece p, int n); ArrayStatus Status(string id, int n); void Verify(string id); void Stop(string id, bool force);
     void InstallTool(); string FolderFor(ArrayInfo a);
     void Close();
 }
@@ -211,14 +260,14 @@ public sealed class LinuxArrayHost(Func<ProcessStartInfo> linux, Func<ArrayInfo,
     public string? ShowDrive(ArrayInfo a, long total) => drives?.Show(a.Id, a.Name, folder(a), total);
     public void HideDrive(string? id) => drives?.Hide(id);
     public bool Drop(string id, int piece) { if (Ask(90, "drop", id, piece) != "lost") return true; HideDrive(id); return false; }
-    public void Join(string id, ArrayPiece p) => Ask(120, "join", id, p.Index, p.Place.Root[0]);
+    public void Join(string id, ArrayPiece p, int n) => Ask(120, "join", id, p.Index, p.Place.Root[0], n);
     public void Verify(string id) => Ask(30, "verify", id);
     public void Stop(string id, bool force) { HideDrive(id); Ask(300, "stop", id, force ? "force" : ""); } // the letter goes first, so it can't hold the array open
     public ArrayStatus Status(string id, int n) => Parse(Ask(45, "status", id), n);
     public static ArrayStatus Parse(string line, int n)
     {
         var w = line.Split(' ', StringSplitOptions.RemoveEmptyEntries); var p = new PieceState[n];
-        foreach (var x in w.Skip(5)) { var kv = x.Split('='); p[int.Parse(kv[0]) - 1] = kv[1] switch { "ok" => PieceState.Ok, "rebuilding" => PieceState.Rebuilding, "failed" => PieceState.Failed, _ => PieceState.Out }; }
+        foreach (var x in w.Skip(5)) { var kv = x.Split('='); if (int.Parse(kv[0]) is var at && at <= n) p[at - 1] = kv[1] switch { "ok" => PieceState.Ok, "rebuilding" => PieceState.Rebuilding, "failed" => PieceState.Failed, _ => PieceState.Out }; }
         return new(w[0] is "recover" or "resync" || p.Contains(PieceState.Rebuilding), w[0] == "check", int.Parse(w[1]), long.Parse(w[2]), long.Parse(w[3]) << 10, long.Parse(w[4]) << 10, p);
     }
     public string FolderFor(ArrayInfo a) => folder(a);

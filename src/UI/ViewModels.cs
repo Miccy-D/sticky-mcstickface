@@ -51,7 +51,7 @@ public sealed class Card : Notifier
     public void SetHolds(string holds, string array) { if (_holds == holds && _array == array) return; (_holds, _array) = (holds, array); Raise(nameof(Holds)); Raise(nameof(HasHolds)); Raise(nameof(HoldsTint)); }
     public string StateText => _s switch
     {
-        StickState.Settling => "Detecting", StickState.Queued => "Waiting", StickState.NeedsSetup => "Needs setup",
+        StickState.Unlocking when _d != "" => "Setting up", StickState.Settling => "Detecting", StickState.Queued => "Waiting", StickState.NeedsSetup => "Needs setup",
         StickState.NeedsTrust => "Check needed", StickState.NoLetter => "No drive letter", _ => _s.ToString()
     };
     (IBrush, IBrush) Colours => _s switch
@@ -78,8 +78,9 @@ public sealed class Card : Notifier
     };
     public bool Busy => _s == StickState.Unlocking;
     public bool CanOpen => _s == StickState.Unlocked && _i.DataRoot != null;
-    public string ActionText => _s switch { StickState.NeedsTrust => "Trust this software", StickState.Paused or StickState.Problem or StickState.NeedsSetup => "Try again", _ => "Unlock" };
+    public string ActionText => _s switch { StickState.NeedsTrust => "Trust this software", StickState.NeedsSetup => "Set it up", StickState.Paused or StickState.Problem => "Try again", _ => "Unlock" };
     public bool HasAction => _s == StickState.NeedsTrust || _hasPw && _s is StickState.Locked or StickState.Paused or StickState.Problem or StickState.NeedsSetup;
+    public bool IsSetup => _s == StickState.NeedsSetup;
     public bool IsTrust => _s == StickState.NeedsTrust;
 }
 
@@ -92,10 +93,11 @@ public sealed class MainModel : Notifier
     readonly StickManager _m; string _notice = "";
     public ObservableCollection<Card> Cards { get; } = new();
     public ObservableCollection<EventLine> Events { get; } = new();
-    public MainModel(StickManager m, Func<StickInfo, string> root, long cap, Action<string> log, IArrayHost arrays) { _m = m; T = new(m, root, cap, log); A = new(T, arrays, log); Sync(); }
+    public MainModel(StickManager m, Func<StickInfo, string> root, long cap, Action<string> log, IArrayHost arrays) { _m = m; T = new(m, root, cap, log); A = new(m, T, arrays, log); Sync(); }
     public void ShowHolds() { foreach (var c in Cards) c.SetHolds(T.Holds(c.Key), A.Using(c.Key)); }
     public bool AutoUnlock { get => _m.AutoUnlock; set { if (_m.AutoUnlock != value) { _m.AutoUnlock = value; Raise(); } } }
     public bool StayInFront { get => _m.StayInFront; set { if (_m.StayInFront != value) { _m.StayInFront = value; Raise(); } } }
+    public bool AutoReplace { get => _m.Read(d => d.AutoReplace); set { if (AutoReplace != value) { _m.Edit(d => d.AutoReplace = value); Raise(); } } }
     public string PasswordButton => _m.HasPassword ? "Change password" : "Set password";
     public string Notice { get => _notice; set { _notice = value; Raise(); } }
     public bool IsEmpty => Cards.Count == 0;

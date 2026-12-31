@@ -102,6 +102,11 @@ static unsafe class Native
         try { return SendMessageTimeoutW(h, 0x000C, 0, b, 2, 3000, out nint ok) != 0 && ok == 1; }
         finally { Array.Clear(b); }
     }
+    [DllImport("user32", EntryPoint = "SendMessageTimeoutW")] static extern nint SendPlain(nint h, uint m, nint w, nint l, uint fl, uint ms, out nint r);
+    static nint Send(nint h, uint m) => SendPlain(h, m, 0, 0, 2, 3000, out nint r) != 0 ? r : -1;
+    public static int TextLength(nint h) => (int)Send(h, 0x000E);
+    public static void Press(nint button) => Send(button, 0x00F5);   // BM_CLICK, which also moves a round button's dot
+    public static bool IsPressed(nint button) => Send(button, 0x00F0) == 1; // BM_GETCHECK
     public static bool Click(nint dialog, int id, nint button) => PostMessageW(dialog, 0x0111, id, button); // WM_COMMAND / BN_CLICKED
 
     [DllImport("kernel32")] static extern nint OpenProcess(uint a, bool i, uint pid);

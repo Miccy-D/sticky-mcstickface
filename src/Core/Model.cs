@@ -13,7 +13,7 @@ public sealed record StickInfo(
 
 public enum StickState { Settling, Locked, Queued, Unlocking, Unlocked, Paused, NeedsSetup, NeedsTrust, NoLetter, Problem }
 
-public enum UnlockKind { Unlocked, Rejected, Unconfirmed, NoWindow, NeedsSetup, Ambiguous, Error }
+public enum UnlockKind { Unlocked, Rejected, Unconfirmed, NoWindow, NeedsSetup, SetUp, Ambiguous, Error }
 
 public sealed record UnlockOutcome(UnlockKind Kind, string Detail = "", int? AttemptsLeft = null);
 
@@ -23,6 +23,8 @@ public interface IUnlocker
 {
     /// <param name="beforeSubmit">Runs immediately before the password is submitted. If it throws, nothing is submitted.</param>
     UnlockOutcome Unlock(StickInfo stick, string password, int lockedStickCount, Func<bool> isUnlocked, Action beforeSubmit);
+    /// <summary>Works through Kingston's setup window on a brand new stick. Returns Unlocked, SetUp if it is done but still locked, or NeedsSetup if the window was left to the user.</summary>
+    UnlockOutcome SetUp(StickInfo stick, string password, string reminder, Func<bool> isUnlocked) => new(UnlockKind.NeedsSetup, "New stick. Finish Kingston's setup window using your shared password.");
     void StickRemoved(string key);
     /// <summary>Told about anything worth logging while a stick unlocks.</summary>
     Action<StickInfo, string>? Note { get => null; set { } }
@@ -34,6 +36,14 @@ public interface IPasswordStore { string? Load(); void Save(string password); vo
 
 public static class PasswordRules
 {
+    /// <summary>Kingston insists on a password reminder. It is a fixed line that says nothing about the password, and Kingston refuses one that resembles it.</summary>
+    public static string Reminder(string password)
+    {
+        string[] lines = ["Set up with Sticky McStickface", "My usual one", "Ask the owner"];
+        bool Like(string l) { for (int i = 0; i + 3 <= password.Length; i++) if (l.Contains(password.Substring(i, 3), StringComparison.OrdinalIgnoreCase)) return true; return false; }
+        return lines.FirstOrDefault(l => !Like(l)) ?? "- - - - - -";
+    }
+
     // From the DT5000 manual, section 2.2.
     public static string? Problem(string p)
     {

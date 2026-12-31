@@ -12,6 +12,9 @@ public sealed class ArrayCard(ArrayInfo info) : Notifier
     public Dictionary<int, (string Key, string Name)> Sticks { get; } = new();
     /// <summary>Pieces the running array is doing without.</summary>
     public HashSet<int> Dropped { get; } = new(); public HashSet<int> Refused { get; } = new();
+    /// <summary>Sticks kept ready to take over here.</summary>
+    public List<SpareStick> Spares = new(); public bool HasSpare => Spares.Count > 0; public bool HasOld => Info.Old.Count > 0;
+    public bool CanReplace => Info.Kind.Safe && Info.CanStart && Info.Missing.Any() && Status is not { Rebuilding: true }; public bool CanCopy => Info.Kind.Level == "1" && Info.N < ArrayFiles.MaxSticks && !Info.Missing.Any() && (!Running || Status != null && Good == Info.N && !Status.Checking);
     public string Label => Info.Name; public string Folder = ""; public string? Drive; public bool DriveTried;
     public string SpaceNote => Drive != null ? $"In Windows this is drive {Drive[0]}. This PC shows its free space too." : "Windows only shows free space for drives, so check this folder's space here.";
     public string KindText => $"{Info.Kind.Name} ({Info.Kind.Raid})";
@@ -21,7 +24,7 @@ public sealed class ArrayCard(ArrayInfo info) : Notifier
         : Info.Pieces.Count >= Info.N ? "Ready to start" : Info.CanStart ? "Can start" : $"{Info.Kind.Needed(Info.N) - Info.Pieces.Count} more needed";
     public IBrush Tint => Running ? Short || Status is { Rebuilding: true } ? Amber : Green : Info.CanStart ? Info.Pieces.Count == Info.N ? Green : Amber : Amber;
     public IBrush PillBack => Brush.Parse(Tint == Green ? "#17332A" : "#352A15");
-    public List<Dot> Dots => Enumerable.Range(1, Info.N).Select(i => new Dot(Running && Status != null ? Status.Pieces[i - 1] switch { PieceState.Ok => Green, PieceState.Rebuilding => Amber, PieceState.Failed => Red, _ => Off } : Info.Pieces.Any(p => p.Index == i) ? Green : Off, $"Piece {i}")).ToList();
+    public List<Dot> Dots => Enumerable.Range(1, Info.N).Select(i => new Dot(Running && Status != null ? Status.Pieces.ElementAtOrDefault(i - 1) switch { PieceState.Ok => Green, PieceState.Rebuilding => Amber, PieceState.Failed => Red, _ => Off } : Info.Pieces.Any(p => p.Index == i) ? Green : Off, $"Piece {i}")).ToList();
     public string About
     {
         get
@@ -31,11 +34,11 @@ public sealed class ArrayCard(ArrayInfo info) : Notifier
             {
                 var used = KindText + ". " + (Status is { Total: > 0 } s ? $"{(s.Used < 1 << 20 ? "Under 1 MB" : VaultCard.Size(s.Used))} used, {VaultCard.Size(s.Total - s.Used)} free. " : "");
                 if (Status is { Rebuilding: true }) return used + "A stick is being rebuilt from the others. You can keep using your files.";
-                if (Short) return used + (Info.N - Good >= Info.Kind.CanLose(Info.N) ? "Your files still work, but losing another stick now would close it." : "Your files still work with a stick missing.") + (_locked != "" ? $" {_locked} is plugged in but not unlocked. It will rejoin once it unlocks. See the Sticks page." : " Plug the missing stick back in and it will rejoin.");
+                if (Short) return used + (Info.N - Good >= Info.Kind.CanLose(Info.N) ? "Your files still work, but losing another stick now would close it." : "Your files still work with a stick missing.") + (_locked != "" ? $" {_locked} is plugged in but not unlocked. It will rejoin once it unlocks. See the Sticks page." : " Plug the missing stick back in and it will rejoin, or click Replace missing stick to use another.");
                 return used + (Info.Kind.CanLose(Info.N) is > 0 and var n ? $"It can lose {n} {(n == 1 ? "stick" : "sticks")} and carry on." : "Keep every stick plugged in while it runs.");
             }
             int missing = Info.N - Info.Pieces.Count;
-            return size + (missing == 0 ? "" : Info.CanStart ? $"{missing} {(missing == 1 ? "stick is" : "sticks are")} missing, but it can start without." : "Plug in and unlock more of its sticks to start it.");
+            return size + (missing == 0 ? "" : Info.CanStart ? $"{missing} {(missing == 1 ? "stick is" : "sticks are")} missing, but it can start without. If a stick is lost for good, replace it with another." : "Plug in and unlock more of its sticks to start it.");
         }
     }
     public string Where => _where;
@@ -44,18 +47,18 @@ public sealed class ArrayCard(ArrayInfo info) : Notifier
     public bool ShowSpace => Running && Status is { Total: > 0 } && !ShowBar; public double UsedPercent => Status is { Total: > 0 } s ? 100.0 * s.Used / s.Total : 0;
     public bool ShowBar => Running && Status is { Rebuilding: true } or { Checking: true }; public double Percent => Status?.Percent ?? 0;
     public void Set(bool running, ArrayStatus? status = null) { Running = running; Status = status; if (!running) { Dropped.Clear(); Drive = null; DriveTried = false; } Raise(""); }
-    public void Refresh(Func<string, StickState?> state) { foreach (var p in Info.Pieces) Sticks[p.Index] = (p.Place.Key, p.Place.Name); _locked = string.Join(" and ", Sticks.Where(s => Info.Pieces.All(p => p.Index != s.Key) && state(s.Value.Key) is { } st && st != StickState.Unlocked).Select(s => s.Value.Name)); _where = string.Join("   ", Sticks.OrderBy(s => s.Key).Select(s => $"{s.Key}: {s.Value.Name}" + (Info.Pieces.Any(p => p.Index == s.Key) ? "" : state(s.Value.Key) switch { null => " (not plugged in)", StickState.Unlocked => " (no piece found on it)", _ => " (not unlocked)" }))); Raise(""); }
+    public void Refresh(Func<string, StickState?> state) { foreach (var p in Info.Pieces) Sticks[p.Index] = (p.Place.Key, p.Place.Name); _locked = string.Join(" and ", Sticks.Where(s => Info.Pieces.All(p => p.Index != s.Key) && state(s.Value.Key) is { } st && st != StickState.Unlocked).Select(s => s.Value.Name)); _where = string.Join("   ", Sticks.OrderBy(s => s.Key).Select(s => $"{s.Key}: {s.Value.Name}" + (Info.Pieces.Any(p => p.Index == s.Key) ? "" : state(s.Value.Key) switch { null => " (not plugged in)", StickState.Unlocked => " (no piece found on it)", _ => " (not unlocked)" }))) + (HasOld ? $"   Out of date: {string.Join(", ", Info.Old.Select(p => p.Place.Name).Distinct())}" : "") + (HasSpare ? $"   Spare: {string.Join(", ", Spares.Select(s => s.Name))}" : ""); Raise(""); }
 }
 
 /// <summary>State behind the Arrays page. Follows sticks as they come and go so a running array is told straight away.</summary>
 public sealed class ArraysModel : Notifier
 {
-    readonly ToolsModel _t; readonly IArrayHost _host; readonly Action<string> _log; readonly SemaphoreSlim _lane = new(1); readonly DispatcherTimer _timer;
+    readonly StickManager _m; readonly HashSet<string> _blank = new(); readonly ToolsModel _t; readonly IArrayHost _host; readonly Action<string> _log; readonly SemaphoreSlim _lane = new(1); readonly DispatcherTimer _timer;
     HashSet<string>? _levels; string _setup = ""; string _code = ""; bool _checking, _polling, _follow;
     public ObservableCollection<ArrayCard> List { get; } = new();
-    public ArraysModel(ToolsModel t, IArrayHost host, Action<string> log)
+    public ArraysModel(StickManager m, ToolsModel t, IArrayHost host, Action<string> log)
     {
-        (_t, _host, _log) = (t, host, log); t.Arrays = this;
+        (_m, _t, _host, _log) = (m, t, host, log); t.Arrays = this;
         _timer = new DispatcherTimer(TimeSpan.FromSeconds(2), DispatcherPriority.Background, (_, _) => _ = Poll()); _timer.Stop();
     }
     public Action? Changed;
@@ -84,12 +87,38 @@ public sealed class ArraysModel : Notifier
     {
         foreach (var g in parts.GroupBy(a => a.Id))
         {
-            var a = g.First(); a.Pieces = g.SelectMany(x => x.Pieces).DistinctBy(p => p.Index).OrderBy(p => p.Index).ToList();
-            if (List.FirstOrDefault(c => c.Info.Id == a.Id) is { } c) c.Info = a; else List.Insert(List.TakeWhile(x => StringComparer.CurrentCultureIgnoreCase.Compare(x.Label, a.Name) <= 0).Count(), new(a));
+            var c = List.FirstOrDefault(c => c.Info.Id == g.Key); var a = ArrayFiles.Merge(c == null ? g : g.Append(Empty(c.Info)), i => Newest(g.Key, i));
+            if (c != null) { if (c.Running) for (int i = c.Info.N + 1; i <= a.N; i++) c.Dropped.Add(i); c.Info = a; } else List.Insert(List.TakeWhile(x => StringComparer.CurrentCultureIgnoreCase.Compare(x.Label, a.Name) <= 0).Count(), new(a));
         }
-        foreach (var c in List) { if (parts.All(p => p.Id != c.Info.Id)) c.Info = new() { Id = c.Info.Id, Name = c.Info.Name, Kind = c.Info.Kind, N = c.Info.N, PieceBytes = c.Info.PieceBytes, Created = c.Info.Created }; c.Refresh(k => states.TryGetValue(k, out var s) ? s : null); }
+        foreach (var c in List) { if (parts.All(p => p.Id != c.Info.Id)) c.Info = Empty(c.Info); c.Spares = _m.Read(d => d.Spares.Where(s => s.Array == c.Info.Id).ToList()); c.Refresh(k => states.TryGetValue(k, out var s) ? s : null); }
         Flags(); Changed?.Invoke(); Follow();
     }
+
+    static ArrayInfo Empty(ArrayInfo a) => new() { Id = a.Id, Name = a.Name, Kind = a.Kind, N = a.N, PieceBytes = a.PieceBytes, Created = a.Created };
+    DateTime Newest(string id, int i) => _m.Read(d => d.Replaced.GetValueOrDefault($"{id}/{i}"));
+
+    // ---- replacing, adding and retiring sticks ----
+    /// <summary>Puts a blank piece on another stick. Once it is found, a running array takes it in and fills it, as if a missing stick had come back.</summary>
+    public async Task<bool> PutPiece(ArrayCard c, int index, Place to)
+    {
+        var a = c.Info; bool extra = index > a.N, running = c.Running;
+        return await _t.Job(extra ? $"Getting {to.Name} ready to join {a.Name}" : $"Getting {to.Name} ready to take over in {a.Name}", (p, ct) =>
+        {
+            var made = ArrayFiles.Replace(a, index, to, p, ct); lock (_blank) _blank.Add(made.Path);
+            _m.Edit(d => { d.Replaced[$"{a.Id}/{index}"] = made.Made; d.Spares.RemoveAll(s => s.Key == to.Key); });
+            return running ? $"{to.Name} is ready and is joining {a.Name}." : $"{to.Name} is ready. Start {a.Name} and it will be filled in.";
+        });
+    }
+    public async Task<bool> RetireOld(ArrayCard c, Place at, bool spare)
+    {
+        var a = c.Info; return await _t.Job($"Deleting the old piece on {at.Name}", (_, _) =>
+        {
+            ArrayFiles.DeleteOld(a, at.Key); if (spare) _m.Edit(d => { d.Spares.RemoveAll(s => s.Key == at.Key); d.Spares.Add(new(a.Id, at.Key, at.Name)); });
+            return spare ? $"{at.Name} is now a spare for {a.Name}. Leave it plugged in and it takes over if another stick goes missing." : $"The old piece on {at.Name} has been deleted. The stick is free to use.";
+        });
+    }
+    public void DropSpares(ArrayCard c) { _m.Edit(d => d.Spares.RemoveAll(s => s.Array == c.Info.Id)); _ = _t.Rescan(); }
+    public string SpareFor(string key) => List.FirstOrDefault(c => c.Spares.Any(s => s.Key == key))?.Label ?? "";
 
     // ---- while an array runs ----
     public async void Follow()
@@ -113,8 +142,8 @@ public sealed class ArraysModel : Notifier
                     c.Refused.RemoveWhere(i => !here.ContainsKey(c.Sticks[i].Key));
                     foreach (var p in c.Info.Pieces.Where(p => c.Dropped.Contains(p.Index) && !c.Refused.Contains(p.Index) && here.TryGetValue(p.Place.Key, out var now) && now.Root == p.Place.Root).ToList())
                     {
-                        acted = true; try { await Task.Run(() => _host.Join(c.Info.Id, p)); c.Dropped.Remove(p.Index); _log($"{c.Label}: {p.Place.Name} is rejoining"); _t.Say($"{p.Place.Name} is back in {c.Label} and is being rebuilt."); }
-                        catch (ArrayException e) when (e.Code is not ("ended" or "slow")) { c.Refused.Add(p.Index); _log($"{c.Label}: {p.Place.Name}: {e.Message}"); _t.Say($"{p.Place.Name} could not rejoin {c.Label}. Click Look again to retry.", false); }
+                        acted = true; try { await Task.Run(() => _host.Join(c.Info.Id, p, c.Info.N)); c.Dropped.Remove(p.Index); bool blank; lock (_blank) blank = _blank.Remove(p.Path); _log($"{c.Label}: {p.Place.Name} is {(blank ? "joining as a new stick" : "rejoining")}"); _t.Say(blank ? $"{p.Place.Name} has joined {c.Label} and is being filled in from the other sticks." : $"{p.Place.Name} is back in {c.Label} and is being rebuilt."); }
+                        catch (ArrayException e) when (e.Code is not ("ended" or "slow")) { c.Refused.Add(p.Index); _log($"{c.Label}: {p.Place.Name}: {e.Message}"); _t.Say($"{p.Place.Name} could not join {c.Label}. Click Look again to retry.", false); }
                     }
                 }
             } while (_follow);
@@ -181,14 +210,14 @@ public sealed class ArraysModel : Notifier
     public async Task Verify(ArrayCard c) { await _lane.WaitAsync(); try { await Task.Run(() => _host.Verify(c.Info.Id)); _t.Say($"Checking that {c.Label}'s sticks agree. You can keep using your files."); } catch (Exception e) { _t.Say(e.Message, false); } finally { _lane.Release(); } await Task.Delay(300); await Poll(); }
     public async Task Repair(ArrayCard c)
     {
-        var bad = c.Info.Pieces.Where(p => c.Status?.Pieces[p.Index - 1] == PieceState.Failed).ToList(); await _lane.WaitAsync();
+        var bad = c.Info.Pieces.Where(p => c.Status?.Pieces.ElementAtOrDefault(p.Index - 1) == PieceState.Failed).ToList(); await _lane.WaitAsync();
         try { foreach (var p in bad) { if (!await Task.Run(() => _host.Drop(c.Info.Id, p.Index))) { Lost(c, $"{c.Label} has stopped because too many sticks failed."); break; } c.Dropped.Add(p.Index); } } catch (Exception e) { Broken(e); } finally { _lane.Release(); }
         Follow();
     }
     public async Task Delete(ArrayCard c)
     {
         var a = c.Info; int left = a.N - a.Pieces.Count;
-        if (await Work($"Deleting {c.Label}", (_, _) => { int n = ArrayFiles.Delete(a); return $"{a.Name}: {n} {(n == 1 ? "piece" : "pieces")} deleted. Vaults, hunts and other files were left alone." + (left > 0 ? $" {left} not plugged in, so still on {(left == 1 ? "its stick" : "their sticks")}." : ""); })) { List.Remove(c); Flags(); Changed?.Invoke(); }
+        if (await Work($"Deleting {c.Label}", (_, _) => { int n = ArrayFiles.Delete(a); _m.Edit(d => d.Spares.RemoveAll(s => s.Array == a.Id)); return $"{a.Name}: {n} {(n == 1 ? "piece" : "pieces")} deleted. Vaults, hunts and other files were left alone." + (left > 0 ? $" {left} not plugged in, so still on {(left == 1 ? "its stick" : "their sticks")}." : ""); })) { List.Remove(c); Flags(); Changed?.Invoke(); }
     }
     public void Retry() { foreach (var c in List) c.Refused.Clear(); }
     public IArrayHost Host => _host;

@@ -23,7 +23,7 @@ Already extracted it and Windows says it protected your PC? Click **More info**,
 These pictures show the built-in demo.
 
 ## No DT5000? Try the demo
-Unblock and extract the zip as above, then double-click **Try the demo**. You get nine simulated sticks. A few refuse to unlock on purpose, to show what that looks like.
+Unblock and extract the zip as above, then double-click **Try the demo**. You get nine simulated sticks, one of them brand new. A few refuse to unlock on purpose, to show what that looks like.
 - **Vaults and treasure hunts** use the real encryption and splitting, on sample files in a temporary folder.
 - **Arrays** are only acted out: no Linux is used and there is no folder to open.
 - **Health checks** test your PC's own disk, so their speeds mean nothing.
@@ -51,7 +51,11 @@ It opens Kingston's own login window, fills in your saved password and presses L
 - A failed or unconfirmed try pauses that stick, even after re-plugging or a restart.
 - After 5 failures it will not submit again until you log in through Kingston's window. Only its own tries are counted.
 - The password is entered only if the stick's software matches a known version, or you choose to trust it.
-- New sticks need Kingston's setup wizard once.
+
+**New sticks** need Kingston's setup window finished once. If you agree, the app does it for you: it accepts Kingston's licence on your behalf, enters your shared password, leaves the contact details blank and sets a fixed password reminder.
+- It acts only on setup pages it recognises, from Kingston software it knows. At anything else, it stops and leaves the window to you.
+- It never sets up a stick it has unlocked before.
+- So far this has been tested on a copy of Kingston's setup window, built from its page layouts, not on a real new stick.
 
 It cannot remove the encryption or the CD partition. See [PRIVACY.md](PRIVACY.md) for what is stored.
 
@@ -77,7 +81,8 @@ Each stick holds one large file in a folder called `StickyArray`. Linux joins th
 - Choose RAID 5, RAID 1, RAID 6, RAID 0 or a spanned volume (JBOD). The last two lose everything if one stick is lost.
 - **Click Stop array before unplugging its sticks.** With RAID 5, 1 or 6 you can pull a stick out for fun. It rejoins and is rebuilt when it comes back.
 - A running array also gets its own drive letter if Windows allows it, so **This PC** shows its size and free space. The app tries this each time an array starts, and removes the letter when it stops. If Windows won't do it, the array stays a folder and the app shows its space.
-- Closing the app stops its arrays. They don't start by themselves.
+- **Replace a lost stick** in RAID 5, 1 or 6 with another. The app offers this when you plug in a brand new one, and can do it without asking if you turn that on. If the old stick comes back, it can be a spare, one more copy in a mirror, or cleared.
+- Closing the app stops its arrays first, then closes. They don't start by themselves.
 - Files in an array are protected only by each stick's own password. Use a vault for secrets.
 - The app runs its helper, `src/Core/array-helper.sh`, as Linux's root user inside WSL. It needs no Windows administrator rights.
 
@@ -93,7 +98,7 @@ Needs the .NET 10 SDK.
     dotnet run --project tests
     dotnet publish src -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
 
-`manual/pictures.sh` retakes the manual's pictures from the demo. `tests/arrays` runs real RAID tests and needs a spare Linux machine: read the note at the top first. `tests/windows` checks the login step against the mock Kingston window in `mock`. `tests/drives` checks array drive letters on real Windows with WSL.
+`manual/pictures.sh` retakes the manual's pictures from the demo. `tests/arrays` runs real RAID tests and needs a spare Linux machine: read the note at the top first. `tests/windows` checks the login and setup steps against the mock Kingston window in `mock`. `tests/drives` checks array drive letters on real Windows with WSL.
 
 ## Contributing
 Reports from other DT5000 batches are welcome. **Report a problem** in the app fills in a GitHub issue for you, with names, serial numbers and file paths taken out. You see it all first, and nothing is posted until you click Create on GitHub.

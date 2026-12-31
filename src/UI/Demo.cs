@@ -6,7 +6,7 @@ public sealed class Demo : IStickScanner, IUnlocker, ILauncherTrust, IPasswordSt
 {
     readonly DateTime _t0 = DateTime.UtcNow; readonly HashSet<int> _open = new(), _out = new();
     public static Demo? Current; public Demo() => Current = this;
-    public void Pull(int i) { lock (_open) { _out.Add(i); _open.Remove(i); } } public void Replug(int i) { lock (_open) _out.Remove(i); _moved = true; } bool _moved;
+    public void Pull(int i) { lock (_open) { _out.Add(i); _open.Remove(i); } } public void Replug(int i) { lock (_open) _out.Remove(i); _moved = true; } bool _moved; public void Hurry() => _moved = true;
     string? _pw = "Demo-123";
     public IReadOnlyList<StickInfo> Scan()
     {
@@ -19,13 +19,15 @@ public sealed class Demo : IStickScanner, IUnlocker, ILauncherTrust, IPasswordSt
     }
     public UnlockOutcome Unlock(StickInfo s, string p, int n, Func<bool> u, Action before)
     {
-        int i = s.Key[^1] - '0'; if (i == 8) { for (int w = 0; w < 6000 && !_moved; w++) Thread.Sleep(100); return new(UnlockKind.NoWindow, "Kingston's login window did not open. Re-plug the stick, then try again."); } Thread.Sleep(1300);
-        if (i == 3) return new(UnlockKind.NeedsSetup, "New stick. Finish Kingston's setup window using your shared password.");
+        int i = s.Key[^1] - '0'; if (i == 8) { for (int w = 0; w < 250 && !_moved; w++) Thread.Sleep(100); return new(UnlockKind.NoWindow, "Kingston's login window did not open. Re-plug the stick, then try again."); } Thread.Sleep(1300);
+        if (i == 3 && !_ready) return new(UnlockKind.NeedsSetup, "New stick. Finish Kingston's setup window using your shared password.");
         before();
         if (i == 2) return new(UnlockKind.Rejected, "Kingston's software did not accept the login.", 9);
         lock (_open) _open.Add(i);
         return new(UnlockKind.Unlocked);
     }
+    bool _ready;
+    public UnlockOutcome SetUp(StickInfo s, string p, string reminder, Func<bool> u) { Thread.Sleep(5000); lock (_open) { _ready = true; _open.Add(3); } return new(UnlockKind.Unlocked); }
     /// <summary>Demo sticks keep their files in a temporary folder.</summary>
     public static readonly string Temp = Path.Combine(Path.GetTempPath(), "StickyDemo-" + Guid.NewGuid().ToString("N")[..8]);
     public static string Sample()
@@ -56,13 +58,13 @@ public sealed class DemoArrays : IArrayHost
     public void Start(ArrayInfo a, bool force) { Thread.Sleep(700); var p = new PieceState[a.N]; foreach (var x in a.Pieces) p[x.Index - 1] = PieceState.Ok; lock (_run) _run[a.Id] = new() { A = a, P = p }; }
     public string? ShowDrive(ArrayInfo a, long total) => "Z:"; public void HideDrive(string? id) { }
     public bool Drop(string id, int i) { lock (_run) { var r = _run[id]; r.P[i - 1] = PieceState.Out; if (r.P.Count(x => x == PieceState.Ok) >= r.A.Kind.Needed(r.A.N)) return true; _run.Remove(id); return false; } }
-    public void Join(string id, ArrayPiece p) { lock (_run) { var r = _run[id]; r.P[p.Index - 1] = PieceState.Rebuilding; r.Until = DateTime.UtcNow.AddSeconds(Seconds); } }
+    public void Join(string id, ArrayPiece p, int n) { lock (_run) { var r = _run[id]; Array.Resize(ref r.P, Math.Max(n, r.P.Length)); r.P[p.Index - 1] = PieceState.Rebuilding; r.Until = DateTime.UtcNow.AddSeconds(Seconds); } }
     public void Verify(string id) { lock (_run) { var r = _run[id]; r.Check = true; r.Until = DateTime.UtcNow.AddSeconds(Seconds); } }
     public ArrayStatus Status(string id, int n)
     {
         lock (_run)
         {
-            var r = _run[id]; double left = (r.Until - DateTime.UtcNow).TotalSeconds; if (left <= 0) { r.Check = false; for (int i = 0; i < n; i++) if (r.P[i] == PieceState.Rebuilding) r.P[i] = PieceState.Ok; }
+            var r = _run[id]; double left = (r.Until - DateTime.UtcNow).TotalSeconds; if (left <= 0) { r.Check = false; for (int i = 0; i < r.P.Length; i++) if (r.P[i] == PieceState.Rebuilding) r.P[i] = PieceState.Ok; }
             long total = r.A.Kind.Usable(n, r.A.PieceBytes) * 94 / 100; return new(left > 0 && !r.Check, r.Check, (int)Math.Clamp(100 - 100 * left / Seconds, 0, 100), 0, total * 31 / 100, total, r.P.ToArray());
         }
     }

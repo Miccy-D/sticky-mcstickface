@@ -81,7 +81,11 @@ rejoin() { # array piece: start this piece from scratch, because it missed what 
   local l=${LOOP[$1/$2]} m=${MD[$1]} i
   quiet mdadm "$m" --fail detached; quiet mdadm "$m" --remove detached; quiet mdadm "$m" --remove failed
   quiet mdadm --zero-superblock "$l"
-  for i in 1 2 3; do run mdadm "$m" --add "$l" && return 0; sleep 1; done; return 1
+  for i in 1 2 3 no; do [ $i = no ] && return 1; run mdadm "$m" --add "$l" && break; sleep 1; done
+  # One more copy for a mirror: tell Linux there is now room for it, or it would only stand by.
+  [ "${LEVEL[$1]}" = 1 ] && [ "$(cat "$(sys "$1")/raid_disks")" -lt "${N[$1]}" ] || return 0
+  for i in 1 2 3 4 5; do run mdadm --grow "$m" --raid-devices="${N[$1]}" && return 0; sleep 2; done
+  quiet mdadm "$m" --remove "$l"; return 1
 }
 valid() { [[ $1 =~ ^[0-9a-f]{32}$ ]]; }
 
@@ -130,11 +134,13 @@ do_drop() { # array piece
   fi
   close_array "$a" force lost; OUT=lost
 }
-do_join() { # array piece letter
+do_join() { # array piece letter [n]
+  local was=${N[$1]:-}
   [ -n "${MD[$1]:-}" ] || { ERR="notrunning"; return 1; }
   safe "${LEVEL[$1]}" || { ERR="unsafe"; return 1; }
   attach "$1" "$2" "$3" || { ERR="attach the piece could not be opened"; return 1; }; clear_stray "$1"
-  [ -e "/sys/block/$(basename "${MD[$1]}")/slaves/$(basename "${LOOP[$1/$2]}")" ] || rejoin "$1" "$2" || { ERR="join the piece could not rejoin"; detach "$1" "$2"; return 1; }
+  [ "${LEVEL[$1]}" = 1 ] && [ "${4:-0}" -gt "$was" ] && N[$1]=$4
+  [ -e "/sys/block/$(basename "${MD[$1]}")/slaves/$(basename "${LOOP[$1/$2]}")" ] || rejoin "$1" "$2" || { ERR="join the piece could not rejoin"; N[$1]=$was; detach "$1" "$2"; return 1; }
 }
 do_status() { # array -> action percent mismatches usedKB totalKB piece=state...
   local a=$1 s i st act pc=0 x u; [ -n "${MD[$a]:-}" ] || { ERR="notrunning"; return 1; }

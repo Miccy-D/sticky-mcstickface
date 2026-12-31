@@ -75,7 +75,7 @@ public sealed class LauncherTrust : ILauncherTrust
 }
 
 /// <summary>Fills in Kingston's own login window. Control numbers come from the dialog layout in HTTB_UI.dll.</summary>
-public sealed class LauncherUnlocker : IUnlocker
+public sealed partial class LauncherUnlocker : IUnlocker
 {
     const int PasswordBox = 2002, LoginButton = 2048, SetupNext = 2018;
     public TimeSpan WindowTimeout = TimeSpan.FromSeconds(40), ResultTimeout = TimeSpan.FromSeconds(30), RetryAfter = TimeSpan.FromSeconds(25);
@@ -99,6 +99,7 @@ public sealed class LauncherUnlocker : IUnlocker
 
     public UnlockOutcome Unlock(StickInfo stick, string password, int lockedSticks, Func<bool> isUnlocked, Action beforeSubmit)
     {
+        if (Native.TopWindows().Any(h => IsSetup(h) && Owns(stick, h))) return new(UnlockKind.NeedsSetup, NewStick);
         ClearLeftovers(stick);
         var before = Native.TopWindows().Where(IsLogin).ToHashSet();
         nint login = 0;
@@ -122,7 +123,7 @@ public sealed class LauncherUnlocker : IUnlocker
             var fresh = top.Where(IsLogin).ToList();
             if (fresh.Count > 1) return new(UnlockKind.Ambiguous, "More than one Kingston login window opened. Cancel them, then click Unlock.");
             if (fresh.Count == 1) { login = fresh[0]; break; }
-            if (top.Any(IsSetup)) return new(UnlockKind.NeedsSetup, "New stick. Finish Kingston's setup window using your shared password.");
+            if (top.Any(h => IsSetup(h) && Owns(stick, h))) return new(UnlockKind.NeedsSetup, NewStick);
             if (!retried && sw.Elapsed > RetryAfter)
             {
                 // Kingston's program sometimes starts but never shows its window. Starting it afresh once is safe: no password has been entered yet.
@@ -131,7 +132,7 @@ public sealed class LauncherUnlocker : IUnlocker
                 catch (Win32Exception e) { return new(UnlockKind.Error, "Kingston's launcher would not start: " + e.Message); }
                 sw.Restart(); continue;
             }
-            if (sw.Elapsed > WindowTimeout) return new(UnlockKind.NoWindow, "Kingston's login window did not open. Re-plug the stick, then try again.");
+            if (sw.Elapsed > WindowTimeout) return top.Any(IsSetup) ? new(UnlockKind.NeedsSetup, NewStick) : new(UnlockKind.NoWindow, "Kingston's login window did not open. Re-plug the stick, then try again.");
             Thread.Sleep(300);
         }
         Thread.Sleep(600); // let the dialog finish setting itself up
