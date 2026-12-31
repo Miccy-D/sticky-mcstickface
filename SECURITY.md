@@ -46,7 +46,7 @@ You'll find these quickly, so here they are.
 
 **Brilliant. That's the point.** Good places to look are `src/Core/Vault.cs`, `src/Core/Sharing.cs`, `src/Core/RecordBook.cs` and the login code in `src/Windows`.
 
-- **It could hurt someone using it now,** such as a way to run code, leak the password or lose files: please don't publish the details straight away. Open an issue saying only "I have a security problem to report" and we'll agree a private way to share it.
+- **It could hurt someone using it now,** such as a way to run code, leak the password or lose files: please don't publish the details straight away. On GitHub, open **Security** and choose **Report a vulnerability**, which is private.
 - **It's a design weakness or a better idea:** open an ordinary issue. A clear explanation could become [a lab](LABS.md), with your name on it if you'd like.
 
 There's no bounty, only thanks. Please test on your own sticks and PCs.

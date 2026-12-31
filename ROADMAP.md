@@ -20,14 +20,15 @@ Sticky McStickface logs you in to one model of old USB stick, using your own pas
 
 ## The teaching track: small enough to hold
 
-**Where it stands in 0.7:** [eleven labs](LABS.md). Most run in the demo, where you can unplug simulated sticks and play with hashes.
+**Where it stands in 0.8:** [sixteen labs](LABS.md) on the **Learn** tab, each with a guess, a short animation, something to try and a quick check. A guide ticks off your steps in the demo.
 
-- **Guided labs inside the app**, one step at a time, asking you to predict before you click.
 - **Surprise failures:** a trainer sets a stick to fail, corrupt or go missing at a chosen moment.
 - **A what-if planner:** choose K, N, places and chances, and see how likely you are to be locked out or robbed. It would include shared causes, such as one fire taking three sticks.
 - **Role cards and surprises to print** for table-top exercises.
 - **A side by side view** of a vault and an array when the same stick is lost.
-- **More in the Hash lab:** salts and slow password hashing, building a hash tree, and signing.
+- **More on hashing:** salts, slow password hashing, and building a hash tree.
+- **More on keys:** certificates, and keys that a quantum computer couldn't break.
+- **Narration** for the animations, for people who'd rather listen.
 - **More labs**, such as key rotation, supply chain checks, retention against legal hold, and data in different countries.
 
 **What's hard:** staying honest. Every lab has to say where the small model stops matching the real thing.
@@ -38,7 +39,7 @@ Sticky McStickface logs you in to one model of old USB stick, using your own pas
 
 Each step here is worth doing for what it teaches, even if nobody ever relies on the result.
 
-**Where it stands in 0.7:** vaults that need several people, key changes, and records that show tampering. Nothing has been independently reviewed. [Serious ideas, small sticks](SERIOUS-USES.md) explains what that means today.
+**Where it stands in 0.8:** vaults that need several people, key changes, and records that show tampering. Nothing has been independently reviewed. [Serious ideas, small sticks](SERIOUS-USES.md) explains what that means today.
 
 ### A. Make it checkable
 

@@ -26,6 +26,7 @@ public partial class MainWindow : Window
     {
         (_m, _logPath, _demo) = (m, logPath, demo); TrimLog(logPath);
         DataContext = _vm = new MainModel(m, demo ? Demo.Folder : i => i.DataRoot!, demo ? 400L << 20 : long.MaxValue, OnLog, demo ? new DemoArrays() : Sticky.Windows.WslHost.Create(OnLog));
+        SetUpLearn();
         SetUpDrop(); TabArrays.IsCheckedChanged += (_, _) => { if (TabArrays.IsChecked == true) _ = _vm.A.Check(); };
         _vm.A.Changed = _vm.ShowHolds; _vm.Events.CollectionChanged += (_, _) => { if (_onlyProblems) ShowEvents(); };
         _vm.T.RowsChanged = () => { Describe(); if (InsideSheet.IsVisible) DescribeEdit(); }; _vm.T.VaultsChanged = () => { _vm.ShowHolds(); KnowNames(); HideInsideIfLocked(); WatchVaults(); NextOffer(); }; _vm.T.ReportAsked = () => OpenReport(null, null);
@@ -111,7 +112,6 @@ public partial class MainWindow : Window
     void CardAction(object? s, RoutedEventArgs e) { if (CardOf(s) is { } c) Try(() => { if (c.IsTrust) _m.Trust(c.Key); else if (c.IsSetup && !_m.AutoSetup) AskSetup(c.Key); else _m.RequestUnlock(c.Key); }); }
     // Demo only: pull out simulated sticks and put them back, so anyone can try out a failure.
     readonly SortedDictionary<string, string> _demoNames = new();
-    HashLabWindow? _hash; void ShowHashLab(object? s, RoutedEventArgs? e) { if (_hash == null) { _hash = new(); _hash.Closed += (_, _) => _hash = null; _hash.Show(this); } else _hash.Activate(); }
     void ShowDemoSticks(object? s, RoutedEventArgs e) => DemoMenu().ShowAt(DemoSticks);
     internal MenuFlyout DemoMenu()
     {

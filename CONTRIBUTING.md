@@ -10,6 +10,8 @@ Thank you for looking. You don't need to be an expert, and you don't need a DT50
 - **Review the encryption** in `src/Core/Vault.cs` and `src/Core/Sharing.cs`. This would help most of all.
 - **Correct the advice** in [Serious ideas, small sticks](SERIOUS-USES.md) if you work in escrow, records, audit or law.
 
+**Want to do more?** [Who can change this project](MAINTAINERS.md) explains the roles, and how trust is earned.
+
 [Open an issue](https://github.com/Miccy-D/sticky-mcstickface/issues) before writing much code, so nobody's time is wasted.
 
 **Want to break it?** Please do. [Start with what we already know is wrong](SECURITY.md), which also says how to report something risky.

@@ -1,11 +1,12 @@
 # Privacy
 
-Sticky McStickface has no accounts, analytics or advertising, and it sends nothing by itself. It goes online only if you agree to **Add the RAID tool**, when Ubuntu downloads `mdadm` from its own package store.
+Sticky McStickface has no accounts, analytics or advertising, and it sends nothing by itself. It goes online only if you agree to **Add the RAID tool**, when Ubuntu downloads `mdadm` from its own package store. Links on the **Learn** tab open in your browser, and only when you click them.
 
 It keeps these on your PC:
 - Your shared stick password, in Windows Credential Manager (`StickyMcStickface/DT5000`).
 - Settings: stick names, USB device IDs (which include serial numbers), failed-try counts, trusted software versions, and which sticks have been used, replaced or kept as spares.
 - An activity log.
+- Which labs you have finished on the **Learn** tab. Your guesses and anything you type there are not saved.
 
 Settings and the log are in `%LOCALAPPDATA%\StickyMcStickface`.
 

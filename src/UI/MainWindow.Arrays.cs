@@ -146,7 +146,7 @@ public partial class MainWindow
     HelpWindow? _help;
     void ShowHelp(object? s, RoutedEventArgs? e)
     {
-        var at = TabVaults.IsChecked == true ? "Vaults" : TabArrays.IsChecked == true ? "Arrays" : TabHunt.IsChecked == true ? "Treasure hunts" : TabHealth.IsChecked == true ? "Health checks" : "Start here";
+        var at = TabVaults.IsChecked == true ? "Vaults" : TabArrays.IsChecked == true ? "Arrays" : TabHunt.IsChecked == true ? "Treasure hunts" : TabHealth.IsChecked == true ? "Health checks" : TabLearn.IsChecked == true ? "Learn with it" : "Start here";
         if (_help == null) { _help = new HelpWindow(); _help.Closed += (_, _) => _help = null; _help.Show(this); } else _help.Activate();
         _help.GoTo(at);
     }

@@ -38,13 +38,31 @@ It's a Windows app that gives old Kingston DataTraveler 5000 (DT5000) USB sticks
 
 ## Learn with it
 
-**Security ideas are easier to grasp when you can pull a stick out and watch what happens.** [The labs](LABS.md) turn the free demo into hands-on exercises for security and enterprise architecture: quorums, leavers and key changes, tampering with a record, integrity checks, RAID failures, hashing and collisions, a 2am emergency role-play, and a design exercise. Each one shows how the idea works at full scale, and where the small model stops being true.
+**Security ideas are easier to grasp when you can pull a stick out and watch what happens.** [The labs](LABS.md) turn the free demo into hands-on exercises for security and enterprise architecture: hashing, encryption, key pairs, zero-knowledge proof, multi-factor sign-in, a tiny blockchain, quorums, leavers, tampering, RAID failures, a 2am emergency role-play and more. Each one shows how the idea works at full scale, and where the small model stops being true.
 
-No sticks needed. In the demo, click **Unplug or plug in** to cause trouble, or **Hash lab** to see what one changed letter does.
+**Open the Learn tab and pick a lab.** Each takes about 5 to 30 minutes, in five short steps: guess, watch a short animation, try it, check yourself, and see how it works at full scale.
 
-![The Hash lab: one changed digit flips about half of the bits.](manual/hash-lab.png)
+![The Learn tab: every lab as a card, grouped by topic](manual/learn.png)
 
-![In the demo, unplug too many sticks and the vault stops opening.](manual/demo-lab.png)
+Eight labs have a working example inside. For the ones with sticks, a guide stays on screen in the demo, points at the right button and ticks off each step as you do it. No sticks needed.
+
+![A guide at the bottom of the window ticks off a step in the Quorum lab](manual/learn-guide.png)
+
+## Why does this exist?
+
+I'd bought a job lot of these 2 GB sticks cheaply at an auction. Then I found there was no easy way to remove the software that came on them, or to join them together into something bigger.
+
+I knew Windows had its limits here and Linux didn't. WSL, which runs Linux inside Windows, solved part of the problem, because it could build RAID volumes out of them.
+
+It was also the Christmas holidays, 2026. I was bored, and I had some Perplexity usage left. It would have been rude not to.
+
+I couldn't think of a name, so I gave it a code name, Sticky McStickface, which... er... well, stuck.
+
+The learning part came later. I'm an educator, and I could see how a pile of old USB sticks might explain a few ideas from my industry better than a slide can.
+
+And here you have it.
+
+**Miccy D**
 
 ## Why USB sticks, in 2027?
 
@@ -56,7 +74,7 @@ Because you can hold them. A cloud setting is hard to picture, but anyone can se
 - **They fail.** So you get to practise losing one, replacing one and noticing late.
 - **They're cheap, and these already exist.** Better a second life than landfill.
 
-**The other side:** USB sticks are also a well-known way for malware [to reach computers that aren't on a network](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1334.pdf). A stick stops being offline the moment you plug it in, and flash fades in a drawer. For real archives and backups, use storage made for the job. [Lab 11](LABS.md#11-mind-the-gap) argues both sides.
+**The other side:** USB sticks are also a well-known way for malware [to reach computers that aren't on a network](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1334.pdf). A stick stops being offline the moment you plug it in, and flash fades in a drawer. For real archives and backups, use storage made for the job. The [Mind the gap](LABS.md#16-mind-the-gap) lab argues both sides.
 
 ## Download and unblock
 
