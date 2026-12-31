@@ -8,10 +8,13 @@ public sealed record QA(string Question, string Answer);
 /// <summary>One lab, read from LABS.md. That file is also what people see on GitHub, so the words exist only once.</summary>
 public sealed class Lesson
 {
-    public required int Number; public required string Title, Group, Key, Topic, Alt, Idea, Guess, See, Scale, Breaks; public required int Minutes, Right;
+    public required int Number; public required string Title, Group, Key, Topic, Alt, Idea, Guess, See, InApp, Related, Scale, Breaks; public required int Minutes, Right;
     public required List<string> Options, Discuss, Watch; public required List<LabStep> Steps; public required List<QA> Check, Cards;
     /// <summary>It is done with the sticks, vaults and arrays in the demo, not in the lesson itself.</summary>
     public required bool Practical;
+
+    /// <summary>What sort of lab it is, in words people see.</summary>
+    public string Kind => Practical ? UseApp : Cards.Count > 0 ? Talk : Here; public const string UseApp = "Use the app", Here = "Try it here", Talk = "Talk it through";
 
     public static List<Lesson> Read(string md)
     {
@@ -28,7 +31,7 @@ public sealed class Lesson
             {
                 Number = int.Parse(m.Groups[1].Value), Title = at, Group = m.Groups[3].Value, Key = m.Groups[4].Value, Minutes = int.Parse(m.Groups[5].Value), Topic = m.Groups[6].Value, Alt = Need(@"^!\[(.+?)\]"), Idea = Para("The idea"), Guess = Para("Guess first"),
                 Options = Need(@"^\*\*Guess first:\*\* .+?\n((?:- .+?\n)+)").Split('\n').Select(x => x[2..].Trim()).ToList(), Right = int.Parse(Need(@"<!-- answer: (\d) -->")) - 1, Steps = tries.Select(Step).ToList(), Practical = tries.Any(t => t.Contains("<!--")),
-                See = Para("What happened"), Check = Items("Check yourself").Select(Pair).ToList(), Cards = Items("Cards", false).Select(Pair).ToList(), Discuss = Items("Discuss"), Watch = Items("Watch"), Scale = Para("At full scale"), Breaks = Para("Where the model breaks")
+                See = Para("What happened"), Check = Items("Check yourself").Select(Pair).ToList(), Cards = Items("Cards", false).Select(Pair).ToList(), Discuss = Items("Discuss"), Watch = Items("Watch"), InApp = Regex.Replace(Para("In this app"), " ?<!--.*?-->", ""), Related = Regex.Match(part, "<!-- lab: (.+?) -->").Groups[1].Value, Scale = Para("At full scale"), Breaks = Para("Where the model breaks")
             });
         }
         return all;

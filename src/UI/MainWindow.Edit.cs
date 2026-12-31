@@ -193,8 +193,8 @@ public partial class MainWindow
         }, RoutingStrategies.Tunnel);
         InsideList.AddHandler(PointerCaptureLostEvent, (_, _) => { _pressedRow = null; if (_drag.Count > 0) { _drag = new(); Aim(null, null); } }, RoutingStrategies.Bubble | RoutingStrategies.Direct, true);
         AddHandler(KeyDownEvent, (_, e) => { if (_drag.Count > 0 && e.Key == Key.Escape) { _drag = new(); Aim(null, null); e.Handled = true; } }, RoutingStrategies.Tunnel);
-        AddHandler(DragDrop.DragOverEvent, (_, e) => { e.DragEffects = Plan(e, out var hint, out var row) == null ? DragDropEffects.None : DragDropEffects.Copy; Aim(hint, row); e.Handled = true; });
-        AddHandler(DragDrop.DropEvent, async (_, e) => { var go = Plan(e, out string? _, out InsideRow? _); Aim(null, null); e.Handled = true; if (go != null) try { await go(); } catch (Exception x) { _vm.T.Say(x.Message, false); } });
+        AddHandler(DragDrop.DragOverEvent, (_, e) => { if (_demo) { e.DragEffects = DragDropEffects.None; Aim("The simulation doesn't use real files. Click Add files for made-up ones", null); e.Handled = true; return; } e.DragEffects = Plan(e, out var hint, out var row) == null ? DragDropEffects.None : DragDropEffects.Copy; Aim(hint, row); e.Handled = true; });
+        AddHandler(DragDrop.DropEvent, async (_, e) => { if (_demo) { Aim(null, null); e.Handled = true; return; } var go = Plan(e, out string? _, out InsideRow? _); Aim(null, null); e.Handled = true; if (go != null) try { await go(); } catch (Exception x) { _vm.T.Say(x.Message, false); } });
     }
     // Moving rows is followed with the mouse alone. Windows' own drag system is only for files from outside.
     Func<Task>? PlanRows(out string? hint, out InsideRow? row) => Plan(null, this.InputHitTest(_pointer), out hint, out row);

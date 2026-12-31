@@ -48,12 +48,20 @@
     <!-- a lab on the Learn page, a step in one, and a choice of answers -->
     <Style Selector="Button.lab"><Setter Property="Background" Value="#181D24"/><Setter Property="BorderBrush" Value="#29303A"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="14"/><Setter Property="Cursor" Value="Hand"/></Style>
     <Style Selector="Button.lab:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#1F2630"/><Setter Property="BorderBrush" Value="#F2B84B"/></Style>
+    <Style Selector="Button.answer"><Setter Property="Background" Value="Transparent"/><Setter Property="Padding" Value="0"/><Setter Property="CornerRadius" Value="10"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Cursor" Value="Hand"/></Style>
+    <Style Selector="Button.answer > Border"><Setter Property="Background" Value="#1B2129"/></Style>
+    <Style Selector="Button.answer:pointerover > Border"><Setter Property="Background" Value="#2A3441"/></Style>
     <Style Selector="Button.step"><Setter Property="Background" Value="Transparent"/><Setter Property="Padding" Value="4,6"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Cursor" Value="Hand"/></Style>
     <Style Selector="Button.step:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#1B2028"/></Style>
     <Style Selector="RadioButton.option"><Setter Property="Cursor" Value="Hand"/><Setter Property="Template"><ControlTemplate><Border Name="Back" Background="#1B2129" BorderBrush="#39434F" BorderThickness="2" CornerRadius="10" Padding="16,12"><ContentPresenter Content="{TemplateBinding Content}"/></Border></ControlTemplate></Setter></Style>
     <Style Selector="RadioButton.option:pointerover /template/ Border#Back"><Setter Property="Background" Value="#232B35"/></Style>
     <Style Selector="RadioButton.option:checked /template/ Border#Back"><Setter Property="BorderBrush" Value="#F2B84B"/><Setter Property="Background" Value="#2A2417"/></Style>
     <Style Selector="RadioButton.option:focus-visible /template/ Border#Back"><Setter Property="BorderBrush" Value="#FFFFFF"/></Style>
+    <!-- simulation mode: the edge of the window, and the pretend sticks -->
+    <Style Selector="Border.pulse"><Style.Animations><Animation Duration="0:0:1.5" IterationCount="3" Easing="SineEaseInOut"><KeyFrame Cue="0%"><Setter Property="Opacity" Value="1"/></KeyFrame><KeyFrame Cue="50%"><Setter Property="Opacity" Value="0.45"/></KeyFrame><KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/></KeyFrame></Animation></Style.Animations></Style>
+    <Style Selector="Button.vstick"><Setter Property="Background" Value="#2C2446"/><Setter Property="BorderBrush" Value="#5B4A8F"/><Setter Property="BorderThickness" Value="1.5"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="7,6"/><Setter Property="Margin" Value="2,0"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Cursor" Value="Hand"/></Style>
+    <Style Selector="Button.vstick.gone"><Setter Property="Background" Value="#14111F"/><Setter Property="BorderBrush" Value="#3A3157"/></Style>
+    <Style Selector="Button.vstick:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#3A2F5E"/><Setter Property="BorderBrush" Value="#B79CFF"/></Style>
     <Style Selector="TextBlock.dim"><Setter Property="Foreground" Value="#9BA5B3"/></Style>
     <Style Selector="TextBox.name">
       <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="0,2"/>

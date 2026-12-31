@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/art/banner.png" alt="Sticky McStickface: Learner's Edition. Security ideas made fun. An experiment, not a security product." width="100%"></p>
+<p align="center"><img src="docs/art/banner.gif" alt="Sticky McStickface: Learner's Edition. Security ideas made fun. An experiment, not a security product." width="100%"></p>
 
 <p align="center">
 <a href="https://github.com/Miccy-D/sticky-mcstickface/releases/latest"><img src="https://img.shields.io/github/v/release/Miccy-D/sticky-mcstickface?style=for-the-badge&label=download&color=4CCB8F&labelColor=14181E" alt="Download the latest release"></a>
@@ -10,6 +10,8 @@
 # Sticky McStickface: Learner's Edition
 
 **Security ideas made fun, with a pile of old USB sticks.** Split a secret so no one person can open it. Pull a stick out and watch what survives. Rewrite history and get caught.
+
+Made by Miccy D, an educator, to teach with. [The story behind it](#why-does-this-exist).
 
 > **This is a fun experiment, not a security product.** It hasn't been independently reviewed or certified, and it isn't meant for real secrets or for work. It's for learning, tinkering and arguing about. **[Here's what we already know is wrong with it](SECURITY.md). Please try to break it.**
 
@@ -34,17 +36,21 @@ It's a Windows app that gives old Kingston DataTraveler 5000 (DT5000) USB sticks
 
 ![The Sticks page, showing which sticks are ready, which need attention and which are in use by an array](manual/sticks-in-use.png)
 
-**[Read the illustrated manual](manual/manual.md)**, or press F1 in the app. These pictures show the built-in demo.
+**[Read the illustrated manual](manual/manual.md)**, or press F1 in the app. These pictures were taken in the simulation, with its banner hidden.
 
 ## Learn with it
 
-**Security ideas are easier to grasp when you can pull a stick out and watch what happens.** [The labs](LABS.md) turn the free demo into hands-on exercises for security and enterprise architecture: hashing, encryption, key pairs, zero-knowledge proof, multi-factor sign-in, a tiny blockchain, quorums, leavers, tampering, RAID failures, a 2am emergency role-play and more. Each one shows how the idea works at full scale, and where the small model stops being true.
+**Security ideas are easier to grasp when you can pull a stick out and watch what happens.** [The labs](LABS.md) turn the free simulation into hands-on exercises for security and enterprise architecture: hashing, encryption, key pairs, zero-knowledge proof, multi-factor sign-in, a tiny blockchain, quorums, leavers, tampering, RAID failures, a 2am emergency role-play and more. Each one shows how the idea works at full scale, and where the small model stops being true.
 
 **Open the Learn tab and pick a lab.** Each takes about 5 to 30 minutes, in five short steps: guess, watch a short animation, try it, check yourself, and see how it works at full scale.
 
 ![The Learn tab: every lab as a card, grouped by topic](manual/learn.png)
 
-Eight labs have a working example inside. For the ones with sticks, a guide stays on screen in the demo, points at the right button and ticks off each step as you do it. No sticks needed.
+Eight labs have a working example inside. For the ones with sticks, a guide stays on screen in simulation mode, points at the right button and ticks off each step as you do it. No sticks needed.
+
+**Small sticks, big ideas.** Each lab ends with the full-size version. Pulling a disk out of an array leads to [how sharding, CDNs and cloud storage work](SERIOUS-USES.md#from-raid-to-the-cloud).
+
+**Then see what stuck.** [Quick quizzes](QUIZ.md) ask five questions at a time and explain every answer. The app remembers how far you got in each lab, and brings back the questions you missed. That stays on your PC.
 
 ![A guide at the bottom of the window ticks off a step in the Quorum lab](manual/learn-guide.png)
 
@@ -86,13 +92,18 @@ Windows marks files that come from the internet, and may refuse to extract this 
 
 Already extracted it and Windows says it protected your PC? Click **More info**, then **Run anyway**.
 
-## No DT5000? Try the demo
-Unblock and extract the zip as above, then double-click **Try the demo**. You get nine simulated sticks, one of them brand new. A few refuse to unlock on purpose, to show what that looks like.
+## No DT5000? Use simulation mode
+
+![Simulation mode: a glowing edge, a banner, and a row of pretend sticks to unplug](manual/simulation.png)
+
+**Everything in simulation mode is pretend, and it looks like it:** the window glows and says **SIMULATION MODE** at the top. It has no access to your real sticks. Click a pretend stick to unplug it, and click again to plug it back in.
+
+Unblock and extract the zip as above, then double-click **Try the simulation**. Or click **Simulation** in the app. You get nine simulated sticks, one of them brand new. A few refuse to unlock on purpose, to show what that looks like.
 - **Vaults and treasure hunts** use the real encryption and splitting, on sample files in a temporary folder.
 - **Arrays** are only acted out: no Linux is used and there is no folder to open.
 - **Health checks** test your PC's own disk, so their speeds mean nothing.
 
-The temporary folder is deleted when you close the demo.
+The temporary folder is deleted when you leave the simulation.
 
 ## What you need
 - Windows 10 or 11, 64-bit. Nothing else to install: .NET is built in and no administrator rights are needed.
@@ -209,7 +220,7 @@ Today the app is for one model of stick. The idea is bigger: give old drives of 
 None of this exists yet, and it is more than one person can build. **[The roadmap](ROADMAP.md)** explains how each part could work, what is hard about it, and good places to start.
 
 ## Contributing
-**Help is wanted**, especially from people who know Windows storage, Linux RAID, cryptography or home servers. You don't need a DT5000: the demo and most tests run without one, and one or two helpers may be able to borrow some. [How to help](CONTRIBUTING.md) explains, with safety advice. Pick something from [the roadmap](ROADMAP.md) and open an issue to talk it through before you write much code.
+**Help is wanted**, especially from people who know Windows storage, Linux RAID, cryptography or home servers. You don't need a DT5000: the simulation and most tests run without one, and one or two helpers may be able to borrow some. [How to help](CONTRIBUTING.md) explains, with safety advice. Pick something from [the roadmap](ROADMAP.md) and open an issue to talk it through before you write much code.
 
 Reports from other DT5000 batches are welcome. **Report a problem** on the Health page fills in a GitHub issue for you, with names, serial numbers and file paths taken out. You see it all first, and nothing is posted until you click Create on GitHub.
 
@@ -223,7 +234,7 @@ Needs the .NET 10 SDK.
     dotnet run --project tests
     dotnet publish src -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
 
-`manual/pictures.sh` retakes the manual's pictures from the demo. `tests/arrays` runs real RAID tests and needs a spare Linux machine: read the note at the top first. `tests/windows` checks the login and setup steps against the mock Kingston window in `mock`. `tests/drives` checks array drive letters on real Windows with WSL.
+`manual/pictures.sh` retakes the manual's pictures from the simulation. `tests/arrays` runs real RAID tests and needs a spare Linux machine: read the note at the top first. `tests/windows` checks the login and setup steps against the mock Kingston window in `mock`. `tests/drives` checks array drive letters on real Windows with WSL.
 
 </details>
 

@@ -6,7 +6,7 @@ It keeps these on your PC:
 - Your shared stick password, in Windows Credential Manager (`StickyMcStickface/DT5000`).
 - Settings: stick names, USB device IDs (which include serial numbers), failed-try counts, trusted software versions, and which sticks have been used, replaced or kept as spares.
 - An activity log.
-- Which labs you have finished on the **Learn** tab. Your guesses and anything you type there are not saved.
+- Which steps and labs you have done on the **Learn** tab, and whether you got each quiz question right last time. **Clear progress** deletes this. Your guesses and anything you type there are not saved.
 
 Settings and the log are in `%LOCALAPPDATA%\StickyMcStickface`.
 

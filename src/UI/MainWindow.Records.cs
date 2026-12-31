@@ -68,7 +68,7 @@ public partial class MainWindow
         {
             var name = string.Concat((_recordOf?.Label ?? "Custody").Select(c => Path.GetInvalidFileNameChars().Contains(c) || "<>:\"/\\|?*".Contains(c) ? '-' : c)) + " record";
             var f = _demo ? null : await StorageProvider.SaveFilePickerAsync(new() { Title = "Where should the record be kept?", SuggestedFileName = name + RecordBook.Extension, DefaultExtension = RecordBook.Extension.TrimStart('.'), SuggestedStartLocation = _recordFolder ?? await StorageProvider.TryGetWellKnownFolderAsync(WellKnownFolder.Documents), ShowOverwritePrompt = false });
-            var path = _demo ? Path.Combine(Demo.Temp, name + RecordBook.Extension) : f?.TryGetLocalPath(); if (path == null) return; if (_demo) Directory.CreateDirectory(Demo.Temp);
+            var path = _demo ? Path.Combine(Demo.Temp, name + RecordBook.Extension) : f?.TryGetLocalPath(); if (path == null) return; if (_demo) { Directory.CreateDirectory(Demo.Temp); for (int n = 2; File.Exists(path); n++) path = Path.Combine(Demo.Temp, $"{name} {n}{RecordBook.Extension}"); }
             // Some systems make an empty file when a name is chosen. Anything else there is left alone.
             if (new FileInfo(path) is { Exists: true, Length: > 0 }) { RecordSay("There is already a file with that name. Choose Open to add to it, or pick another name.", false); return; } if (File.Exists(path)) File.Delete(path);
             _recordPath = path; _record = new([], [], null); RecordSay("", true); LayRecord();
@@ -81,7 +81,7 @@ public partial class MainWindow
         {
             if (_demo && Directory.Exists(Demo.Temp)) _recordFolder ??= await StorageProvider.TryGetFolderFromPathAsync(Demo.Temp);
             var got = await StorageProvider.OpenFilePickerAsync(new() { Title = "Open a record", SuggestedStartLocation = _recordFolder ?? await StorageProvider.TryGetWellKnownFolderAsync(WellKnownFolder.Documents), FileTypeFilter = [new("Sticky McStickface record") { Patterns = ["*" + RecordBook.Extension] }] });
-            if (got.Count > 0 && got[0].TryGetLocalPath() is { } p) { try { _recordFolder = await got[0].GetParentAsync(); } catch (Exception) { } LoadRecord(p); }
+            if (got.Count > 0 && got[0].TryGetLocalPath() is { } p) { if (_demo && !Pretend(p)) { RecordSay("That's a real record, so the simulation has left it alone. Open it in the normal app.", false); return; } try { _recordFolder = await got[0].GetParentAsync(); } catch (Exception) { } LoadRecord(p); }
         }
         catch (Exception x) { RecordSay(x.Message, false); }
     }

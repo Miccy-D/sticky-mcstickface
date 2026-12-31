@@ -15,7 +15,7 @@ public sealed class Explainer : Control
 {
     public const double W = 680, H = 300, Scene = 238; const double Move = 1.5;
     readonly Action<Stage> _scene; readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromMilliseconds(33) }; readonly Stopwatch _clock = new(); double _from; public readonly IReadOnlyList<string> Captions; readonly double[] _starts;
-    public double Length { get; } public double Now { get; private set; } public bool Playing => _tick.IsEnabled; public event Action? Changed;
+    public double Length { get; } public double Now { get; private set; } public bool Playing => _tick.IsEnabled; public event Action? Changed, Moved; double _until;
     public Explainer(string key, IReadOnlyList<string> captions)
     {
         _scene = Scenes.All[key]; Captions = captions; Width = W; Height = H; _starts = new double[captions.Count]; double at = 0;
@@ -26,11 +26,22 @@ public sealed class Explainer : Control
     // Long enough to watch it move, then read the caption without rushing.
     static double Seconds(string c) => Math.Max(3.6, 1.6 + c.Split(' ').Length * 0.34);
     public int Beat { get { int b = 0; for (int i = 0; i < _starts.Length; i++) if (Now >= _starts[i]) b = i; return b; } }
-    public void Play() { if (Now >= Length) Now = 0; _from = Now; _clock.Restart(); _tick.Start(); Changed?.Invoke(); InvalidateVisual(); }
+    /// <summary>Stops telling anyone, once its page has gone.</summary>
+    public void Detach() { Changed = null; Moved = null; }
+    public bool Finished => Beat == Captions.Count - 1 && Now >= _starts[^1] + Move - 0.01;
+    /// <summary>Carries on by itself to the end, or from the start if it has finished.</summary>
+    public void Play() => Run(Finished ? 0 : Now, Length);
+    /// <summary>Plays one part, then waits.</summary>
+    public void PlayPart(int beat) { beat = Math.Clamp(beat, 0, _starts.Length - 1); Run(_starts[beat], _starts[beat] + Move); }
+    void Run(double from, double until) { (_from, _until) = (from, until); _clock.Restart(); _tick.Start(); Go(from); Changed?.Invoke(); }
+    /// <summary>True while it moves from part to part by itself.</summary>
+    public bool Auto => Playing && _until >= Length;
+    /// <summary>How much of a part has been shown, from 0 to 1.</summary>
+    public double Seen(int i) => i < Beat ? 1 : i > Beat ? 0 : Auto ? Math.Clamp((Now - _starts[i]) / ((i + 1 < _starts.Length ? _starts[i + 1] : Length) - _starts[i]), 0, 1) : 1;
     public void Pause() { if (!_tick.IsEnabled) return; _tick.Stop(); Changed?.Invoke(); }
     /// <summary>Shows one beat, finished, without playing.</summary>
     public void Show(int beat) { Pause(); Go(_starts[Math.Clamp(beat, 0, _starts.Length - 1)] + Move); }
-    public void Go(double t) { int was = Beat; Now = Math.Clamp(t, 0, Length); if (Now >= Length) { _tick.Stop(); Changed?.Invoke(); } else if (was != Beat) Changed?.Invoke(); InvalidateVisual(); }
+    public void Go(double t) { int was = Beat; Now = Math.Clamp(t, 0, _tick.IsEnabled ? _until : Length); bool end = _tick.IsEnabled && Now >= _until; if (end) _tick.Stop(); if (end || was != Beat) Changed?.Invoke(); Moved?.Invoke(); InvalidateVisual(); }
     double Done(int beat) { if (beat == 0) return 1; if (beat >= _starts.Length) return 0; double x = Math.Clamp((Now - _starts[beat]) / Move, 0, 1); return x * x * (3 - 2 * x); }
     public override void Render(DrawingContext c)
     {

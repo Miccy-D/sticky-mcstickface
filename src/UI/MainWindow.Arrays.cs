@@ -87,7 +87,7 @@ public partial class MainWindow
     async Task OpenFolder(ArrayCard c)
     {
         if (!c.Running) { _vm.T.Say($"{c.Label} isn't running. Click Start first.", false); return; }
-        var f = c.Folder; if (_demo) { _vm.T.Say("In demo mode there is no real folder to open."); return; }
+        var f = c.Folder; if (_demo) { _vm.T.Say("In the simulation there is no real folder to open."); return; }
         var there = await Task.Run(() => new[] { c.Drive is { } d ? d + "\\" : f, f, f.Replace(@"\\wsl.localhost\", @"\\wsl$\") }.FirstOrDefault(Directory.Exists));
         if (there == null) { _vm.T.Say($"{c.Label} is running, but File Explorer can't see {f}. Click Report a problem so this can be looked into.", false); OnLog("Not visible to Windows: " + f); return; }
         Release(); try { Process.Start(new ProcessStartInfo("explorer.exe", [there]))?.Dispose(); } catch (Exception x) { _vm.T.Say(x.Message, false); }
@@ -112,12 +112,13 @@ public partial class MainWindow
     }
     void DescribeRestore()
     {
-        RestorePath.Text = _demo ? @"C:\Users\You\Documents" : _restoreTo; long free = -1; try { free = new DriveInfo(Path.GetPathRoot(_restoreTo!)!).AvailableFreeSpace; } catch (Exception x) when (x is IOException or ArgumentException or UnauthorizedAccessException) { }
+        RestorePath.Text = !_demo ? _restoreTo : Program.Shots != null ? @"C:\Users\You\Documents" : "A temporary folder, deleted when you leave the simulation"; long free = -1; try { free = new DriveInfo(Path.GetPathRoot(_restoreTo!)!).AvailableFreeSpace; } catch (Exception x) when (x is IOException or ArgumentException or UnauthorizedAccessException) { }
         bool room = free < 0 || free > _restore!.Length; RestoreSpace.Text = room ? $"In a new folder named after the vault. Needs {VaultCard.Size(_restore!.Length)}." : $"There isn't room there. It needs {VaultCard.Size(_restore!.Length)}.";
         RestoreSpace.Foreground = Brush.Parse(room ? "#9BA5B3" : "#FF8F8F"); RestoreGo.IsEnabled = room;
     }
     async void ChangeRestore(object? s, RoutedEventArgs e)
     {
+        if (_demo) { RestoreSpace.Text = "The simulation always uses its own temporary folder."; return; }
         try { if ((await StorageProvider.OpenFolderPickerAsync(new() { Title = "Choose where to save the copies" })).FirstOrDefault()?.TryGetLocalPath() is { } f) { _restoreTo = f; DescribeRestore(); } }
         catch (Exception x) { _vm.T.Say(x.Message, false); }
     }
@@ -128,7 +129,7 @@ public partial class MainWindow
         bool ok = await _vm.T.Job($"Saving copies from {v.Label}", (p, ct) =>
         {
             Directory.CreateDirectory(to); var r = Vault.Open(v, to, p, ct); made = r.Folder;
-            return $"{r.Files} {(r.Files == 1 ? "file" : "files")} from {v.Label} saved in {(_demo ? @"C:\Users\You\Documents\" + Path.GetFileName(r.Folder) : r.Folder)}. These copies are not encrypted." + (r.Damaged.Count > 0 ? $" Damage was found on piece {string.Join(" and ", r.Damaged)}, so run Check and repair." : "");
+            return $"{r.Files} {(r.Files == 1 ? "file" : "files")} from {v.Label} saved in {(!_demo ? r.Folder : Program.Shots != null ? @"C:\Users\You\Documents\" + Path.GetFileName(r.Folder) : "a temporary folder")}. These copies are not encrypted." + (r.Damaged.Count > 0 ? $" Damage was found on piece {string.Join(" and ", r.Damaged)}, so run Check and repair." : "");
         });
         if (ok && made != null) _vm.T.Offer("Show in folder", () => { if (!_demo) try { Release(); Process.Start(new ProcessStartInfo(made) { UseShellExecute = true })?.Dispose(); } catch (Exception x) { _vm.T.Say(x.Message, false); } });
     }

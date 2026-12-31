@@ -26,13 +26,13 @@ public partial class MainWindow : Window
     {
         (_m, _logPath, _demo) = (m, logPath, demo); TrimLog(logPath);
         DataContext = _vm = new MainModel(m, demo ? Demo.Folder : i => i.DataRoot!, demo ? 400L << 20 : long.MaxValue, OnLog, demo ? new DemoArrays() : Sticky.Windows.WslHost.Create(OnLog));
-        SetUpLearn();
+        SetUpLearn(); Dispatcher.UIThread.UnhandledException += (_, e) => Trouble(e);
         SetUpDrop(); TabArrays.IsCheckedChanged += (_, _) => { if (TabArrays.IsChecked == true) _ = _vm.A.Check(); };
         _vm.A.Changed = _vm.ShowHolds; _vm.Events.CollectionChanged += (_, _) => { if (_onlyProblems) ShowEvents(); };
         _vm.T.RowsChanged = () => { Describe(); if (InsideSheet.IsVisible) DescribeEdit(); }; _vm.T.VaultsChanged = () => { _vm.ShowHolds(); KnowNames(); HideInsideIfLocked(); WatchVaults(); NextOffer(); }; _vm.T.ReportAsked = () => OpenReport(null, null);
         _opened = new(demo ? Path.Combine(Demo.Temp, "opened") : Path.Combine(Path.GetDirectoryName(logPath!)!, "Opened")); _opened.CloseAll(); Closed += (_, _) => _opened.CloseAll();
         m.Changed += () => Dispatcher.UIThread.Post(HoldFront);
-        if (demo) { _vm.Notice = "Demo mode. These sticks are simulated. Unplug some to see what happens."; DemoTools.IsVisible = true; }
+        SetUpSimulation();
         if (demo) Closed += (_, _) => Demo.CleanUp();
         m.Log += OnLog;
         m.Changed += () => Dispatcher.UIThread.Post(() => { _vm.Sync(); if (!_vm.T.Busy) NextOffer(); });
@@ -106,19 +106,12 @@ public partial class MainWindow : Window
         if (_logPath != null) try { lock (_stop) File.AppendAllText(_logPath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {t.Replace('\t', ' ')}{Environment.NewLine}"); } catch (IOException) { }
         Dispatcher.UIThread.Post(() => _vm.AddEvent(t));
     }
-    void Try(Action a) { try { a(); _vm.Notice = _demo ? _vm.Notice : ""; } catch (Exception e) { _vm.Notice = e.Message; } }
+    void Try(Action a) { try { a(); _vm.Notice = ""; } catch (Exception e) { _vm.Notice = e.Message; } }
 
     static Card? CardOf(object? s) => (s as Control)?.DataContext as Card;
     void CardAction(object? s, RoutedEventArgs e) { if (CardOf(s) is { } c) Try(() => { if (c.IsTrust) _m.Trust(c.Key); else if (c.IsSetup && !_m.AutoSetup) AskSetup(c.Key); else _m.RequestUnlock(c.Key); }); }
-    // Demo only: pull out simulated sticks and put them back, so anyone can try out a failure.
+    // Simulation only: the names of the pretend sticks, including any that are unplugged.
     readonly SortedDictionary<string, string> _demoNames = new();
-    void ShowDemoSticks(object? s, RoutedEventArgs e) => DemoMenu().ShowAt(DemoSticks);
-    internal MenuFlyout DemoMenu()
-    {
-        foreach (var c in _vm.Cards) _demoNames[c.Key] = c.Name; var menu = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedRight };
-        foreach (var (key, name) in _demoNames) { int i = key[^1] - '0'; bool gone = Demo.Current!.IsOut(i); var m = new MenuItem { Header = new TextBlock { Text = (gone ? "Plug in " : "Unplug ") + name } }; m.Click += (_, _) => { if (gone) Demo.Current.Replug(i); else Demo.Current.Pull(i); }; menu.Items.Add(m); }
-        return menu;
-    }
     void OpenDrive(object? s, RoutedEventArgs e) { if (_demo && CardOf(s) is { } d) { Try(() => Process.Start(new ProcessStartInfo(Directory.CreateDirectory(Path.Combine(Demo.Temp, d.Key)).FullName) { UseShellExecute = true })); return; } if (CardOf(s)?.DataRoot is { } r) Try(() => Process.Start(new ProcessStartInfo(r) { UseShellExecute = true })); }
     void Renamed(object? s, RoutedEventArgs e) { if (CardOf(s) is { } c) { KnowNames(); Try(() => _m.Rename(c.Key, c.Name)); KnowNames(); } }
     void NameKey(object? s, KeyEventArgs e) { if (e.Key == Key.Enter) Focus(); }

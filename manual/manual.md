@@ -2,7 +2,7 @@
 
 **This is a fun experiment for learning, not a security product.** It hasn't been independently reviewed. Play with it, break it, and don't rely on it for real secrets. **SECURITY.md** lists what we already know is wrong with it.
 
-Pictures show the built-in demo, so your sticks will have different names.
+Pictures were taken in simulation mode with its banner hidden, so your sticks will have different names.
 
 <!-- github -->
 ## Contents
@@ -472,18 +472,39 @@ There is a longer guide, with a step-by-step kit, in **SERIOUS-USES.md**. It com
 [Back to contents](#contents)
 <!-- /github -->
 
+## Simulation mode
+
+A safe place to test, with nine pretend sticks. Click **Simulation** at the top of the app, or double-click **Try the simulation** in the folder you extracted.
+
+![Simulation mode. The edge glows, and the pretend sticks are in a row at the top.](simulation.png)
+
+- **You can't miss it.** The window has a glowing edge and says **SIMULATION MODE** in big letters.
+- **It has no access to your real sticks**, and uses made-up files. It won't open real records or save copies anywhere else.
+- **Click a pretend stick to unplug it.** Click again to plug it in. An amber dot means the stick holds a piece of a vault or array.
+- **Plug all in** puts every stick back.
+- **Leave simulation**, or **Back to the app**, closes it and deletes its temporary files. The normal app is minimised while the simulation is open, and comes back afterwards.
+- **The Learn tab** is only in the simulation when you start it by itself. Opened from the app, it isn't needed twice.
+
+Vaults use the real encryption. Arrays are only acted out, and health checks test your PC's own disk, so their speeds mean nothing.
+
 ## Learn with it
 
 The **Learn** tab has sixteen short labs on security ideas. You need no sticks, and nothing there can harm your files.
 
 ![The Learn tab. Pick any lab, or start with the one at the top.](learn.png)
 
+The coloured label says how you do each lab:
+
+- **Use the app** labs happen in simulation mode, with pretend sticks and a guide.
+- **Try it here** labs have a working example on the page.
+- **Talk it through** labs are for discussion, so there's nothing to test.
+
 ### How a lab works
 
 Each lab has five short steps. Move through them with **Next** and **Back**, or click a step's name.
 
 1. **Guess** before you know. There are no marks, and a wrong guess helps you remember.
-2. **Watch** a short animation. Pause it, or use **One step** to go at your own speed. The words are in the picture, and there's no sound.
+2. **Watch** a short animation. Click **Next** and **Previous** to go one part at a time, or **Auto play** to sit back. The bars underneath fill up as you go. The words are in the picture, and there's no sound.
 3. **Try it** yourself.
 4. **Check** how your guess did, then answer two questions from memory.
 5. **Real world** shows how the idea works at full scale, and where this small model stops being true.
@@ -498,16 +519,29 @@ Labs on hashing, encryption, keys, proof, sign-in and ledgers have a working exa
 
 ### Labs with sticks
 
-These use the demo's pretend sticks. In the normal app, click **Open the practice demo**. In the demo, click **Start, with a guide**.
+These happen in **[simulation mode](#simulation-mode)**, so your real sticks aren't involved. Click **Open in simulation mode** and a guide starts. When you finish, you come back to the lab. If you started the simulation by itself, choose the lab there and click **Start, with a guide**.
 
 ![The guide stays at the bottom. It ticks off each step when you've done it.](learn-guide.png)
 
 - **Show me where** puts a ring round the button to click.
-- **Add sample files** and **Unplug or plug in** do those jobs for you.
+- **Add sample files** adds some made-up photos.
+- When it's time to unplug something, the row of pretend sticks at the top lights up. Click a stick.
 - Most steps tick themselves off. Click **Next step** when you've seen what changed.
 - **Leave the guide** closes it at any time.
 
 ![Step 4: see what happened, then check what you remember.](learn-check.png)
+
+### Quick quizzes
+
+Click **Start a quiz** for five questions from every topic, or pick one topic. You see why each answer is right as soon as you choose. Questions you missed come back first next time.
+
+![Each answer is explained straight away.](learn-quiz.png)
+
+### Your progress
+
+The **Learn** tab shows which labs you've finished and how far you got in the others. **Continue** takes you back to the same step. **Copy progress** makes a list to paste into a message, such as one to a teacher. **Clear progress** forgets it all.
+
+It's kept in one file on your PC, and nothing is sent anywhere.
 
 ### Teaching a group
 

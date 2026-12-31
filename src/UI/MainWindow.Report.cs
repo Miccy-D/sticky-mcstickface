@@ -21,7 +21,7 @@ public partial class MainWindow
     {
         KnowNames(); var states = string.Join(", ", _m.Snapshot().GroupBy(x => x.Stick.State).Select(g => $"{g.Count()} {System.Text.RegularExpressions.Regex.Replace(g.Key.ToString(), "(?<=[a-z])[A-Z]", " $0").ToLowerInvariant()}"));
         var arrays = string.Join(", ", _vm.A.List.Select(a => $"{a.KindText} {a.State.ToLowerInvariant()}"));
-        var facts = $"- Sticky McStickface {MainModel.AppVersion}{(_demo ? ", demo" : "")}\n- {Environment.OSVersion.VersionString}\n- Sticks: {(states == "" ? "none" : states)}\n- Vaults: {_vm.T.Vaults.Count}, arrays: {(arrays == "" ? "none" : arrays)}";
+        var facts = $"- Sticky McStickface {MainModel.AppVersion}{(_demo ? ", simulation" : "")}\n- {Environment.OSVersion.VersionString}\n- Sticks: {(states == "" ? "none" : states)}\n- Vaults: {_vm.T.Vaults.Count}, arrays: {(arrays == "" ? "none" : arrays)}";
         ReportText.Text = _safe.Details(facts, _vm.Events.Select(v => v.Time + "  " + v.Text));
     }
     void ReportTyped(object? s, TextChangedEventArgs e) { bool ok = (ReportWhat.Text ?? "").Trim().Length >= 10; ReportGo.IsEnabled = ok; ReportHint.IsVisible = !ok; }
@@ -40,7 +40,7 @@ public partial class MainWindow
             var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), $"sticky-report-{DateTime.Now:yyyyMMdd-HHmmss}.txt"); var what = ReportWhat.Text ?? "";
             var page = string.Join("\n", _vm.T.Rows.Select(r => $"stick {r.Name} {r.Place.Root}")) + "\n" + string.Join("\n", _vm.T.Vaults.Concat(_vm.T.Hunts).Select(v => $"shown {v.Label}: {v.About} {v.Where}")) + "\n" + string.Join("\n", _vm.A.List.Select(a => $"array {a.Label} {a.Info.Id} {a.KindText}: {a.State}. {a.About} {a.Where} {a.Folder} {a.Status}")) + "\n" + (_demo ? "" : "Linux: " + (Sticky.Windows.WslHost.Distro() ?? "none"));
             var places = _vm.T.Rows.Select(r => r.Place).ToList();
-            await Task.Run(() => File.WriteAllText(path, $"What went wrong\n{what}\n\n" + (_demo ? "Demo mode" : Sticky.Windows.Diagnostics.Report()) + "\n\nVault page\n" + page + "\n\nOn the sticks\n" + OnSticks(places) + "\n\nLog\n" + (_logPath != null && File.Exists(_logPath) ? string.Join("\n", File.ReadLines(_logPath).TakeLast(600)) : "")));
+            await Task.Run(() => File.WriteAllText(path, $"What went wrong\n{what}\n\n" + (_demo ? "Simulation mode" : Sticky.Windows.Diagnostics.Report()) + "\n\nVault page\n" + page + "\n\nOn the sticks\n" + OnSticks(places) + "\n\nLog\n" + (_logPath != null && File.Exists(_logPath) ? string.Join("\n", File.ReadLines(_logPath).TakeLast(600)) : "")));
             ReportNote.Text = $"Saved on your Desktop as {Path.GetFileName(path)}. It includes names and serial numbers, so send it only to someone you trust.";
         }
         catch (Exception x) { ReportNote.Text = "Could not save the report: " + x.Message; }
