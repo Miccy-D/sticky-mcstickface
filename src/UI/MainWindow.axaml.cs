@@ -15,8 +15,8 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         Title = "Sticky McStickface " + MainModel.AppVersion;
-        // On short windows the activity list gives way to the page.
-        SizeChanged += (_, _) => LayOut();
+        // The activity list is only on the Health page.
+        SizeChanged += (_, _) => LayOut(); TabHealth.IsCheckedChanged += (_, _) => LayOut();
         // While a sheet is up, the page behind it must not take key presses.
         foreach (var sheet in Sheets) sheet.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty) { Page.IsEnabled = Sheets.All(x => !x.IsVisible); if (Page.IsEnabled) Dispatcher.UIThread.Post(NextOffer); } };
     }
@@ -27,7 +27,7 @@ public partial class MainWindow : Window
         (_m, _logPath, _demo) = (m, logPath, demo); TrimLog(logPath);
         DataContext = _vm = new MainModel(m, demo ? Demo.Folder : i => i.DataRoot!, demo ? 400L << 20 : long.MaxValue, OnLog, demo ? new DemoArrays() : Sticky.Windows.WslHost.Create(OnLog));
         SetUpDrop(); TabArrays.IsCheckedChanged += (_, _) => { if (TabArrays.IsChecked == true) _ = _vm.A.Check(); };
-        _vm.A.Changed = _vm.ShowHolds; _vm.Events.CollectionChanged += (_, _) => { LastEvent.Text = _vm.Events.FirstOrDefault()?.Text; if (_onlyProblems) ShowEvents(); };
+        _vm.A.Changed = _vm.ShowHolds; _vm.Events.CollectionChanged += (_, _) => { if (_onlyProblems) ShowEvents(); };
         _vm.T.RowsChanged = () => { Describe(); if (InsideSheet.IsVisible) DescribeEdit(); }; _vm.T.VaultsChanged = () => { _vm.ShowHolds(); KnowNames(); HideInsideIfLocked(); NextOffer(); }; _vm.T.ReportAsked = () => OpenReport(null, null);
         _opened = new(demo ? Path.Combine(Demo.Temp, "opened") : Path.Combine(Path.GetDirectoryName(logPath!)!, "Opened")); _opened.CloseAll(); Closed += (_, _) => _opened.CloseAll();
         m.Changed += () => Dispatcher.UIThread.Post(HoldFront);

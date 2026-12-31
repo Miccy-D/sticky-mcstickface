@@ -138,12 +138,9 @@ public partial class MainWindow
     void CloseSettings(object? s, RoutedEventArgs? e) => SettingsSheet.IsVisible = false;
     void PasswordFromSettings(object? s, RoutedEventArgs e) { CloseSettings(s, e); OpenPassword(s, e); }
     void NeedsFromSettings(object? s, RoutedEventArgs e) { CloseSettings(s, e); ShowNeeds(s, e); }
-    void ToggleActivity(object? s, RoutedEventArgs e) { _activity = !_activity; LayOut(); }
-    bool _activity = true;
     void LayOut()
     {
-        ActivityList.IsVisible = _activity; LastEvent.IsVisible = !_activity; ActivityButton.Content = _activity ? "Hide" : "Show";
-        Page.RowDefinitions[5].Height = new GridLength(!_activity ? 54 : Bounds.Height is > 0 and < 740 ? 92 : 150);
+        bool on = TabHealth.IsChecked == true; ActivityPanel.IsVisible = on; Page.RowDefinitions[5].Height = on ? new GridLength(0.6, GridUnitType.Star) : new GridLength(0);
     }
 
     HelpWindow? _help;

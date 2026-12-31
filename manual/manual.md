@@ -248,11 +248,48 @@ Split a secret message across sticks, hide them, and leave a clue on each.
 
 Finds are remembered until the app closes, so players need only one USB port. The PC they use needs this app and the sticks' password. When enough have been found, click **Open the treasure**.
 
+### Run a safe hunt
+
+A hunt teaches people to pick up USB sticks and plug them in, which is normally a bad idea. A stick found lying around could have been swapped, or loaded with something harmful. So plan it like this.
+
+**Use a separate PC for the game.** Not yours, and not one from work.
+
+1. Use an old PC with nothing personal on it, and with Windows freshly reset. Don't sign in to email, banking or cloud storage.
+2. Install this app, save the hunt's password, then disconnect it from the internet and your home network.
+3. In Windows, search for **AutoPlay settings** and turn AutoPlay off.
+4. Afterwards, reset that PC before anyone uses it for something else.
+
+**Give the hunt its own password.** Everyone at the game PC can use it, so never use the password from your everyday sticks. Set it with Kingston's own software before you make the hunt.
+
+**Keep hunt sticks for hunts.** Move your own files, vaults and arrays off them first. Anyone who can unlock a stick can read ordinary files on it.
+
+**Make sure you get your own sticks back.**
+
+- Write down each stick's serial number, shown on its card, and put your own mark on it.
+- Tell players what your sticks look like. If they find any other USB stick, they should leave it where it is or hand it in, not plug it in.
+- At the game PC, check the mark before a stick goes in. If the mark is wrong or the stick has been opened, don't use it. This app can't make an unknown USB device safe: some pretend to be a keyboard and start typing as soon as they are plugged in.
+
+**Protect the sticks.**
+
+- Put each one in a small sealed bag, with a second bag or a tin if it is outdoors. Keep them out of puddles, direct sun and hot cars.
+- Make a few more pieces than players need, so one lost or broken stick doesn't end the game.
+- Keep your own copy of the secret message, and test the whole hunt before you hide anything.
+- Collect every stick at the end and count them.
+
+**Choose hiding places with care.**
+
+- Use your own home or garden, or ask permission first. An unattended package in a public place can cause a real alarm.
+- Avoid roads, water, heights, electrics and anywhere a player would have to climb or dig.
+- Small sticks and bags are a choking risk, so keep them away from very young children.
+- Clues can be read by anyone who can unlock the stick. Don't put addresses, door codes or children's full names in them.
+
 ## Health checks
 
 ![Results stay with each stick.](health.png)
 
 Tick the sticks, then click **Quick check** for 128 MB or **Full check** for all the free space. The app writes test data, reads it back from the stick and deletes it. Your files are left alone.
+
+The list at the bottom of this page shows what the app has been doing, and is where you report a problem. See **If something goes wrong**.
 
 A pass means no fault was found today. It doesn't promise the stick will last. If a stick fails, don't trust it with anything.
 
@@ -273,12 +310,12 @@ One big job runs at a time. While you make a vault or run a health check, other 
 - **A stick has no drive letter.** Windows has run out. Unplug other drives, then plug the stick back in.
 - **Linux isn't answering.** Close your Linux windows, then run this in PowerShell. It stops everything running in WSL.
     wsl --shutdown
-- **A running array has no drive letter.** Unplug a drive you aren't using to free a letter, then stop the array and start it again. The activity list says why if Windows refused.
+- **A running array has no drive letter.** Unplug a drive you aren't using to free a letter, then stop the array and start it again. The activity list on the **Health** page says why if Windows refused.
 - **An array can't be stopped.** A file or folder on it is still open somewhere. Close it and try again.
 
 ### Report a problem
 
-Click **Report a problem**, or **Report this** beside a failure, as soon as it happens.
+As soon as it happens, open the **Health** page and click **Report a problem**. If a message about a failure is showing, you can click **Report this** beside it instead.
 
 1. Say what you were doing and what went wrong.
 2. Read the details underneath. The app takes out the names you chose, serial numbers and file paths. You can change or delete anything else.
@@ -294,7 +331,7 @@ Neither one includes your password or what's inside a vault.
 
 ### Activity
 
-The list at the bottom shows what the app has done. A tick means it worked and an exclamation mark means it needs attention. **Problems only** hides the rest. For older entries, click **Settings**, then **Open log**.
+The list on the **Health** page shows what the app has done. A tick means it worked and an exclamation mark means it needs attention. **Problems only** hides the rest. For older entries, click **Open full log**.
 
 ## Privacy
 
