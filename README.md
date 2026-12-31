@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/art/banner.png" alt="Sticky McStickface. Old encrypted sticks. New tricks." width="100%"></p>
+<p align="center"><img src="docs/art/banner.png" alt="Sticky McStickface: Learner's Edition. Security ideas made fun. An experiment, not a security product." width="100%"></p>
 
 <p align="center">
 <a href="https://github.com/Miccy-D/sticky-mcstickface/releases/latest"><img src="https://img.shields.io/github/v/release/Miccy-D/sticky-mcstickface?style=for-the-badge&label=download&color=4CCB8F&labelColor=14181E" alt="Download the latest release"></a>
@@ -7,11 +7,14 @@
 <a href="ROADMAP.md"><img src="https://img.shields.io/badge/help-wanted-F2B84B?style=for-the-badge&labelColor=14181E" alt="Help wanted"></a>
 </p>
 
-# Sticky McStickface
+# Sticky McStickface: Learner's Edition
 
-A Windows app that gives old Kingston DataTraveler 5000 (DT5000) USB sticks new things to do. When you plug one in, **it logs you in with your own password**, so you don't have to type it every time. Then you can put a whole pile of them to work.
+**Security ideas made fun, with a pile of old USB sticks.** Split a secret so no one person can open it. Pull a stick out and watch what survives. Rewrite history and get caught.
 
-> [!IMPORTANT]
+> **This is a fun experiment, not a security product.** It hasn't been independently reviewed or certified, and it isn't meant for real secrets or for work. It's for learning, tinkering and arguing about. **[Here's what we already know is wrong with it](SECURITY.md). Please try to break it.**
+
+It's a Windows app that gives old Kingston DataTraveler 5000 (DT5000) USB sticks new things to do. When you plug one in, **it logs you in with your own password**, so you don't have to type it every time. Then you can put a whole pile of them to work.
+
 > **You need the stick's password.** The app fills in Kingston's own login window, just as you would. It can't recover, guess or bypass a password, and it doesn't break or weaken the stick's encryption.
 
 **Unofficial.** Not made, endorsed or supported by Kingston or SPYRUS. Kingston and DataTraveler are trademarks of their owner. No Kingston files are included; the app uses the software already on each stick.
@@ -32,6 +35,28 @@ A Windows app that gives old Kingston DataTraveler 5000 (DT5000) USB sticks new 
 ![The Sticks page, showing which sticks are ready, which need attention and which are in use by an array](manual/sticks-in-use.png)
 
 **[Read the illustrated manual](manual/manual.md)**, or press F1 in the app. These pictures show the built-in demo.
+
+## Learn with it
+
+**Security ideas are easier to grasp when you can pull a stick out and watch what happens.** [The labs](LABS.md) turn the free demo into hands-on exercises for security and enterprise architecture: quorums, leavers and key changes, tampering with a record, integrity checks, RAID failures, hashing and collisions, a 2am emergency role-play, and a design exercise. Each one shows how the idea works at full scale, and where the small model stops being true.
+
+No sticks needed. In the demo, click **Unplug or plug in** to cause trouble, or **Hash lab** to see what one changed letter does.
+
+![The Hash lab: one changed digit flips about half of the bits.](manual/hash-lab.png)
+
+![In the demo, unplug too many sticks and the vault stops opening.](manual/demo-lab.png)
+
+## Why USB sticks, in 2027?
+
+Because you can hold them. A cloud setting is hard to picture, but anyone can see that three of five people need to turn up with a stick.
+
+- **Unplugged means offline.** Ransomware can't reach a stick in a drawer. The UK's NCSC still advises [an offline backup, kept separately](https://www.ncsc.gov.uk/guidance/mitigating-malware-and-ransomware-attacks).
+- **They fit in a real safe**, in an envelope, or in different towns. Physical security is part of security, and it's easy to forget when everything is online.
+- **You can give one away.** Handing someone a stick makes sharing control real.
+- **They fail.** So you get to practise losing one, replacing one and noticing late.
+- **They're cheap, and these already exist.** Better a second life than landfill.
+
+**The other side:** USB sticks are also a well-known way for malware [to reach computers that aren't on a network](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1334.pdf). A stick stops being offline the moment you plug it in, and flash fades in a drawer. For real archives and backups, use storage made for the job. [Lab 11](LABS.md#11-mind-the-gap) argues both sides.
 
 ## Download and unblock
 
@@ -84,7 +109,6 @@ Files are encrypted, then the data and key are split so that, for example, any 3
 
 **Swap sticks one at a time.** New sticks hold no part of a vault until the app rebuilds a piece on them, and it can only do that while enough of the others are plugged in. The app warns you when you unplug a stick that matters, and shows what to do.
 
-> [!WARNING]
 > **Keep another copy.** This is new and has not been independently reviewed. With too few pieces, nobody can open a vault, so don't make it your only copy of anything.
 
 ![A vault with no stick to spare, and what to do about it](manual/vault-edge.png)
@@ -128,9 +152,9 @@ Each stick holds one large file in a folder called `StickyArray`. Linux joins th
 
 ## Not just for games
 
-<a href="SERIOUS-USES.md"><img src="docs/art/serious.png" alt="Not just for games. No one person holds the key." width="100%"></a>
+<a href="SERIOUS-USES.md"><img src="docs/art/serious.png" alt="Serious ideas, small sticks. No one person holds the key." width="100%"></a>
 
-A vault makes sure **no one person can open a secret alone, and no one lost stick can destroy it**. That is useful for:
+A vault makes sure **no one person can open a secret alone, and no one lost stick can destroy it**. At full scale, organisations use that idea for the jobs below. Here you can try each one in miniature:
 - **Break-glass access:** an emergency admin password that any 3 of 5 people can reach together, and any 2 can't.
 - **Recovery keys:** an offline copy with no single point of failure.
 - **Separation of duties:** two or three person control, using nothing but sticks and separate safes.
@@ -138,7 +162,7 @@ A vault makes sure **no one person can open a secret alone, and no one lost stic
 - **Provenance and custody:** a record of what went in and who has held it, which shows if anyone changes it later.
 - **Changing keys:** one click writes a new version, so pieces on lost sticks stop counting towards it.
 
-It hasn't been independently reviewed or certified, so use it beside something proven. **[Serious uses](SERIOUS-USES.md)** covers choosing numbers, setting up a kit, how often to refresh old sticks, and the limits.
+Use made-up secrets, and proven products for real ones. **[Serious ideas, small sticks](SERIOUS-USES.md)** covers choosing numbers, setting up a kit, how often to refresh old sticks, and the limits.
 
 ![A record of a vault. All five sticks agree with it.](manual/record.png)
 
@@ -157,7 +181,8 @@ These write test data to free space, read it back from the stick itself, then de
 <a href="ROADMAP.md"><img src="docs/art/roadmap.png" alt="Where could this go? Any drive. Any mix. Help build it." width="100%"></a>
 
 Today the app is for one model of stick. The idea is bigger: give old drives of any make a second life, and make a pile of them more dependable together than apart.
-- **Ready for serious use:** an independent review, signed records, and reminders to check, refresh, keep or delete.
+- **Going deeper:** an independent review, signed records, and reminders to check, refresh, keep or delete.
+- **A teaching mode**, with guided labs and surprise failures.
 - **Any USB drive**, encrypted or not, in mixed makes and sizes.
 - **Network drives** alongside USB ones.
 - **Treasure hunts and party games** for a hub full of sticks.

@@ -5,8 +5,8 @@
     <Grid Name="Page" DragDrop.AllowDrop="True" RowDefinitions="Auto,Auto,Auto,*,Auto,0" Margin="28,22,28,24">
       <Grid ColumnDefinitions="*,Auto">
         <StackPanel Spacing="3">
-          <StackPanel Orientation="Horizontal" Spacing="10"><TextBlock Text="Sticky McStickface" FontSize="25" FontWeight="Bold"/><TextBlock Classes="dim" Text="{Binding VersionText}" VerticalAlignment="Bottom" Margin="0,0,0,4"/></StackPanel>
-          <TextBlock Classes="dim" Text="{Binding Summary}"/>
+          <StackPanel Orientation="Horizontal" Spacing="10"><TextBlock Text="Sticky McStickface" FontSize="25" FontWeight="Bold"/><TextBlock Text="Learner's Edition" FontSize="16" FontWeight="SemiBold" Foreground="#F2B84B" VerticalAlignment="Bottom" Margin="0,0,0,3"/><TextBlock Classes="dim" Text="{Binding VersionText}" VerticalAlignment="Bottom" Margin="0,0,0,4"/></StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Classes="dim" Text="{Binding Summary}"/><TextBlock Classes="dim" Text="·"/><TextBlock Classes="dim" Text="A fun experiment, not a security product"/></StackPanel>
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
           <Button Classes="quiet" Content="Settings" Click="OpenSettings"/>
@@ -23,7 +23,7 @@
       </StackPanel>
 
       <Border Grid.Row="2" Background="#2A2214" CornerRadius="10" Padding="16,11" Margin="0,16,0,0" IsVisible="{Binding Notice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-        <TextBlock Text="{Binding Notice}" Foreground="#F6D08A" TextWrapping="Wrap"/>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14"><TextBlock Text="{Binding Notice}" Foreground="#F6D08A" TextWrapping="Wrap" VerticalAlignment="Center"/><StackPanel Name="DemoTools" Grid.Column="1" Orientation="Horizontal" Spacing="8" IsVisible="False"><Button Classes="quiet" Content="Hash lab" Click="ShowHashLab" ToolTip.Tip="See what one changed letter does, and find a collision"/><Button Name="DemoSticks" Classes="quiet" Content="Unplug or plug in" Click="ShowDemoSticks"/></StackPanel></Grid>
       </Border>
 
       <Panel Grid.Row="3" Margin="0,18,0,14" IsVisible="{Binding #TabSticks.IsChecked}">
@@ -77,7 +77,7 @@
 
       <Grid Grid.Row="3" RowDefinitions="Auto,*" Margin="0,18,0,14" IsVisible="{Binding #TabVaults.IsChecked}">
         <Grid ColumnDefinitions="*,Auto">
-          <StackPanel Spacing="3" Margin="0,0,20,0"><TextBlock Text="Scattered vaults" FontSize="18" FontWeight="SemiBold"/><TextBlock Classes="dim" TextWrapping="Wrap" Text="Files are encrypted, then split so no single stick can open them. Keep the sticks in different places."/></StackPanel>
+          <StackPanel Spacing="3" Margin="0,0,20,0"><TextBlock Text="Scattered vaults" FontSize="18" FontWeight="SemiBold"/><TextBlock Classes="dim" TextWrapping="Wrap" Text="Files are encrypted, then split so no single stick can open them. An experiment, so keep another copy and don't rely on it for real secrets."/></StackPanel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"><Button Classes="quiet" Content="Records" Click="ShowRecords" IsEnabled="{Binding T.Idle}" ToolTip.Tip="Open a record of who handled a vault, and check it hasn't been changed"/><Button Classes="quiet" Content="Delete all" Click="AskDeleteVaults" IsVisible="{Binding !T.NoVaults}" IsEnabled="{Binding T.Idle}" ToolTip.Tip="Deletes every vault on these sticks. Treasure hunts and your other files are left alone"/><Button Classes="quiet" Content="Look again" Click="LookAgain" IsEnabled="{Binding T.Idle}"/><Button Classes="main" Content="New vault" Click="NewVault" IsEnabled="{Binding T.EnoughSticks}"/></StackPanel>
         </Grid>
         <ScrollViewer Grid.Row="1" Margin="0,14,0,0">
@@ -444,7 +444,7 @@
             </StackPanel></Border>
           </StackPanel></ScrollViewer>
           <Border Grid.Row="2" Classes="foot"><StackPanel Spacing="10"><TextBlock Name="RecordSaid" TextWrapping="Wrap" MaxHeight="110" IsVisible="False"/>
-            <Grid ColumnDefinitions="Auto,*,Auto"><Button Name="RecordCopies" Classes="quiet" Content="Save a readable copy" Click="SaveReadable"/><Button Grid.Column="2" Classes="quiet" Content="Close" Click="CloseRecord"/></Grid></StackPanel></Border>
+            <Grid ColumnDefinitions="Auto,*,Auto"><Button Name="RecordCopies" Classes="quiet" Content="Save a readable copy" Click="SaveReadable"/><Button Name="RecordShow" Grid.Column="1" Classes="quiet" Content="Show in folder" Margin="8,0,0,0" HorizontalAlignment="Left" Click="ShowRecordFile"/><Button Grid.Column="2" Classes="quiet" Content="Close" Click="CloseRecord"/></Grid></StackPanel></Border>
         </Grid>
       </Border>
     </Border>

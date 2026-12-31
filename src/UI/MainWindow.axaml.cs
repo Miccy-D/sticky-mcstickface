@@ -14,7 +14,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Title = "Sticky McStickface " + MainModel.AppVersion;
+        Title = "Sticky McStickface Learner's Edition " + MainModel.AppVersion;
         // The activity list is only on the Health page.
         SizeChanged += (_, _) => LayOut(); TabHealth.IsCheckedChanged += (_, _) => LayOut();
         // While a sheet is up, the page behind it must not take key presses.
@@ -31,7 +31,7 @@ public partial class MainWindow : Window
         _vm.T.RowsChanged = () => { Describe(); if (InsideSheet.IsVisible) DescribeEdit(); }; _vm.T.VaultsChanged = () => { _vm.ShowHolds(); KnowNames(); HideInsideIfLocked(); WatchVaults(); NextOffer(); }; _vm.T.ReportAsked = () => OpenReport(null, null);
         _opened = new(demo ? Path.Combine(Demo.Temp, "opened") : Path.Combine(Path.GetDirectoryName(logPath!)!, "Opened")); _opened.CloseAll(); Closed += (_, _) => _opened.CloseAll();
         m.Changed += () => Dispatcher.UIThread.Post(HoldFront);
-        if (demo) _vm.Notice = "Demo mode. These sticks are simulated and use a temporary folder.";
+        if (demo) { _vm.Notice = "Demo mode. These sticks are simulated. Unplug some to see what happens."; DemoTools.IsVisible = true; }
         if (demo) Closed += (_, _) => Demo.CleanUp();
         m.Log += OnLog;
         m.Changed += () => Dispatcher.UIThread.Post(() => { _vm.Sync(); if (!_vm.T.Busy) NextOffer(); });
@@ -109,7 +109,17 @@ public partial class MainWindow : Window
 
     static Card? CardOf(object? s) => (s as Control)?.DataContext as Card;
     void CardAction(object? s, RoutedEventArgs e) { if (CardOf(s) is { } c) Try(() => { if (c.IsTrust) _m.Trust(c.Key); else if (c.IsSetup && !_m.AutoSetup) AskSetup(c.Key); else _m.RequestUnlock(c.Key); }); }
-    void OpenDrive(object? s, RoutedEventArgs e) { if (!_demo && CardOf(s)?.DataRoot is { } r) Try(() => Process.Start(new ProcessStartInfo(r) { UseShellExecute = true })); }
+    // Demo only: pull out simulated sticks and put them back, so anyone can try out a failure.
+    readonly SortedDictionary<string, string> _demoNames = new();
+    HashLabWindow? _hash; void ShowHashLab(object? s, RoutedEventArgs? e) { if (_hash == null) { _hash = new(); _hash.Closed += (_, _) => _hash = null; _hash.Show(this); } else _hash.Activate(); }
+    void ShowDemoSticks(object? s, RoutedEventArgs e) => DemoMenu().ShowAt(DemoSticks);
+    internal MenuFlyout DemoMenu()
+    {
+        foreach (var c in _vm.Cards) _demoNames[c.Key] = c.Name; var menu = new MenuFlyout { Placement = PlacementMode.BottomEdgeAlignedRight };
+        foreach (var (key, name) in _demoNames) { int i = key[^1] - '0'; bool gone = Demo.Current!.IsOut(i); var m = new MenuItem { Header = new TextBlock { Text = (gone ? "Plug in " : "Unplug ") + name } }; m.Click += (_, _) => { if (gone) Demo.Current.Replug(i); else Demo.Current.Pull(i); }; menu.Items.Add(m); }
+        return menu;
+    }
+    void OpenDrive(object? s, RoutedEventArgs e) { if (_demo && CardOf(s) is { } d) { Try(() => Process.Start(new ProcessStartInfo(Directory.CreateDirectory(Path.Combine(Demo.Temp, d.Key)).FullName) { UseShellExecute = true })); return; } if (CardOf(s)?.DataRoot is { } r) Try(() => Process.Start(new ProcessStartInfo(r) { UseShellExecute = true })); }
     void Renamed(object? s, RoutedEventArgs e) { if (CardOf(s) is { } c) { KnowNames(); Try(() => _m.Rename(c.Key, c.Name)); KnowNames(); } }
     void NameKey(object? s, KeyEventArgs e) { if (e.Key == Key.Enter) Focus(); }
 

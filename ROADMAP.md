@@ -1,11 +1,14 @@
 # Roadmap
 
-Sticky McStickface logs you in to one model of old USB stick, using your own password, and puts a pile of them to use. It could grow in two directions:
+Sticky McStickface logs you in to one model of old USB stick, using your own password, and puts a pile of them to use. It could grow in three directions:
 
-- **Serious uses:** break-glass access, code escrow and custody records that people can check for themselves.
+- **Teaching:** big security and architecture ideas, small enough to hold. This is what the Learner's Edition is for.
+- **Going deeper:** what would it take to make this trustworthy? Finding out is part of the fun.
 - **Any drive:** pool what you have, survive the ones that fail, and reach the files from Windows or Linux.
 
-**These are ideas, not promises.** There are no dates. Nothing here is built unless it says so. The serious track comes first because everything else rests on it. The order of the rest is a suggestion.
+**These are ideas, not promises.** There are no dates. Nothing here is built unless it says so. The order is a suggestion.
+
+**This is an experiment for learning, not a security product.** Nothing below changes that by itself. [Known weaknesses](SECURITY.md) says why.
 
 ## Rules that stay the same
 
@@ -15,9 +18,27 @@ Sticky McStickface logs you in to one model of old USB stick, using your own pas
 - **Say plainly what isn't safe yet.** Pooling old drives is not a backup.
 - **Every feature works in the demo**, so anyone can try it and test it without special hardware.
 
-## The serious track: trust before features
+## The teaching track: small enough to hold
 
-**Where it stands in 0.7:** vaults that need several people, key changes, and records that show tampering. Nothing has been independently reviewed. [Serious uses](SERIOUS-USES.md) explains what that means today.
+**Where it stands in 0.7:** [eleven labs](LABS.md). Most run in the demo, where you can unplug simulated sticks and play with hashes.
+
+- **Guided labs inside the app**, one step at a time, asking you to predict before you click.
+- **Surprise failures:** a trainer sets a stick to fail, corrupt or go missing at a chosen moment.
+- **A what-if planner:** choose K, N, places and chances, and see how likely you are to be locked out or robbed. It would include shared causes, such as one fire taking three sticks.
+- **Role cards and surprises to print** for table-top exercises.
+- **A side by side view** of a vault and an array when the same stick is lost.
+- **More in the Hash lab:** salts and slow password hashing, building a hash tree, and signing.
+- **More labs**, such as key rotation, supply chain checks, retention against legal hold, and data in different countries.
+
+**What's hard:** staying honest. Every lab has to say where the small model stops matching the real thing.
+
+**Good first step:** run a lab with someone and report where they got stuck. No code needed.
+
+## Going deeper: what would trust take?
+
+Each step here is worth doing for what it teaches, even if nobody ever relies on the result.
+
+**Where it stands in 0.7:** vaults that need several people, key changes, and records that show tampering. Nothing has been independently reviewed. [Serious ideas, small sticks](SERIOUS-USES.md) explains what that means today.
 
 ### A. Make it checkable
 
@@ -57,11 +78,11 @@ Each vault or record would carry its own dates, and the app would show what is d
 - **Build releases in public** on GitHub with [an attestation](https://docs.github.com/en/actions/concepts/security/artifact-attestations) showing which source they came from, and a list of components (SBOM).
 - **Repeatable builds**, so others can confirm the download matches the source.
 
-### E. Then, certification
+### E. What would certification take?
 
 - **A choice of encryption.** Each vault already carries a format number. A second format could offer newer algorithms and move an old vault over with the same safe steps as **Change the key**. This should follow the review.
 - **FIPS 140 mode.** .NET uses Windows' own encryption, which can be a [validated module](https://learn.microsoft.com/en-us/dotnet/standard/security/cross-platform-cryptography). That doesn't make this app validated. The key splitting is our own code and would need separate thought.
-- **Which certificate, for whom?** Certification costs money and covers one exact version, so it needs a real user with a real requirement first.
+- **Which certificate, for whom?** Certification costs money and covers one exact version, so it needs a real user with a real requirement first. It isn't a goal today. Working through what it would need is a good exercise by itself.
 
 ## 1. Any USB drive
 
@@ -164,14 +185,14 @@ These matter as much as anything new.
 | If you know about | Start with |
 | --- | --- |
 | Cryptography | The format description, then reviewing `src/Core/Vault.cs` and `src/Core/Sharing.cs` |
-| Escrow, records or law | Checking the escrow, retention and legal hold advice in [Serious uses](SERIOUS-USES.md) |
+| Escrow, records or law | Checking the escrow, retention and legal hold advice in [Serious ideas, small sticks](SERIOUS-USES.md) |
 | Testing and fuzzing | Damaged vault and record files |
-| Security or audit | Testing [Serious uses](SERIOUS-USES.md) against how your team works |
+| Security or audit | Testing [Serious ideas, small sticks](SERIOUS-USES.md) against how your team works |
 | Windows storage | The finder for ordinary drives, or the drive letter test |
 | Linux RAID and LVM | `src/Core/array-helper.sh`, and layers for mixed sizes |
 | C# and Avalonia | Password groups, or the game mode screen |
 | Home servers | How the engine and its browser page should be split |
-| Design or teaching | Hunt cards, the manual, and testing with people who aren't technical |
+| Design or teaching | Running or writing [labs](LABS.md), hunt cards, the manual, and testing with people who aren't technical |
 | None of these | Trying the demo and reporting what confused you |
 
 **How to join in:** read [How to help](CONTRIBUTING.md), then [open an issue](https://github.com/Miccy-D/sticky-mcstickface/issues) saying what you'd like to try, before you write much code. Small changes are easier to accept than big ones. Please don't upload a drive maker's files, or contribute code that came from decompiling them.

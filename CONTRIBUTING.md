@@ -5,13 +5,14 @@ Thank you for looking. You don't need to be an expert, and you don't need a DT50
 ## Ways to start
 
 - **Try the demo** and say what confused you. This is genuinely useful.
+- **Run a lab** from [the labs](LABS.md) with a class or colleague, and say where people got stuck.
 - **Pick something from [the roadmap](ROADMAP.md).** Each part has a good first step.
 - **Review the encryption** in `src/Core/Vault.cs` and `src/Core/Sharing.cs`. This would help most of all.
-- **Correct the advice** in [Serious uses](SERIOUS-USES.md) if you work in escrow, records, audit or law.
+- **Correct the advice** in [Serious ideas, small sticks](SERIOUS-USES.md) if you work in escrow, records, audit or law.
 
 [Open an issue](https://github.com/Miccy-D/sticky-mcstickface/issues) before writing much code, so nobody's time is wasted.
 
-**Found a security problem?** Please don't put the details in a public issue. Open one that says only "I have a security problem to report", and we'll agree a private way to share it.
+**Want to break it?** Please do. [Start with what we already know is wrong](SECURITY.md), which also says how to report something risky.
 
 ## Borrowing test sticks
 

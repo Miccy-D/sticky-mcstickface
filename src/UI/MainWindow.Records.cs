@@ -26,8 +26,9 @@ public partial class MainWindow
     void ShowRecords(object? s, RoutedEventArgs e) => OpenRecordSheet(null);
     void OpenRecordSheet(VaultInfo? v)
     {
-        if (_recordOf?.Id != v?.Id || v == null) { _recordPath = null; _record = null; } _recordOf = v; RecordTitle.Text = v == null ? "Records" : $"Record for {v.Label}"; RecordAction.ItemsSource = Actions.Select(a => a.Name).ToList(); RecordAction.SelectedIndex = v?.CanOpen == true ? 0 : 4;
-        RecordBy.Text = RecordWith.Text = RecordNote.Text = RecordKept.Text = ""; RecordSay("", true); LayRecord(); RecordSheet.IsVisible = true;
+        // Editing a vault or changing its key gives it a new id, so its name and sticks are compared too.
+        bool same = v != null && _recordOf is { } o && (o.Id == v.Id || o.Label == v.Label && o.Pieces.Any(p => v.Pieces.Any(x => x.Place.Key == p.Place.Key))); if (!same) { _recordPath = null; _record = null; } _recordOf = v; RecordTitle.Text = v == null ? "Records" : $"Record for {v.Label}"; RecordAction.ItemsSource = Actions.Select(a => a.Name).ToList(); RecordAction.SelectedIndex = v?.CanOpen == true ? 0 : 4;
+        RecordBy.Text = RecordWith.Text = RecordNote.Text = RecordKept.Text = ""; RecordSay("", true); if (File.Exists(_recordPath)) LoadRecord(_recordPath); else LayRecord(); RecordSheet.IsVisible = true;
     }
     void CloseRecord(object? s, RoutedEventArgs? e) => RecordSheet.IsVisible = false;
     void RecordSay(string t, bool good) { RecordSaid.Text = t; RecordSaid.Foreground = Brush.Parse(good ? "#9BE3BF" : "#FF9C9C"); RecordSaid.IsVisible = t != ""; }
@@ -36,7 +37,7 @@ public partial class MainWindow
     void LayRecord()
     {
         bool open = _record != null; RecordFile.Text = _recordPath == null ? "None open yet." : Path.GetFileName(_recordPath) + (File.Exists(_recordPath) ? "" : " (new)"); ToolTip.SetTip(RecordFile, _recordPath);
-        RecordEntryBox.IsVisible = open && _record!.Trouble == null; RecordHistoryBox.IsVisible = open && _record!.Entries.Count > 0; RecordStart.IsVisible = !open; RecordCopies.IsVisible = open && _record!.Entries.Count > 0; if (!open) return;
+        RecordEntryBox.IsVisible = open && _record!.Trouble == null; RecordHistoryBox.IsVisible = open && _record!.Entries.Count > 0; RecordStart.IsVisible = !open; RecordShow.IsVisible = open && File.Exists(_recordPath); RecordCopies.IsVisible = open && _record!.Entries.Count > 0; if (!open) return;
         RecordList.ItemsSource = _record!.Entries.AsEnumerable().Reverse().Select(e => new RecordRow($"{e.Number}. {e.Action}, {e.When.ToLocalTime():d MMM yyyy HH:mm}", string.Join("\n", new[] { "By " + e.By + (e.With == "" ? "" : ", with " + e.With), e.Result, e.Note }.Where(x => x != "")), Brush.Parse(e.Result.StartsWith("DIFFERENT") ? "#FF9C9C" : "#E8EBEF"))).ToList();
         RecordPrint.Text = RecordBook.Spaced(_record.Fingerprint); ShowVouched(); RecordActionChanged(null, null);
     }
@@ -78,6 +79,7 @@ public partial class MainWindow
     {
         try
         {
+            if (_demo && Directory.Exists(Demo.Temp)) _recordFolder ??= await StorageProvider.TryGetFolderFromPathAsync(Demo.Temp);
             var got = await StorageProvider.OpenFilePickerAsync(new() { Title = "Open a record", SuggestedStartLocation = _recordFolder ?? await StorageProvider.TryGetWellKnownFolderAsync(WellKnownFolder.Documents), FileTypeFilter = [new("Sticky McStickface record") { Patterns = ["*" + RecordBook.Extension] }] });
             if (got.Count > 0 && got[0].TryGetLocalPath() is { } p) { try { _recordFolder = await got[0].GetParentAsync(); } catch (Exception) { } LoadRecord(p); }
         }
@@ -123,6 +125,7 @@ public partial class MainWindow
         RecordSay(n == 0 ? "That fingerprint isn't in this record. Check that you copied all 64 characters. If you did, this record isn't the one it came from, or its history has been changed." : n == all ? $"It matches entry {n}, the newest one. Everything here is as it was when that fingerprint was taken." : $"It matches entry {n}. Everything up to there is as it was. {all - n} {(all - n == 1 ? "entry has" : "entries have")} been added since.", n > 0);
     }
     async void CopyPrint(object? s, RoutedEventArgs e) { try { await Clipboard!.SetTextAsync($"{Path.GetFileName(_recordPath)}, entry {_record!.Entries.Count}: {_record.Fingerprint}"); RecordSay("Copied. Send it to someone else, or write it down away from this PC.", true); } catch (Exception x) { RecordSay("Could not copy it: " + x.Message, false); } }
+    void ShowRecordFile(object? s, RoutedEventArgs e) { Release(); try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"/select,\"{_recordPath}\""))?.Dispose(); } catch (Exception x) { RecordSay("Could not open the folder: " + x.Message, false); } }
     void SaveReadable(object? s, RoutedEventArgs e)
     {
         try { var to = Path.ChangeExtension(_recordPath!, null) + $" {DateTime.Now:yyyyMMdd-HHmmss}.txt"; File.WriteAllText(to, RecordBook.Readable(_record!, Path.GetFileName(_recordPath!)).Replace("\n", Environment.NewLine), new UTF8Encoding(true)); RecordSay($"Saved beside the record as {Path.GetFileName(to)}. It includes the names you typed and the file names.", true); }
