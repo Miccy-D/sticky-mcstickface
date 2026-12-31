@@ -4,6 +4,28 @@ Unlocks Kingston DataTraveler 5000 (DT5000) USB sticks automatically when you pl
 
 **Unofficial.** Not made, endorsed or supported by Kingston or SPYRUS. Kingston and DataTraveler are trademarks of their owner. No Kingston files are included; the app uses the software already on each stick.
 
+**[Download the latest version](https://github.com/Miccy-D/sticky-mcstickface/releases/latest)**, extract the zip and run the app. It isn't signed, so Windows may warn you the first time.
+
+![The Sticks page, showing which sticks are unlocked, which need attention and which are in use by an array](manual/sticks-in-use.png)
+
+| A vault split across five sticks | An array rebuilding after a stick came back |
+| --- | --- |
+| ![The Vaults page: any 3 of 5 sticks open this vault](manual/vaults.png) | ![The Arrays page: one stick is being rebuilt from the others](manual/array-rebuild.png) |
+
+These pictures show the built-in demo.
+
+## No DT5000? Try the demo
+Open a terminal in the folder you extracted, then run the app with `--demo`. For version 0.4.1:
+
+    .\StickyMcStickface-0.4.1.exe --demo
+
+You get nine simulated sticks. A few refuse to unlock on purpose, to show what that looks like.
+- **Vaults and treasure hunts** use the real encryption and splitting, on sample files in a temporary folder.
+- **Arrays** are only acted out: no Linux is used and there is no folder to open.
+- **Health checks** test your PC's own disk, so their speeds mean nothing.
+
+The temporary folder is deleted when you close the demo.
+
 ## What you need
 - Windows 10 or 11, 64-bit. Nothing else to install: .NET is built in and no administrator rights are needed.
 - Two free drive letters for each stick.
@@ -63,7 +85,7 @@ Needs the .NET 10 SDK.
     dotnet run --project tests
     dotnet publish src -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
 
-Add `--demo` when running the app to see it with simulated sticks. `manual/pictures.sh` retakes the manual's pictures from the demo. `tests/arrays` runs real RAID tests and needs a spare Linux machine: read the note at the top first. `tests/windows` checks the login step against the mock Kingston window in `mock`.
+`manual/pictures.sh` retakes the manual's pictures from the demo. `tests/arrays` runs real RAID tests and needs a spare Linux machine: read the note at the top first. `tests/windows` checks the login step against the mock Kingston window in `mock`.
 
 ## Contributing
 Reports from other DT5000 batches are welcome. Please don't upload Kingston's files or contribute code derived from decompiling them.
