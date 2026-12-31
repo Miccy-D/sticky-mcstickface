@@ -1,6 +1,6 @@
 # Privacy
 
-Sticky McStickface has no accounts, analytics or advertising, and it sends nothing anywhere. It goes online only if you agree to **Add the RAID tool**, when Ubuntu downloads `mdadm` from its own package store.
+Sticky McStickface has no accounts, analytics or advertising, and it sends nothing by itself. It goes online only if you agree to **Add the RAID tool**, when Ubuntu downloads `mdadm` from its own package store.
 
 It keeps these on your PC:
 - Your shared stick password, in Windows Credential Manager (`StickyMcStickface/DT5000`).
@@ -9,11 +9,20 @@ It keeps these on your PC:
 
 Settings and the log are in `%LOCALAPPDATA%\StickyMcStickface`.
 
-**Report a problem** saves one text file on your Desktop. As well as everything below, it includes the activity log, vault and array names, the name of your Linux system, and the names and sizes of files at the top level of your unlocked sticks. Nothing is sent.
+## Reporting a problem
 
-**Save diagnostics** writes a file only where you choose. It lists connected USB drives and their serial numbers, and the paths of running Kingston programs, which can include your Windows user name. It never includes your password. Read it before posting it publicly.
+**Report a problem** shows you a report before anything leaves the app. It holds your own words, the app and Windows versions, how many sticks, vaults and arrays there are, and recent activity. The app replaces the names you gave things, serial numbers, file paths and email addresses. It can miss things, so read it.
+- **Continue on GitHub** opens your browser at GitHub with the report filled in. GitHub receives that text when the page opens, but nothing is posted until you click **Create** there. Posted issues are public.
+- **Copy** puts the same text on your clipboard.
+- **Save full report** saves a file on your Desktop and sends nothing. It is not cleaned. It includes the activity log, stick, vault and array names, connected USB drives and their serial numbers, the paths of running Kingston programs (which can include your Windows user name), the name of your Linux system, and the names and sizes of files at the top level of your unlocked sticks. Send it only to someone you trust.
 
-To remove everything: click **Settings** > **Change password** > **Remove**, close the app, then delete that folder.
+None of these include your password, or the names or contents of files inside a vault.
+
+## Removing everything
+
+Click **Settings** > **Change password** > **Remove**, close the app, then delete that folder.
+
+## What is on your sticks
 
 Vaults and treasure hunts are stored only on the sticks you choose, in a folder called `StickyVault`. The app keeps no copy of their keys. Opening a file from a vault's list makes a temporary copy in the `Opened` folder beside the settings, deleted when the vault is no longer available or the app closes or next starts. Vault names and results appear in the activity log, along with the folder you restored to. The last health-check result for each stick is saved with its settings.
 

@@ -58,7 +58,7 @@ public partial class MainWindow
     async void MakeArray(object? s, RoutedEventArgs e)
     {
         void No(string t) { ArrayError.Text = t; ArrayError.IsVisible = true; }
-        var name = (ArrayName.Text ?? "").Trim(); var places = Chosen.Select(r => r.Place).ToList(); if (name == "") { No("Give it a name."); return; }
+        var name = (ArrayName.Text ?? "").Trim(); var places = Chosen.Select(r => r.Place).ToList(); if (name == "") { No("Give it a name."); return; } _safe.Hide("array", name);
         if (places.Count < _kind.Min || places.Count > ArrayFiles.MaxSticks) { No($"{_kind.Name} needs {_kind.Min} to {ArrayFiles.MaxSticks} sticks."); return; }
         if (ArraySize.SelectedIndex < 0) { No("One of these sticks doesn't have room."); return; }
         var kind = _kind; long piece = _sizes[ArraySize.SelectedIndex]; CloseArraySheet(s, e);
@@ -154,26 +154,15 @@ public partial class MainWindow
         _help.GoTo(at);
     }
 
-    Control[] Sheets => [AskSheet, RestoreSheet, NeedsSheet, InsideSheet, ArraySheet, MakeSheet, PasswordSheet, SettingsSheet];
+    Control[] Sheets => [AskSheet, ReportSheet, RestoreSheet, NeedsSheet, InsideSheet, ArraySheet, MakeSheet, PasswordSheet, SettingsSheet];
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e); if (e.Handled) return;
         if (e.Key == Key.F1) { e.Handled = true; ShowHelp(null, null); }
         if (e.Key == Key.Enter && PasswordSheet.IsVisible && (Pw1.IsFocused || Pw2.IsFocused)) { e.Handled = true; if (Pw1.IsFocused && (Pw2.Text ?? "") == "") Pw2.Focus(); else SavePassword(null, new()); }
+        if (e.Key == Key.Z && e.KeyModifiers == KeyModifiers.Control && _edit is { CanUndo: true } && InsideSheet.IsVisible && !AskSheet.IsVisible) { e.Handled = true; UndoEdit(null, null); }
         if (e.Key != Key.Escape || Sheets.FirstOrDefault(x => x.IsVisible) is not { } top) return; e.Handled = true; var none = new RoutedEventArgs();
-        if (top == AskSheet) CloseAsk(null, none); else if (top == RestoreSheet) CloseRestore(null, null); else if (top == NeedsSheet) CloseNeeds(null, none); else if (top == InsideSheet) CloseInside(null, null);
+        if (top == AskSheet) CloseAsk(null, none); else if (top == ReportSheet) CloseReport(null, null); else if (top == RestoreSheet) CloseRestore(null, null); else if (top == NeedsSheet) CloseNeeds(null, none); else if (top == InsideSheet) CloseInside(null, null);
         else if (top == ArraySheet) CloseArraySheet(null, none); else if (top == MakeSheet) CloseMake(null, none); else if (top == PasswordSheet) ClosePassword(null, none); else CloseSettings(null, null);
-    }
-
-    /// <summary>Files dropped on the Vaults page start a new vault; dropped on the form, they are added to it.</summary>
-    void SetUpDrop()
-    {
-        bool Can(DragEventArgs e) => e.DataTransfer.Contains(DataFormat.File) && _vm.T.Idle && (MakeSheet.IsVisible ? !_hunt : TabVaults.IsChecked == true && _vm.T.EnoughSticks && Sheets.All(s => !s.IsVisible));
-        AddHandler(DragDrop.DragOverEvent, (_, e) => { e.DragEffects = Can(e) ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true; });
-        AddHandler(DragDrop.DropEvent, async (_, e) =>
-        {
-            if (!Can(e)) return; var files = (e.DataTransfer.TryGetFiles() ?? []).Select(f => f.TryGetLocalPath()).ToList(); if (!MakeSheet.IsVisible) StartMake(false);
-            await Add(() => Task.FromResult<IEnumerable<string?>>(files));
-        });
     }
 }

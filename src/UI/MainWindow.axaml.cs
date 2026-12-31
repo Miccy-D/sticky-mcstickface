@@ -24,11 +24,11 @@ public partial class MainWindow : Window
     static void FocusSoon(Control c) => Dispatcher.UIThread.Post(() => c.Focus(), DispatcherPriority.Loaded);
     public MainWindow(StickManager m, string? logPath, bool demo) : this()
     {
-        (_m, _logPath, _demo) = (m, logPath, demo);
+        (_m, _logPath, _demo) = (m, logPath, demo); TrimLog(logPath);
         DataContext = _vm = new MainModel(m, demo ? Demo.Folder : i => i.DataRoot!, demo ? 400L << 20 : long.MaxValue, OnLog, demo ? new DemoArrays() : Sticky.Windows.WslHost.Create(OnLog));
         SetUpDrop(); TabArrays.IsCheckedChanged += (_, _) => { if (TabArrays.IsChecked == true) _ = _vm.A.Check(); };
-        _vm.A.Changed = _vm.ShowHolds; _vm.Events.CollectionChanged += (_, _) => LastEvent.Text = _vm.Events.FirstOrDefault()?.Text;
-        _vm.T.RowsChanged = Describe; _vm.T.VaultsChanged = () => { _vm.ShowHolds(); HideInsideIfLocked(); };
+        _vm.A.Changed = _vm.ShowHolds; _vm.Events.CollectionChanged += (_, _) => { LastEvent.Text = _vm.Events.FirstOrDefault()?.Text; if (_onlyProblems) ShowEvents(); };
+        _vm.T.RowsChanged = () => { Describe(); if (InsideSheet.IsVisible) DescribeEdit(); }; _vm.T.VaultsChanged = () => { _vm.ShowHolds(); KnowNames(); HideInsideIfLocked(); }; _vm.T.ReportAsked = () => OpenReport(null, null);
         _opened = new(demo ? Path.Combine(Demo.Temp, "opened") : Path.Combine(Path.GetDirectoryName(logPath!)!, "Opened")); _opened.CloseAll(); Closed += (_, _) => _opened.CloseAll();
         m.Changed += () => Dispatcher.UIThread.Post(HoldFront);
         if (demo) _vm.Notice = "Demo mode. These sticks are simulated and use a temporary folder.";
@@ -39,13 +39,14 @@ public partial class MainWindow : Window
         {
             // Let a running job tidy up its half-written files, and stop arrays cleanly, before the window goes.
             bool windowsClosing = e.CloseReason == WindowCloseReason.OSShutdown;
+            if (!windowsClosing && !_left && !_dropEdits && Unsaved) { e.Cancel = true; Ask("Close without saving?", $"{_edit!.Summary} These changes to {InsideCard?.Label ?? "the vault"} haven't been saved.", "Close without saving", () => { _dropEdits = true; Close(); }, danger: true, no: "Keep editing"); return; }
             if (!windowsClosing && !_left && (_vm.T.Busy || _vm.A.AnyRunning)) { e.Cancel = true; _vm.T.Cancel(); if (!_leaving) { _leaving = true; _ = LeaveWhenIdle(); } return; }
             _stop.Cancel(); if (windowsClosing) Task.Run(_vm.A.Host.Close).Wait(4000);
         };
         Opened += (_, _) => { _ = Task.Run(WatchLoop); _ = Task.Run(UnlockLoop); if (!m.HasPassword) OpenPassword(null, new()); };
     }
 
-    bool _leaving;
+    bool _leaving, _dropEdits;
     bool _left;
     async Task LeaveWhenIdle()
     {
@@ -100,7 +101,7 @@ public partial class MainWindow : Window
     }
     void OnLog(string t)
     {
-        if (_logPath != null) try { lock (_stop) File.AppendAllText(_logPath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {t}{Environment.NewLine}"); } catch (IOException) { }
+        if (_logPath != null) try { lock (_stop) File.AppendAllText(_logPath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {t.Replace('\t', ' ')}{Environment.NewLine}"); } catch (IOException) { }
         Dispatcher.UIThread.Post(() => _vm.AddEvent(t));
     }
     void Try(Action a) { try { a(); _vm.Notice = _demo ? _vm.Notice : ""; } catch (Exception e) { _vm.Notice = e.Message; } }
@@ -108,7 +109,7 @@ public partial class MainWindow : Window
     static Card? CardOf(object? s) => (s as Control)?.DataContext as Card;
     void CardAction(object? s, RoutedEventArgs e) { if (CardOf(s) is { } c) Try(() => { if (c.IsTrust) _m.Trust(c.Key); else _m.RequestUnlock(c.Key); }); }
     void OpenDrive(object? s, RoutedEventArgs e) { if (!_demo && CardOf(s)?.DataRoot is { } r) Try(() => Process.Start(new ProcessStartInfo(r) { UseShellExecute = true })); }
-    void Renamed(object? s, RoutedEventArgs e) { if (CardOf(s) is { } c) Try(() => _m.Rename(c.Key, c.Name)); }
+    void Renamed(object? s, RoutedEventArgs e) { if (CardOf(s) is { } c) { KnowNames(); Try(() => _m.Rename(c.Key, c.Name)); KnowNames(); } }
     void NameKey(object? s, KeyEventArgs e) { if (e.Key == Key.Enter) Focus(); }
 
     void OpenPassword(object? s, RoutedEventArgs e) { PwError.IsVisible = false; PwRemove.IsVisible = _m.HasPassword; PasswordSheet.IsVisible = true; FocusSoon(Pw1); }
@@ -135,31 +136,5 @@ public partial class MainWindow : Window
                 catch (Exception x) when (x is IOException or UnauthorizedAccessException) { b.AppendLine("  " + x.Message); }
         }
         return b.ToString();
-    }
-    async void Report(object? s, RoutedEventArgs e)
-    {
-        try
-        {
-            var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), $"sticky-report-{DateTime.Now:yyyyMMdd-HHmmss}.txt");
-            var page = string.Join("\n", _vm.T.Rows.Select(r => $"stick {r.Name} {r.Place.Root}")) + "\n" + string.Join("\n", _vm.T.Vaults.Concat(_vm.T.Hunts).Select(v => $"shown {v.Label}: {v.About} {v.Where}")) + "\n" + string.Join("\n", _vm.A.List.Select(a => $"array {a.Label} {a.Info.Id} {a.KindText}: {a.State}. {a.About} {a.Where} {a.Folder} {a.Status}")) + "\n" + (_demo ? "" : "Linux: " + (Sticky.Windows.WslHost.Distro() ?? "none"));
-            var places = _vm.T.Rows.Select(r => r.Place).ToList();
-            await Task.Run(() => File.WriteAllText(path, (_demo ? "Demo mode" : Sticky.Windows.Diagnostics.Report()) + "\n\nVault page\n" + page + "\n\nOn the sticks\n" + OnSticks(places) + "\n\nLog\n" + (_logPath != null && File.Exists(_logPath) ? string.Join("\n", File.ReadLines(_logPath).TakeLast(600)) : "")));
-            _vm.T.Say($"Report saved on your Desktop as {Path.GetFileName(path)}. It lists names of sticks, vaults and top-level files on the sticks, and serial numbers. It never includes your password or what's inside vaults.");
-        }
-        catch (Exception x) { _vm.T.Say("Could not save the report: " + x.Message, false); }
-    }
-
-    void SaveLog(object? s, RoutedEventArgs e) => _ = SaveText("sticky-log.txt", () => _logPath != null && File.Exists(_logPath) ? File.ReadAllText(_logPath) : string.Join("\n", _vm.Events.Reverse().Select(x => x.Time + "  " + x.Text)));
-    void SaveDiagnostics(object? s, RoutedEventArgs e) => _ = SaveText("sticky-diagnostics.txt", () => _demo ? "Demo mode" : Sticky.Windows.Diagnostics.Report());
-    async Task SaveText(string name, Func<string> make)
-    {
-        try
-        {
-            var f = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = name, DefaultExtension = "txt" });
-            if (f == null) return;
-            var text = await Task.Run(make);
-            await using var w = new StreamWriter(await f.OpenWriteAsync()); await w.WriteAsync(text);
-        }
-        catch (Exception x) { _vm.Notice = "Could not save the file: " + x.Message; }
     }
 }

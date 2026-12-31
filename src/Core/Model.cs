@@ -24,6 +24,8 @@ public interface IUnlocker
     /// <param name="beforeSubmit">Runs immediately before the password is submitted. If it throws, nothing is submitted.</param>
     UnlockOutcome Unlock(StickInfo stick, string password, int lockedStickCount, Func<bool> isUnlocked, Action beforeSubmit);
     void StickRemoved(string key);
+    /// <summary>Told about anything worth logging while a stick unlocks.</summary>
+    Action<StickInfo, string>? Note { get => null; set { } }
 }
 
 public interface ILauncherTrust { string? Fingerprint(StickInfo stick); }

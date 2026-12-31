@@ -39,7 +39,7 @@ public sealed class StickManager
     public StickManager(IStickScanner scanner, IUnlocker unlocker, ILauncherTrust trust, IPasswordStore passwords, Settings settings)
     {
         (_scanner, _unlocker, _trust, _passwords, _settings) = (scanner, unlocker, trust, passwords, settings);
-        HasPassword = passwords.Load() != null;
+        HasPassword = passwords.Load() != null; _unlocker.Note = (i, t) => Write($"{Name(i)}: {t}");
     }
 
     public bool HasPassword { get; private set; }

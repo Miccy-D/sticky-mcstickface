@@ -20,7 +20,7 @@ public partial class MainWindow
     void StartMake(bool hunt)
     {
         _hunt = hunt; _choseK = false; _sources.Clear(); _items = new(); MakeName.Text = MakeMessage.Text = ""; MakeError.IsVisible = false;
-        MakeTitle.Text = hunt ? "Make a treasure hunt" : "New scattered vault"; MakeFiles.IsVisible = !hunt; MakeMessage.IsVisible = hunt; MakeList.Text = "Nothing added yet.";
+        MakeTitle.Text = hunt ? "Make a treasure hunt" : "New scattered vault"; MakeGo.Content = hunt ? "Create hunt" : "Create vault"; MakeFiles.IsVisible = !hunt; MakeMessage.IsVisible = hunt; MakeList.Text = "Nothing added yet.";
         int n = 0; foreach (var r in _vm.T.Rows) { r.Clue = ""; r.On = n++ < 5; }
         MakeSheet.IsVisible = true; Describe(); FocusSoon(MakeName);
     }
@@ -38,9 +38,9 @@ public partial class MainWindow
     async void AddFiles(object? s, RoutedEventArgs e) => await Add(async () => (await StorageProvider.OpenFilePickerAsync(new() { AllowMultiple = true, Title = "Files to protect" })).Select(f => f.TryGetLocalPath()));
     async void AddFolder(object? s, RoutedEventArgs e) => await Add(async () => (await StorageProvider.OpenFolderPickerAsync(new() { Title = "Folder to protect" })).Select(f => f.TryGetLocalPath()));
     void ClearFiles(object? s, RoutedEventArgs e) { _sources.Clear(); _items = new(); MakeList.Text = "Nothing added yet."; Describe(); }
-    async Task Add(Func<Task<IEnumerable<string?>>> pick)
+    async Task Add(Func<Task<IEnumerable<string?>>> pick, bool dropped = false)
     {
-        try { AddPaths((_demo ? new[] { Demo.Sample() } : await pick()).OfType<string>()); await Count(); }
+        try { AddPaths((_demo && !dropped ? new[] { Demo.Sample() } : await pick()).OfType<string>()); await Count(); }
         catch (Exception x) { ClearFiles(null, new()); MakeProblem("Those files can't all be read, so nothing was added: " + x.Message); }
     }
     void AddPaths(IEnumerable<string> p) { foreach (var x in p) if (!_sources.Contains(x)) _sources.Add(x); }
@@ -65,7 +65,7 @@ public partial class MainWindow
         if (hunt ? text.Trim() == "" : _items.All(i => i.IsFolder)) { MakeProblem(hunt ? "Write a secret message first." : "Add at least one file."); return; }
         var items = hunt ? Vault.Message(text) : _items; var places = rows.Select(r => r.Place).ToList(); var clues = hunt ? rows.Select(r => r.Clue.Trim()).ToList() : null;
         long need = Vault.PieceSize(Archive.Length(items), k); if (places.FirstOrDefault(p => p.FreeBytes < need + (1 << 20)) is { } small) { MakeProblem($"{small.Name} doesn't have room. Each stick needs about {VaultCard.Size(need)}."); return; }
-        CloseMake(s, e);
+        _safe.Hide(hunt ? "hunt" : "vault", name); CloseMake(s, e);
         await _vm.T.Job($"Making {name}. Leave the sticks plugged in.", (p, ct) =>
         {
             Vault.Create(name, items, places, k, hunt, clues, p, ct);
@@ -74,50 +74,6 @@ public partial class MainWindow
     }
 
     // ---- using them ----
-    List<SourceItem> _inside = new(); Guid _insideOf;
-    async void ShowInside(object? s, RoutedEventArgs e)
-    {
-        if (VaultOf(s) is not { } v) return; List<SourceItem> found = new();
-        // The file names are shown on screen only: they never go into the log.
-        if (!await _vm.T.Job($"Reading the list for {v.Label}", (p, ct) => { found = Vault.List(v, p, ct); return ""; })) return;
-        if (_vm.T.Vaults.FirstOrDefault(c => c.V.Id == v.Id) is not { CanOpen: true }) return;
-        _inside = found; _insideOf = v.Id; int files = found.Count(i => !i.IsFolder), folders = found.Count - files;
-        InsideTitle.Text = v.Label; InsideCount.Text = $"{files} {(files == 1 ? "file" : "files")}, {folders} {(folders == 1 ? "folder" : "folders")}, {VaultCard.Size(found.Sum(i => i.Size))}. This closes if too few sticks are left.";
-        InsideFind.Text = ""; InsideNote.Text = InsideHelp; FilterInside(null, null); InsideSheet.IsVisible = true; FocusSoon(InsideFind);
-    }
-    void FilterInside(object? s, TextChangedEventArgs? e) { var q = (InsideFind.Text ?? "").Trim(); InsideList.ItemsSource = _inside.Where(i => q == "" || i.Name.Contains(q, StringComparison.OrdinalIgnoreCase)).Select(i => new InsideRow(i)).ToList(); }
-    void CloseInside(object? s, RoutedEventArgs? e) { InsideSheet.IsVisible = false; _inside = new(); InsideList.ItemsSource = null; InsideFind.Text = ""; }
-OpenedFiles _opened = null!;
-    void OpenInside(object? s, Avalonia.Input.TappedEventArgs e) { if ((s as Control)?.DataContext is InsideRow r) _ = OpenOne(r); }
-    void InsideKey(object? s, Avalonia.Input.KeyEventArgs e) { if (e.Key == Avalonia.Input.Key.Enter && InsideList.SelectedItem is InsideRow r) { e.Handled = true; _ = OpenOne(r); } }
-    const string InsideHelp = "Click a file to open a temporary, read-only copy. Changes are not saved back to the vault.";
-    async Task OpenOne(InsideRow row)
-    {
-        if (row.Item.IsFolder || _vm.T.Busy) return; var file = row.Item.Name[(row.Item.Name.LastIndexOf('/') + 1)..];
-        if (OpenedFiles.WouldRun(file)) { InsideNote.Text = "Programs and scripts can't be opened from here. Use Save copies to this PC instead."; return; }
-        if (_vm.T.Vaults.FirstOrDefault(c => c.V.Id == _insideOf) is not { CanOpen: true } card) return;
-        InsideNote.Text = $"Opening {row.Name}…"; string? path = null; string why = "";
-        bool ok = await _vm.T.Job($"Opening a file from {card.Label}", (p, ct) =>
-        {
-            try { path = Vault.Extract(card.V, row.Item.Name, _opened.NewFolder(card.V.Id), p, ct); File.SetAttributes(path, FileAttributes.ReadOnly); return $"{card.Label}: one file opened."; }
-            catch (Exception x) when (x is not OperationCanceledException) { why = x.Message; throw new IOException("The file couldn't be opened from the vault: " + x.Message.Replace(file, "(file)")); }
-        });
-        if (!InsideSheet.IsVisible) return;
-        if (!ok) { InsideNote.Text = why == "" ? InsideHelp : why; return; }
-        Release(); // let the program that opens the file come to the front
-        try { if (!_demo) Process.Start(new ProcessStartInfo(path!) { UseShellExecute = true })?.Dispose(); InsideNote.Text = $"{row.Name} opened. " + InsideHelp; }
-        catch (System.ComponentModel.Win32Exception) { InsideNote.Text = $"Windows has no program set up to open {row.Name}. Use Save copies to this PC instead."; }
-    }
-    void HideInsideIfLocked()
-    {
-        bool Ready(Guid id) => _vm.T.Vaults.Any(c => c.V.Id == id && c.CanOpen);
-        if (InsideSheet.IsVisible && !Ready(_insideOf)) { CloseInside(null, null); _vm.T.Say("The list closed because too few of this vault's sticks are plugged in.", false); }
-        foreach (var id in _opened.Vaults) if (!Ready(id)) _ = CloseOpened(id);
-        async Task CloseOpened(Guid id)
-        {
-            for (int i = 0; !_opened.Close(id); i++) { if (i == 3) _vm.T.Say("A file from this vault is still open in another program. Close it and the temporary copy will be deleted.", false); await Task.Delay(2000); if (Ready(id)) return; }
-        }
-    }
     async void CheckVault(object? s, RoutedEventArgs e)
     {
         if (VaultOf(s) is not { } v) return;
@@ -128,9 +84,15 @@ OpenedFiles _opened = null!;
             return $"{v.Label}: {r.Fixed} damaged blocks repaired on {string.Join(" and ", r.Pieces.Where(x => x.BadBlocks > 0).Select(x => x.Stick))}. Run a health check there too.";
         });
     }
-    void Ask(string title, string text, string? yes, Action? go, bool pick = false, bool danger = false) { AskYes.Classes.Set("danger", danger); AskYes.Classes.Set("main", !danger); AskTitle.Text = title; AskText.Text = text; AskPick.IsVisible = pick; AskYes.IsVisible = yes != null; AskYes.Content = yes; AskNo.Content = yes == null ? "Close" : "Cancel"; _ask = go; AskSheet.IsVisible = true; FocusSoon(AskNo); }
-    void CloseAsk(object? s, RoutedEventArgs e) { AskSheet.IsVisible = false; AskText.Text = ""; _ask = null; }
-    void AskGo(object? s, RoutedEventArgs e) { var a = _ask; AskSheet.IsVisible = false; _ask = null; a?.Invoke(); }
+    Action? _askAlt;
+    void Ask(string title, string text, string? yes, Action? go, bool pick = false, bool danger = false, string? no = null, string? alt = null, Action? altGo = null)
+    {
+        AskYes.Classes.Set("danger", danger); AskYes.Classes.Set("main", !danger); AskTitle.Text = title; AskText.Text = text; AskPick.IsVisible = pick; AskYes.IsVisible = yes != null; AskYes.Content = yes; AskNo.Content = no ?? (yes == null ? "Close" : "Cancel");
+        AskAlt.IsVisible = alt != null; AskAlt.Content = alt; _ask = go; _askAlt = altGo; AskSheet.IsVisible = true; FocusSoon(AskNo);
+    }
+    void CloseAsk(object? s, RoutedEventArgs e) { AskSheet.IsVisible = false; AskText.Text = ""; _ask = _askAlt = null; }
+    void AskGo(object? s, RoutedEventArgs e) { var a = _ask; CloseAsk(s, e); a?.Invoke(); }
+    void AskAltGo(object? s, RoutedEventArgs e) { var a = _askAlt; CloseAsk(s, e); a?.Invoke(); }
 
     void AskDelete(object? s, RoutedEventArgs e)
     {

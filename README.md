@@ -15,11 +15,7 @@ Unlocks Kingston DataTraveler 5000 (DT5000) USB sticks automatically when you pl
 These pictures show the built-in demo.
 
 ## No DT5000? Try the demo
-Open a terminal in the folder you extracted, then run the app with `--demo`. For version 0.4.1:
-
-    .\StickyMcStickface-0.4.1.exe --demo
-
-You get nine simulated sticks. A few refuse to unlock on purpose, to show what that looks like.
+Extract the zip and double-click **Try the demo**. You get nine simulated sticks. A few refuse to unlock on purpose, to show what that looks like.
 - **Vaults and treasure hunts** use the real encryption and splitting, on sample files in a temporary folder.
 - **Arrays** are only acted out: no Linux is used and there is no folder to open.
 - **Health checks** test your PC's own disk, so their speeds mean nothing.
@@ -43,7 +39,8 @@ Click **Help**, or press F1, for the illustrated manual. It is built in and work
 
 ## How it works
 It opens Kingston's own login window, fills in your saved password and presses Login once.
-- One automatic try per insert. A failed or unconfirmed try pauses that stick, even after re-plugging or a restart.
+- One password try per insert. If Kingston's window never opens, the app restarts the stick's Kingston program once and waits again, before any password is entered.
+- A failed or unconfirmed try pauses that stick, even after re-plugging or a restart.
 - After 5 failures it will not submit again until you log in through Kingston's window. Only its own tries are counted.
 - The password is entered only if the stick's software matches a known version, or you choose to trust it.
 - New sticks need Kingston's setup wizard once.
@@ -60,13 +57,15 @@ Files are encrypted, then the data and key are split so that, for example, any 3
 - You can't restore to one of the vault's own sticks, because that would leave readable copies there.
 - **Save copies to this PC** puts everything in a new folder. Those copies are not encrypted.
 - The vault's name, size and piece numbers are visible to anyone who can open one stick. File names and contents are not.
-- To change what's inside, make a new vault and delete the old one.
+- **Edit** adds, removes, replaces and moves files, by button or drag and drop. All the vault's sticks must be plugged in. Changes can be undone until you save, and you are warned before anything is lost for good.
+- Saving writes a complete new version with a new key, checks it, then deletes the old one. Each stick needs room for both. If saving is interrupted before the check, the old version still opens.
+- Removed files are deleted, not wiped, so recovery tools might bring them back for someone with enough of the sticks.
 - "Check and repair" mends damaged pieces. "Replace a lost piece" rebuilds one on another stick, but the lost stick still counts as a piece if found. If that worries you, make a new vault and delete the old pieces.
 - The encryption is AES-256-GCM, the key split is Shamir's scheme, and the data split is Reed-Solomon. The format is described in `src/Core/Vault.cs`.
 
 ## Arrays
 Each stick holds one large file in a folder called `StickyArray`. Linux joins those files with its standard `mdadm` software and shows the result as a folder in File Explorer. No stick is formatted, and vaults and other files can stay on the same sticks.
-- **It is an experiment.** Keep another copy of anything you store. On real DT5000 sticks through WSL, a four-stick RAID 6 array has been made, checked, run with one stick pulled out, and rebuilt when it came back. The returned stick needed **Try again** to unlock.
+- **It is an experiment.** Keep another copy of anything you store. On real DT5000 sticks through WSL, a four-stick RAID 6 array has been made, checked, run with one stick pulled out, and rebuilt when it came back. The returned stick needed **Try again** to unlock; version 0.5 now makes that second go itself, but this has only been tested on a simulated stick so far.
 - Choose RAID 5, RAID 1, RAID 6, RAID 0 or a spanned volume (JBOD). The last two lose everything if one stick is lost.
 - **Click Stop array before unplugging its sticks.** With RAID 5, 1 or 6 you can pull a stick out for fun. It rejoins and is rebuilt when it comes back.
 - Closing the app stops its arrays. They don't start by themselves.
@@ -88,7 +87,9 @@ Needs the .NET 10 SDK.
 `manual/pictures.sh` retakes the manual's pictures from the demo. `tests/arrays` runs real RAID tests and needs a spare Linux machine: read the note at the top first. `tests/windows` checks the login step against the mock Kingston window in `mock`.
 
 ## Contributing
-Reports from other DT5000 batches are welcome. Please don't upload Kingston's files or contribute code derived from decompiling them.
+Reports from other DT5000 batches are welcome. **Report a problem** in the app fills in a GitHub issue for you, with names, serial numbers and file paths taken out. You see it all first, and nothing is posted until you click Create on GitHub.
+
+Please don't upload Kingston's files or contribute code derived from decompiling them.
 
 ## Licence
 Created by Miccy D with AI assistance. [MIT](LICENSE). See also [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

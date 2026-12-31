@@ -35,6 +35,10 @@ public sealed class Demo : IStickScanner, IUnlocker, ILauncherTrust, IPasswordSt
         var h = Directory.CreateDirectory(Path.Combine(d, "Holiday 2019")).FullName; File.WriteAllText(Path.Combine(h, "itinerary.txt"), "Day 1: beach"); File.WriteAllBytes(Path.Combine(h, "beach.jpg"), new byte[640000]);
         return d;
     }
+    public static string Extra()
+    {
+        var d = Path.Combine(Temp, "More", "Summer 2026"); Directory.CreateDirectory(d); for (int i = 1; i <= 3; i++) File.WriteAllBytes(Path.Combine(d, $"garden {i}.jpg"), new byte[700000 + i * 34567]); return d;
+    }
     public static void CleanUp() { try { if (Directory.Exists(Temp)) Directory.Delete(Temp, true); } catch (IOException) { } }
     public static string Folder(StickInfo i) { var d = Path.Combine(Temp, i.Key); Directory.CreateDirectory(d); return d; }
     public void StickRemoved(string key) { }

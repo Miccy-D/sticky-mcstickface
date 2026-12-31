@@ -78,7 +78,8 @@ public sealed class LauncherTrust : ILauncherTrust
 public sealed class LauncherUnlocker : IUnlocker
 {
     const int PasswordBox = 2002, LoginButton = 2048, SetupNext = 2018;
-    public TimeSpan WindowTimeout = TimeSpan.FromSeconds(40), ResultTimeout = TimeSpan.FromSeconds(30);
+    public TimeSpan WindowTimeout = TimeSpan.FromSeconds(40), ResultTimeout = TimeSpan.FromSeconds(30), RetryAfter = TimeSpan.FromSeconds(25);
+    public Action<StickInfo, string>? Note { get; set; }
 
     /// <summary>Puts this app's window just behind Kingston's, for when the user has to deal with Kingston's window.</summary>
     public static bool GoBehindKingston(nint own)
@@ -113,7 +114,7 @@ public sealed class LauncherUnlocker : IUnlocker
             catch (Win32Exception e) { return new(UnlockKind.Error, "Kingston's launcher would not start: " + e.Message); }
         }
 
-        var sw = Stopwatch.StartNew();
+        var sw = Stopwatch.StartNew(); bool retried = false;
         while (login == 0)
         {
             if (isUnlocked()) return new(UnlockKind.Unlocked);
@@ -122,6 +123,14 @@ public sealed class LauncherUnlocker : IUnlocker
             if (fresh.Count > 1) return new(UnlockKind.Ambiguous, "More than one Kingston login window opened. Cancel them, then click Unlock.");
             if (fresh.Count == 1) { login = fresh[0]; break; }
             if (top.Any(IsSetup)) return new(UnlockKind.NeedsSetup, "New stick. Finish Kingston's setup window using your shared password.");
+            if (!retried && sw.Elapsed > RetryAfter)
+            {
+                // Kingston's program sometimes starts but never shows its window. Starting it afresh once is safe: no password has been entered yet.
+                retried = true; Note?.Invoke(stick, "Kingston's login window did not open, so its program is being started again"); ClearLeftovers(stick);
+                try { Process.Start(new ProcessStartInfo(stick.CdRoot + "DT5000_Launcher.exe") { UseShellExecute = false, WorkingDirectory = stick.CdRoot })?.Dispose(); }
+                catch (Win32Exception e) { return new(UnlockKind.Error, "Kingston's launcher would not start: " + e.Message); }
+                sw.Restart(); continue;
+            }
             if (sw.Elapsed > WindowTimeout) return new(UnlockKind.NoWindow, "Kingston's login window did not open. Re-plug the stick, then try again.");
             Thread.Sleep(300);
         }
