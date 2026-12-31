@@ -28,7 +28,7 @@ Sticky McStickface logs you in to one model of old USB stick, using your own pas
 - **A side by side view** of a vault and an array when the same stick is lost.
 - **More on hashing:** salts, slow password hashing, and building a hash tree.
 - **More on keys:** certificates, and keys that a quantum computer couldn't break.
-- **Narration** for the animations, for people who'd rather listen.
+- **Narration inside the app.** The [lab videos](LABS.md) have it, but the app's own animations don't yet.
 - **More labs**, such as key rotation, supply chain checks, retention against legal hold, and data in different countries.
 
 **What's hard:** staying honest. Every lab has to say where the small model stops matching the real thing.

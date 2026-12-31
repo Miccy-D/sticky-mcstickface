@@ -50,6 +50,8 @@ This is a learning experiment, not a security product.
 
 **Done a few?** Try a [quick quiz](QUIZ.md): five questions, about two minutes.
 
+**Prefer to listen?** Every animation has a short narrated video. The voices are computer-generated, in British English. The animations in the app have captions but no sound.
+
 The times are guesses. [Tell us what they really were](https://github.com/Miccy-D/sticky-mcstickface/issues/4).
 
 Teaching a group? See [For teachers](#for-teachers).
@@ -73,7 +75,7 @@ Teaching a group? See [For teachers](#for-teachers).
 
 ![A long text and a short text each go into a hash and come out the same length.](manual/lab-avalanche.png)
 
-[Play it as a short video](docs/video/avalanche.mp4), or press **Play** in the app.
+[Watch it as a short narrated video](docs/video/avalanche.mp4), or press **Play** in the app.
 
 **Try it**
 1. Change a single digit in the second text. Compare the two patterns: amber squares are the bits that changed.
@@ -115,7 +117,7 @@ Teaching a group? See [For teachers](#for-teachers).
 
 ![Two different files both lead to the same fingerprint.](manual/lab-collision.png)
 
-[Play it as a short video](docs/video/collision.mp4), or press **Play** in the app.
+[Watch it as a short narrated video](docs/video/collision.mp4), or press **Play** in the app.
 
 **Try it**
 1. Click **Find a collision** with 16 bits.
@@ -157,7 +159,7 @@ Teaching a group? See [For teachers](#for-teachers).
 
 ![One key locks a message, and the same key opens it.](manual/lab-symmetric.png)
 
-[Play it as a short video](docs/video/symmetric.mp4), or press **Play** in the app.
+[Watch it as a short narrated video](docs/video/symmetric.mp4), or press **Play** in the app.
 
 **Try it**
 1. Click **Lock it**, then **Lock it** again. Compare the results.
@@ -199,7 +201,7 @@ Teaching a group? See [For teachers](#for-teachers).
 
 ![Anyone can lock a message with Ann's public key. Only her private key opens it.](manual/lab-pairs.png)
 
-[Play it as a short video](docs/video/pairs.mp4), or press **Play** in the app.
+[Watch it as a short narrated video](docs/video/pairs.mp4), or press **Play** in the app.
 
 **Try it**
 1. Click **Lock for Ann**. Then try to open it as Ben, and as Ann.
@@ -244,7 +246,7 @@ Teaching a group? See [For teachers](#for-teachers).
 
 ![A cave with two paths that meet at a locked door.](manual/lab-proof.png)
 
-[Play it as a short video](docs/video/proof.mp4), or press **Play** in the app.
+[Watch it as a short narrated video](docs/video/proof.mp4), or press **Play** in the app.
 
 **Try it**
 1. Click **One round** as Ann, who knows the secret.
@@ -285,7 +287,7 @@ Teaching a group? See [For teachers](#for-teachers).
 
 ![Something you know, something you have, and something you are.](manual/lab-mfa.png)
 
-[Play it as a short video](docs/video/mfa.mp4), or press **Play** in the app.
+[Watch it as a short narrated video](docs/video/mfa.mp4), or press **Play** in the app.
 
 **Try it**
 1. Watch the code change. An authenticator app on your phone can show the same one, if you add the practice key by hand.
@@ -328,7 +330,7 @@ Teaching a group? See [For teachers](#for-teachers).
 
 ![Entries in a chain. Changing one breaks every link after it.](manual/lab-history.png)
 
-[Play it as a short video](docs/video/history.mp4), or press **Play** in the app.
+[Watch it as a short narrated video](docs/video/history.mp4), or press **Play** in the app.
 
 **Try it**
 1. Make a vault. Click **New vault**, name it, add the sample files, then **Create vault**. <!-- show: vaults/New vault | do: sample | when: vault -->
@@ -372,7 +374,7 @@ Teaching a group? See [For teachers](#for-teachers).
 
 ![A list of fingerprints from before is compared with the files now.](manual/lab-integrity.png)
 
-[Play it as a short video](docs/video/integrity.mp4), or press **Play** in the app.
+[Watch it as a short narrated video](docs/video/integrity.mp4), or press **Play** in the app.
 
 **Try it**
 1. Make a vault, if you have none. Click **New vault**, name it, add the sample files, then **Create vault**. <!-- show: vaults/New vault | do: sample | when: vault -->
@@ -414,7 +416,7 @@ Teaching a group? See [For teachers](#for-teachers).
 
 ![Three people hold copies of the same chain of blocks.](manual/lab-ledger.png)
 
-[Play it as a short video](docs/video/ledger.mp4), or press **Play** in the app.
+[Watch it as a short narrated video](docs/video/ledger.mp4), or press **Play** in the app.
 
 **Try it**
 1. Change the amount in block 2. See what turns red.
@@ -458,7 +460,7 @@ Teaching a group? See [For teachers](#for-teachers).
 
 ![Five sticks. Any three open the vault.](manual/lab-quorum.png)
 
-[Play it as a short video](docs/video/quorum.mp4), or press **Play** in the app.
+[Watch it as a short narrated video](docs/video/quorum.mp4), or press **Play** in the app.
 
 **Try it**
 1. Click **New vault**, name it and add the sample files. Choose five sticks and set **3** to open it. Click **Create vault**. <!-- show: vaults/New vault | do: sample | when: vault -->
@@ -501,7 +503,7 @@ Teaching a group? See [For teachers](#for-teachers).
 
 ![A stolen stick shows the vault's name, but not its files.](manual/lab-thief.png)
 
-[Play it as a short video](docs/video/thief.mp4), or press **Play** in the app.
+[Watch it as a short narrated video](docs/video/thief.mp4), or press **Play** in the app.
 
 **Try it**
 1. You need a vault. If you have none, click **New vault**, name it and add the sample files. <!-- show: vaults/New vault | do: sample | when: vault -->
@@ -542,7 +544,7 @@ Teaching a group? See [For teachers](#for-teachers).
 
 ![A leaver keeps their stick. Changing the key makes it useless.](manual/lab-leaver.png)
 
-[Play it as a short video](docs/video/leaver.mp4), or press **Play** in the app.
+[Watch it as a short narrated video](docs/video/leaver.mp4), or press **Play** in the app.
 
 **Try it**
 1. Click **New vault**, name it and add the sample files. Choose **four** sticks and set **3** to open it. Leave at least one stick spare. <!-- show: vaults/New vault | do: sample | when: four -->
@@ -586,7 +588,7 @@ Teaching a group? See [For teachers](#for-teachers).
 
 ![Four sticks act as one drive. One fails and is rebuilt.](manual/lab-raid.png)
 
-[Play it as a short video](docs/video/raid.mp4), or press **Play** in the app.
+[Watch it as a short narrated video](docs/video/raid.mp4), or press **Play** in the app.
 
 **Try it**
 1. Click **New array** and name it. Choose four sticks and **RAID 5**, then **Create array**. <!-- show: arrays/New array | when: array -->
@@ -628,7 +630,7 @@ Teaching a group? See [For teachers](#for-teachers).
 
 ![A phone rings at 2am. Five people each hold a stick.](manual/lab-call.png)
 
-[Play it as a short video](docs/video/call.mp4), or press **Play** in the app.
+[Watch it as a short narrated video](docs/video/call.mp4), or press **Play** in the app.
 
 **Try it**
 1. Share out the roles: five stick holders, an approver, a record keeper and an attacker. With fewer people, double up.
@@ -680,7 +682,7 @@ Teaching a group? See [For teachers](#for-teachers).
 
 ![A balance between being locked out and being robbed.](manual/lab-kn.png)
 
-[Play it as a short video](docs/video/kn.mp4), or press **Play** in the app.
+[Watch it as a short narrated video](docs/video/kn.mp4), or press **Play** in the app.
 
 **Try it**
 1. Set **3 of 5**. Click sticks to lose them, or have them stolen. What does it take to be locked out? To be robbed?
@@ -722,7 +724,7 @@ Teaching a group? See [For teachers](#for-teachers).
 
 ![A PC with no network. Sticks cross the gap by hand.](manual/lab-gap.png)
 
-[Play it as a short video](docs/video/gap.mp4), or press **Play** in the app.
+[Watch it as a short narrated video](docs/video/gap.mp4), or press **Play** in the app.
 
 **Try it**
 1. Follow one stick through its life. For each stage, say who could touch it and what it touches.
