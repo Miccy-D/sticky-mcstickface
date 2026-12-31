@@ -104,7 +104,7 @@
       <Grid Grid.Row="3" RowDefinitions="Auto,*" Margin="0,18,0,14" IsVisible="{Binding #TabVaults.IsChecked}">
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Spacing="3" Margin="0,0,20,0"><TextBlock Text="Scattered vaults" FontSize="18" FontWeight="SemiBold"/><TextBlock Classes="dim" TextWrapping="Wrap" Text="Files are encrypted, then split so no single stick can open them. An experiment, so keep another copy and don't rely on it for real secrets."/></StackPanel>
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"><Button Classes="quiet" Content="Records" Click="ShowRecords" IsEnabled="{Binding T.Idle}" ToolTip.Tip="Open a record of who handled a vault, and check it hasn't been changed"/><Button Classes="quiet" Content="Delete all" Click="AskDeleteVaults" IsVisible="{Binding !T.NoVaults}" IsEnabled="{Binding T.Idle}" ToolTip.Tip="Deletes every vault on these sticks. Treasure hunts and your other files are left alone"/><Button Classes="quiet" Content="Look again" Click="LookAgain" IsEnabled="{Binding T.Idle}"/><Button Classes="main" Content="New vault" Click="NewVault" IsEnabled="{Binding T.EnoughSticks}"/></StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"><Button Classes="quiet" Content="Records" Click="ShowRecords" IsEnabled="{Binding T.Idle}" ToolTip.Tip="Open a record of who handled a vault, and check it hasn't been changed"/><Button Classes="quiet" Content="Delete all" Click="AskDeleteVaults" IsVisible="{Binding !T.NoVaults}" IsEnabled="{Binding T.Idle}" ToolTip.Tip="Deletes every vault on these sticks. Treasure hunts and your other files are left alone"/><Button Classes="calm" Classes.alert="{Binding T.CheckNeeded}" Content="{Binding T.CheckLabel}" Click="LookAgain" IsEnabled="{Binding T.CanCheck}" ToolTip.Tip="{Binding T.CheckTip}"/><Button Classes="main" Content="New vault" Click="NewVault" IsEnabled="{Binding T.EnoughSticks}"/></StackPanel>
         </Grid>
         <ScrollViewer Grid.Row="1" Margin="0,14,0,0">
           <ItemsControl ItemsSource="{Binding T.Vaults}" IsEnabled="{Binding T.Idle}">
@@ -151,7 +151,7 @@
       <Grid Grid.Row="3" RowDefinitions="Auto,*" Margin="0,18,0,14" IsVisible="{Binding #TabArrays.IsChecked}">
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Spacing="3" Margin="0,0,20,0"><TextBlock Text="Arrays" FontSize="18" FontWeight="SemiBold"/><TextBlock Classes="dim" TextWrapping="Wrap" Text="Join sticks into one folder you can use like a drive. An experiment, so keep another copy of anything you store."/></StackPanel>
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"><Button Classes="quiet" Content="Look again" Click="LookAgain" IsEnabled="{Binding T.Idle}"/><Button Classes="main" Content="New array" Click="NewArray" IsEnabled="{Binding A.CanMake}"/></StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"><Button Classes="calm" Classes.alert="{Binding T.CheckNeeded}" Content="{Binding T.CheckLabel}" Click="LookAgain" IsEnabled="{Binding T.CanCheck}" ToolTip.Tip="{Binding T.CheckTip}"/><Button Classes="main" Content="New array" Click="NewArray" IsEnabled="{Binding A.CanMake}"/></StackPanel>
         </Grid>
         <ScrollViewer Grid.Row="1" Margin="0,14,0,0"><StackPanel>
           <Border Classes="card" IsVisible="{Binding A.ShowSetup}"><StackPanel Spacing="10">
@@ -193,7 +193,7 @@
       <Grid Grid.Row="3" RowDefinitions="Auto,*" Margin="0,18,0,14" IsVisible="{Binding #TabHunt.IsChecked}">
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Spacing="3" Margin="0,0,20,0"><TextBlock Text="Treasure hunt" FontSize="18" FontWeight="SemiBold"/><TextBlock Classes="dim" TextWrapping="Wrap" Text="Split a secret message across sticks, hide them, and leave a clue on each. Finds are remembered until the app closes."/></StackPanel>
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"><Button Classes="quiet" Content="Delete all" Click="AskDeleteHunts" IsVisible="{Binding !T.NoHunts}" IsEnabled="{Binding T.Idle}" ToolTip.Tip="Deletes every hunt on these sticks. Vaults and your other files are left alone"/><Button Classes="quiet" Content="Look again" Click="LookAgain" IsEnabled="{Binding T.Idle}"/><Button Classes="main" Content="Make a hunt" Click="NewHunt" IsEnabled="{Binding T.EnoughSticks}"/></StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"><Button Classes="quiet" Content="Delete all" Click="AskDeleteHunts" IsVisible="{Binding !T.NoHunts}" IsEnabled="{Binding T.Idle}" ToolTip.Tip="Deletes every hunt on these sticks. Vaults and your other files are left alone"/><Button Classes="calm" Classes.alert="{Binding T.CheckNeeded}" Content="{Binding T.CheckLabel}" Click="LookAgain" IsEnabled="{Binding T.CanCheck}" ToolTip.Tip="{Binding T.CheckTip}"/><Button Classes="main" Content="Make a hunt" Click="NewHunt" IsEnabled="{Binding T.EnoughSticks}"/></StackPanel>
         </Grid>
         <ScrollViewer Grid.Row="1" Margin="0,14,0,0">
           <ItemsControl ItemsSource="{Binding T.Hunts}" IsEnabled="{Binding T.Idle}">

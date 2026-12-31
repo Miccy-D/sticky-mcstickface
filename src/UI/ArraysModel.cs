@@ -143,7 +143,7 @@ public sealed class ArraysModel : Notifier
                     foreach (var p in c.Info.Pieces.Where(p => c.Dropped.Contains(p.Index) && !c.Refused.Contains(p.Index) && here.TryGetValue(p.Place.Key, out var now) && now.Root == p.Place.Root).ToList())
                     {
                         acted = true; try { await Task.Run(() => _host.Join(c.Info.Id, p, c.Info.N)); c.Dropped.Remove(p.Index); bool blank; lock (_blank) blank = _blank.Remove(p.Path); _log($"{c.Label}: {p.Place.Name} is {(blank ? "joining as a new stick" : "rejoining")}"); _t.Say(blank ? $"{p.Place.Name} has joined {c.Label} and is being filled in from the other sticks." : $"{p.Place.Name} is back in {c.Label} and is being rebuilt."); }
-                        catch (ArrayException e) when (e.Code is not ("ended" or "slow")) { c.Refused.Add(p.Index); _log($"{c.Label}: {p.Place.Name}: {e.Message}"); _t.Say($"{p.Place.Name} could not join {c.Label}. Click Look again to retry.", false); }
+                        catch (ArrayException e) when (e.Code is not ("ended" or "slow")) { c.Refused.Add(p.Index); _log($"{c.Label}: {p.Place.Name}: {e.Message}"); _t.Say($"{p.Place.Name} could not join {c.Label}. Click Check sticks again to retry.", false); _t.CheckFlags(); }
                     }
                 }
             } while (_follow);
@@ -219,6 +219,7 @@ public sealed class ArraysModel : Notifier
         var a = c.Info; int left = a.N - a.Pieces.Count;
         if (await Work($"Deleting {c.Label}", (_, _) => { int n = ArrayFiles.Delete(a); _m.Edit(d => d.Spares.RemoveAll(s => s.Array == a.Id)); return $"{a.Name}: {n} {(n == 1 ? "piece" : "pieces")} deleted. Vaults, hunts and other files were left alone." + (left > 0 ? $" {left} not plugged in, so still on {(left == 1 ? "its stick" : "their sticks")}." : ""); })) { List.Remove(c); Flags(); Changed?.Invoke(); }
     }
-    public void Retry() { foreach (var c in List) c.Refused.Clear(); }
+    /// <summary>Lets sticks that were turned away try once more, and returns their names.</summary>
+    public List<string> Retry() { var r = List.SelectMany(c => c.Refused.Select(i => c.Info.Pieces.FirstOrDefault(p => p.Index == i)?.Place.Name)).OfType<string>().Distinct().ToList(); foreach (var c in List) c.Refused.Clear(); return r; }
     public IArrayHost Host => _host;
 }

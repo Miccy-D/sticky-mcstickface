@@ -586,9 +586,9 @@ One big job runs at a time. While you make a vault or run a health check, other 
 
 - **The next version's zip won't extract.** Right-click it, choose **Properties**, tick **Unblock**, click **OK**, then extract it. Only do this for a copy from the app's own GitHub page.
 - **A vault won't open after you swapped sticks.** New sticks don't hold any of it. Plug an original back in, then see **If a stick goes missing** in the Vaults section.
-- **A vault or array is missing.** Check that its sticks say Unlocked, then click **Look again**.
+- **A vault or array is missing.** Check that its sticks say Unlocked, then click **Check sticks again**. It tells you what it found.
 - **A stick won't unlock.** Click **Try again**. If that fails, unplug it, wait a few seconds and plug it back in. Close any Kingston windows left open.
-- **A stick won't rejoin its array.** It has to unlock first. On the **Sticks** page, click **Try again** if it isn't unlocked. If it is, click **Look again** on the Arrays page.
+- **A stick won't rejoin its array.** It has to unlock first. On the **Sticks** page, click **Try again** if it isn't unlocked. If it is, click **Check sticks again** on the Arrays page. The button turns amber when a stick needs it.
 - **A stick has no drive letter.** Windows has run out. Unplug other drives, then plug the stick back in.
 - **Linux isn't answering.** Close your Linux windows, then run this in PowerShell. It stops everything running in WSL.
 

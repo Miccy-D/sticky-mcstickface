@@ -10,6 +10,11 @@
       <Setter Property="Background" Value="#232932"/><Setter Property="Foreground" Value="#E8EBEF"/>
       <Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="14,8"/><Setter Property="FontWeight" Value="Medium"/>
     </Style>
+    <!-- Rarely needed, so it stays in the background until something needs it. -->
+    <Style Selector="Button.calm"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#9BA5B3"/><Setter Property="BorderBrush" Value="#29303A"/><Setter Property="BorderThickness" Value="1.5"/><Setter Property="Padding" Value="13,7.5"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Cursor" Value="Hand"/></Style>
+    <Style Selector="Button.calm:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#1B2129"/><Setter Property="Foreground" Value="#EEF1F5"/></Style>
+    <Style Selector="Button.calm.alert"><Setter Property="Background" Value="#2A2214"/><Setter Property="Foreground" Value="#F6D08A"/><Setter Property="BorderBrush" Value="#F2B84B"/></Style>
+    <Style Selector="Button.calm.alert:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#3A2F18"/><Setter Property="Foreground" Value="#FFDFA0"/></Style>
     <Style Selector="Button.main">
       <Setter Property="Background" Value="#F2B84B"/><Setter Property="Foreground" Value="#1A1408"/>
       <Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="14,8"/><Setter Property="FontWeight" Value="SemiBold"/>
