@@ -50,7 +50,7 @@ This is a learning experiment, not a security product.
 
 **Done a few?** Try a [quick quiz](QUIZ.md): five questions, about two minutes.
 
-**Prefer to listen?** Every animation has a short narrated video. The voices are computer-generated, in British English. The animations in the app have captions but no sound.
+**Prefer to listen?** The animations are read aloud in the app, and each one is also a short video here. The voices are computer-generated, in British English.
 
 The times are guesses. [Tell us what they really were](https://github.com/Miccy-D/sticky-mcstickface/issues/4).
 
@@ -758,7 +758,7 @@ Teaching a group? See [For teachers](#for-teachers).
 
 ### Running a session
 
-- **On a projector:** click **Larger text** on the Learn tab. With real sticks, **Stick switches** takes one away without anyone having to reach for it.
+- **On a projector:** click **Larger text** on the Learn tab. The animations are read aloud, so connect the speakers or click **Turn sound off**. With real sticks, **Stick switches** takes one away without anyone having to reach for it.
 - Use made-up secrets and names. Leaving the simulation deletes its files.
 - Ask people to **predict before they click**. Being wrong is the memorable part.
 - With real DT5000 sticks, use a spare PC and a throwaway password, and label the sticks.

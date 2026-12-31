@@ -521,7 +521,7 @@ The coloured label says how you do each lab:
 Each lab has five short steps. Move through them with **Next** and **Back**, or click a step's name.
 
 1. **Guess** before you know. There are no marks, and a wrong guess helps you remember.
-2. **Watch** a short animation. Click **Next** and **Previous** to go one part at a time, or **Auto play** to sit back. The bars underneath fill up as you go. The words are in the picture, and there's no sound. For narrated versions, see [the labs on GitHub](https://github.com/Miccy-D/sticky-mcstickface/blob/main/LABS.md).
+2. **Watch** a short animation. Click **Start**, then **Next** and **Previous** to go one part at a time, or **Auto play** to sit back. Each part is read aloud, and the words are in the picture too. **Turn sound off** if you'd rather read. The app remembers that. The bars underneath fill up as you go.
 3. **Try it** yourself.
 4. **Check** how your guess did, then answer two questions from memory.
 5. **Real world** shows how the idea works at full scale, and where this small model stops being true.
@@ -562,7 +562,7 @@ It's kept in one file on your PC, and nothing is sent anywhere.
 
 ### Teaching a group
 
-Click **Larger text** when you use a projector. With real sticks, use **[Stick switches](#switch-a-stick-off-without-touching-it)** to take one away without leaving the keyboard. **For teachers** has advice on running a session, and a table linking each idea to its full-size version. **LABS.md**, in the zip and on GitHub, has the same words for printing.
+Click **Larger text** when you use a projector. The animations are read aloud, so connect the speakers or turn the sound off. With real sticks, use **[Stick switches](#switch-a-stick-off-without-touching-it)** to take one away without leaving the keyboard. **For teachers** has advice on running a session, and a table linking each idea to its full-size version. **LABS.md**, in the zip and on GitHub, has the same words for printing.
 
 The app remembers which labs you've finished, on this PC only. **Start over** clears that.
 
