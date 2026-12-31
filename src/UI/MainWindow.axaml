@@ -112,9 +112,9 @@
             </DataTemplate></ItemsControl.ItemTemplate>
           </ItemsControl>
         </ScrollViewer>
-        <StackPanel Grid.Row="1" IsVisible="{Binding T.NoVaults}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
-          <TextBlock Text="No vaults on these sticks" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Center"/><TextBlock Classes="dim" Text="Drop files here to make one, or click New vault. You need at least two unlocked sticks." HorizontalAlignment="Center"/>
-        </StackPanel>
+        <Button Name="PageZone" Grid.Row="1" Classes="zone" Margin="0,14,0,0" MaxHeight="260" Click="NewVault" IsVisible="{Binding T.NoVaults}" IsEnabled="{Binding T.EnoughSticks}"><StackPanel Spacing="6">
+          <Path Classes="drop"/><TextBlock Name="PageZoneText" Text="Drop files here to make a vault" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Center"/><TextBlock Classes="dim" Text="or click to start one. You need at least two unlocked sticks." HorizontalAlignment="Center"/>
+        </StackPanel></Button>
       </Grid>
 
       <Grid Grid.Row="3" RowDefinitions="Auto,*" Margin="0,18,0,14" IsVisible="{Binding #TabArrays.IsChecked}">
@@ -135,6 +135,7 @@
                 <Grid ColumnDefinitions="*,Auto"><TextBlock Text="{Binding Label}" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><Border Grid.Column="1" Background="{Binding PillBack}" CornerRadius="10" Padding="10,3"><TextBlock Text="{Binding State}" Foreground="{Binding Tint}" FontSize="12" FontWeight="SemiBold"/></Border></Grid>
                 <ItemsControl ItemsSource="{Binding Dots}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate><Border Width="30" Height="10" CornerRadius="3" Background="{Binding Fill}" ToolTip.Tip="{Binding Tip}"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
                 <TextBlock Text="{Binding About}" TextWrapping="Wrap"/>
+                <StackPanel Spacing="5" IsVisible="{Binding ShowSpace}"><ProgressBar Value="{Binding UsedPercent}" Maximum="100" Height="6" MinHeight="6" CornerRadius="3" Foreground="#4CCB8F" Background="#29303A" AutomationProperties.Name="Space used"/><TextBlock Classes="dim" FontSize="12.5" TextWrapping="Wrap" Text="{Binding SpaceNote}"/></StackPanel>
                 <ProgressBar Value="{Binding Percent}" Maximum="100" Height="6" MinHeight="6" CornerRadius="3" IsVisible="{Binding ShowBar}"/>
                 <TextBlock Classes="dim" FontSize="12.5" Text="{Binding Where}" TextWrapping="Wrap"/>
                 <WrapPanel ItemSpacing="8" LineSpacing="8" IsEnabled="{Binding $parent[Window].DataContext.T.Idle}">
@@ -266,43 +267,49 @@
     </Border>
 
     <Border Name="MakeSheet" DragDrop.AllowDrop="True" IsVisible="False" Background="#C00A0C0F">
-      <Border Width="560" MaxHeight="700" Margin="0,24" Background="#1B2028" BorderBrush="#323A46" BorderThickness="1" CornerRadius="16" Padding="26,24" HorizontalAlignment="Center" VerticalAlignment="Center">
-        <Grid RowDefinitions="Auto,*,Auto,Auto">
-          <TextBlock Name="MakeTitle" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,12"/>
-          <ScrollViewer Grid.Row="1"><StackPanel Spacing="11" Margin="0,0,14,0">
-            <TextBox Name="MakeName" Watermark="Name" MaxLength="60"/>
-            <TextBlock Classes="dim" FontSize="12.5" TextWrapping="Wrap" Text="The name can be seen on every stick, so keep secrets out of it."/>
-            <StackPanel Name="MakeFiles" Spacing="8">
-              <StackPanel Orientation="Horizontal" Spacing="8"><Button Classes="quiet" Content="Add files" Click="AddFiles"/><Button Classes="quiet" Content="Add a folder" Click="AddFolder"/><Button Classes="quiet" Content="Clear" Click="ClearFiles"/><TextBlock Classes="dim" Text="or drop them here" VerticalAlignment="Center"/></StackPanel>
-              <TextBlock Name="MakeList" TextWrapping="Wrap"/>
-            </StackPanel>
-            <TextBox Name="MakeMessage" Watermark="The secret message players will win" AcceptsReturn="True" TextWrapping="Wrap" Height="90" MaxLength="20000"/>
-            <TextBlock Text="Sticks to use" FontWeight="SemiBold" Margin="0,4,0,0"/>
-            <ItemsControl ItemsSource="{Binding T.Rows}"><ItemsControl.ItemTemplate><DataTemplate>
-              <StackPanel Margin="0,2">
-                <Grid ColumnDefinitions="*,Auto"><CheckBox IsChecked="{Binding On}" Content="{Binding Name}"/><TextBlock Grid.Column="1" Classes="dim" Text="{Binding Free}" VerticalAlignment="Center"/></Grid>
-                <TextBox Text="{Binding Clue}" Watermark="Clue to show when this stick is found (optional)" MaxLength="500" Margin="28,0,0,6" IsVisible="{Binding #MakeMessage.IsVisible}" IsEnabled="{Binding On}"/>
-              </StackPanel></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
-          </StackPanel></ScrollViewer>
-          <StackPanel Grid.Row="2" Spacing="10" Margin="0,14,0,0">
-            <StackPanel Orientation="Horizontal" Spacing="10"><TextBlock Text="Sticks needed to open it" VerticalAlignment="Center"/><Button Classes="quiet" Content="−" Tag="-1" Click="StepK" AutomationProperties.Name="Fewer"/><TextBlock Name="MakeK" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="20" TextAlignment="Center"/><Button Classes="quiet" Content="+" Tag="1" Click="StepK" AutomationProperties.Name="More"/></StackPanel>
-            <TextBlock Name="MakeSummary" TextWrapping="Wrap" Foreground="#9BE3BF"/>
-            <TextBlock Name="MakeError" Foreground="#FF8F8F" TextWrapping="Wrap" IsVisible="False"/>
-          </StackPanel>
-          <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,14,0,0"><Button Classes="quiet" Content="Cancel" Click="CloseMake"/><Button Name="MakeGo" Classes="main" Content="Create vault" Click="Make"/></StackPanel>
+      <Border Width="880" MaxHeight="690" Margin="0,20" Background="#1B2028" BorderBrush="#323A46" BorderThickness="1" CornerRadius="16" Padding="26,22" HorizontalAlignment="Center" VerticalAlignment="Stretch">
+        <Grid RowDefinitions="Auto,*,Auto" ColumnDefinitions="*,*" ColumnSpacing="14">
+          <TextBlock Name="MakeTitle" Grid.ColumnSpan="2" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,14"/>
+          <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="12">
+            <Border Classes="section"><StackPanel Spacing="7">
+              <TextBlock Classes="head" Text="1. Name"/>
+              <TextBox Name="MakeName" MaxLength="60" AutomationProperties.Name="Name"/>
+              <TextBlock Classes="dim" FontSize="12.5" TextWrapping="Wrap" Text="Anyone with one of the sticks can read this, so keep secrets out of it."/>
+            </StackPanel></Border>
+            <Border Name="MakeFiles" Grid.Row="1" Classes="section"><Grid RowDefinitions="Auto,Auto,*,Auto">
+              <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="head" Text="2. Files to put in it"/><TextBlock Name="MakeTotal" Grid.Column="1" Classes="dim" FontSize="12.5" VerticalAlignment="Center"/></Grid>
+              <ScrollViewer Name="MakeListBox" Grid.Row="1" MaxHeight="124" Margin="0,8,0,0" IsVisible="False"><ItemsControl Name="MakeList"><ItemsControl.ItemTemplate><DataTemplate>
+                <Border Background="#1F2630" CornerRadius="7" Padding="11,3,4,3" Margin="0,0,10,4"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="8"><TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Path}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/><Button Grid.Column="1" Classes="quiet" Content="Remove" FontSize="12" Padding="10,3" Click="RemoveSource" AutomationProperties.Name="{Binding Tip}"/></Grid></Border>
+              </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
+              <Panel Grid.Row="2" Margin="0,10,0,0" MinHeight="120">
+                <Button Name="MakeZone" Classes="zone" Click="AddFiles" AutomationProperties.Name="Drop files here, or click to choose them"><StackPanel Spacing="4" Margin="0,0,0,42"><Path Name="MakeIcon" Classes="drop"/><TextBlock Name="MakeZoneText" Text="Drop files or folders here" FontSize="16" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"/><TextBlock Name="MakeZoneSub" Classes="dim" FontSize="12.5" Text="or click to choose them from this PC" TextAlignment="Center"/></StackPanel></Button>
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,14"><Button Classes="quiet" Content="Choose files" Click="AddFiles"/><Button Classes="quiet" Content="Choose a folder" Click="AddFolder"/></StackPanel>
+              </Panel>
+              <TextBlock Grid.Row="3" Classes="dim" FontSize="12.5" TextWrapping="Wrap" Margin="0,9,0,0" Text="Choose them from wherever they are now. The app puts copies on the sticks for you, so there's no folder to make."/>
+            </Grid></Border>
+            <Border Grid.Row="1" Classes="section" IsVisible="{Binding #MakeMessage.IsVisible}"><Grid RowDefinitions="Auto,*" RowSpacing="8"><TextBlock Classes="head" Text="2. Secret message"/><TextBox Name="MakeMessage" Grid.Row="1" Watermark="What players will win" AcceptsReturn="True" TextWrapping="Wrap" MaxLength="20000"/></Grid></Border>
+          </Grid>
+          <Grid Grid.Row="1" Grid.Column="1" RowDefinitions="*,Auto" RowSpacing="12">
+            <Border Classes="section"><Grid RowDefinitions="Auto,*"><TextBlock Name="MakeSticksHead" Classes="head"/><ScrollViewer Grid.Row="1" Margin="0,6,0,0"><Border Padding="0,0,14,0"><ItemsControl ItemsSource="{Binding T.Rows}"><ItemsControl.ItemTemplate><DataTemplate><StackPanel Margin="0,2"><Grid ColumnDefinitions="*,Auto"><CheckBox IsChecked="{Binding On}" Content="{Binding Name}"/><TextBlock Grid.Column="1" Classes="dim" Text="{Binding Free}" VerticalAlignment="Center"/></Grid><TextBox Text="{Binding Clue}" Watermark="Clue to show when this stick is found (optional)" MaxLength="500" Margin="28,0,0,6" IsVisible="{Binding #MakeMessage.IsVisible}" IsEnabled="{Binding On}"/></StackPanel></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></Border></ScrollViewer></Grid></Border>
+            <Border Grid.Row="1" Classes="section"><StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8"><TextBlock Classes="head" Text="4. Sticks needed to open it" VerticalAlignment="Center"/><Button Grid.Column="1" Classes="quiet" Content="−" Tag="-1" Click="StepK" AutomationProperties.Name="Fewer"/><TextBlock Name="MakeK" Grid.Column="2" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="24" TextAlignment="Center"/><Button Grid.Column="3" Classes="quiet" Content="+" Tag="1" Click="StepK" AutomationProperties.Name="More"/></Grid>
+              <TextBlock Name="MakeSummary" TextWrapping="Wrap" Foreground="#9BE3BF"/>
+            </StackPanel></Border>
+          </Grid>
+          <Border Grid.Row="2" Grid.ColumnSpan="2" Classes="foot"><Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8"><TextBlock Name="MakeError" Foreground="#FF8F8F" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="False"/><Button Grid.Column="1" Classes="quiet" Content="Cancel" Click="CloseMake"/><Button Name="MakeGo" Grid.Column="2" Classes="main" Content="Create vault" Click="Make"/></Grid></Border>
         </Grid>
       </Border>
     </Border>
 
     <Border Name="InsideSheet" DragDrop.AllowDrop="True" IsVisible="False" Background="#C00A0C0F">
-      <Border Width="700" MaxHeight="660" Margin="0,16" Background="#1B2028" BorderBrush="#323A46" BorderThickness="1" CornerRadius="16" Padding="26,22" HorizontalAlignment="Center" VerticalAlignment="Stretch">
-        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
-          <StackPanel Spacing="4"><TextBlock Name="InsideTitle" FontSize="19" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock Name="InsideCount" Classes="dim" TextWrapping="Wrap"/></StackPanel>
-          <Grid Name="InsideEditHead" ColumnDefinitions="Auto,*" ColumnSpacing="12" IsVisible="False"><TextBlock Text="Edit vault" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/><TextBox Name="InsideName" Grid.Column="1" Watermark="Vault name" MaxLength="60" TextChanged="EditName" ToolTip.Tip="The name can be seen on every stick, so keep secrets out of it" AutomationProperties.Name="Vault name"/></Grid>
-          <Grid Name="InsideTools" Grid.Row="1" ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="8" Margin="0,12,0,0" IsVisible="False"><Button Classes="quiet" Content="Add files" Click="EditAddFiles"/><Button Grid.Column="1" Classes="quiet" Content="Add a folder" Click="EditAddFolder"/><Button Name="InsideUndo" Grid.Column="2" Classes="quiet" Content="Undo" Click="UndoEdit" ToolTip.Tip="Undo the last change (Ctrl+Z)"/><TextBlock Grid.Column="3" Classes="dim" FontSize="12.5" Text="Or drop files here. Drag a file onto a folder to move it." TextWrapping="Wrap" TextAlignment="Right" VerticalAlignment="Center"/></Grid>
-          <TextBox Name="InsideFind" Grid.Row="2" Watermark="Find a file or folder" Margin="0,12,0,8" TextChanged="FilterInside"/>
-          <Border Name="InsideFrame" Grid.Row="3" Background="#14181E" CornerRadius="10" BorderThickness="1.5" BorderBrush="#29303A" ClipToBounds="True"><Panel>
-          <ListBox Name="InsideList" SelectionMode="Multiple" KeyDown="InsideKey" MinHeight="120" Background="Transparent" Padding="4">
+      <Border Width="720" MaxHeight="720" Margin="0,14" Background="#1B2028" BorderBrush="#323A46" BorderThickness="1" CornerRadius="16" Padding="26,20" HorizontalAlignment="Center" VerticalAlignment="Stretch">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <StackPanel Spacing="4" Margin="0,0,0,12"><TextBlock Name="InsideTitle" FontSize="19" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock Name="InsideCount" Classes="dim" TextWrapping="Wrap"/>
+            <Border Name="InsideEditHead" Classes="section" IsVisible="False" Margin="0,8,0,0"><Grid ColumnDefinitions="Auto,*" ColumnSpacing="14"><TextBlock Classes="head" Text="Vault name" VerticalAlignment="Center"/><TextBox Name="InsideName" Grid.Column="1" MaxLength="60" TextChanged="EditName" ToolTip.Tip="The name can be seen on every stick, so keep secrets out of it" AutomationProperties.Name="Vault name"/></Grid></Border></StackPanel>
+          <Border Grid.Row="1" Classes="section"><Grid RowDefinitions="Auto,*">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="0,0,0,10"><TextBlock Classes="head" Text="Files inside" VerticalAlignment="Center"/><TextBox Name="InsideFind" Grid.Column="1" Watermark="Find a file or folder" TextChanged="FilterInside"/><Button Name="InsideUndo" Grid.Column="2" Classes="quiet" Content="Undo" Click="UndoEdit" ToolTip.Tip="Undo the last change (Ctrl+Z)"/></Grid>
+          <Border Name="InsideFrame" Grid.Row="1" Background="#10141A" CornerRadius="10" BorderThickness="1" BorderBrush="#29303A" ClipToBounds="True" SizeChanged="FitInside"><Grid RowDefinitions="Auto,*">
+          <ListBox Name="InsideList" SelectionMode="Multiple" KeyDown="InsideKey" Background="Transparent" Padding="4">
             <ListBox.Styles><Style Selector="ListBoxItem"><Setter Property="Padding" Value="10,5"/></Style><Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#212832"/></Style><Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#2C3644"/></Style><Style Selector="ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#2C3644"/></Style><Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#2C3644"/></Style></ListBox.Styles>
             <ListBox.ItemTemplate><DataTemplate><Border Background="{Binding Back}" CornerRadius="5"><Grid ColumnDefinitions="*,Auto,76,Auto" Background="Transparent" Cursor="{Binding Pointer}" Tapped="OpenInside" MinHeight="26">
               <TextBlock Text="{Binding Name}" FontWeight="{Binding Weight}" Foreground="{Binding Colour}" TextDecorations="{Binding Strike}" Margin="{Binding Indent}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Tip}" VerticalAlignment="Center"/>
@@ -311,12 +318,16 @@
               <Panel Grid.Column="3" Width="100"><TextBlock Classes="dim" Text="{Binding When}" TextAlignment="Right" VerticalAlignment="Center"/><Button Classes="quiet" Content="{Binding Button}" IsVisible="{Binding Editing}" Click="RowButton" FontSize="12" Padding="10,3" HorizontalAlignment="Right" ToolTip.Tip="{Binding ButtonTip}" AutomationProperties.Name="{Binding ButtonTip}"/></Panel>
             </Grid></Border></DataTemplate></ListBox.ItemTemplate>
           </ListBox>
-          <TextBlock Name="InsideEmpty" Classes="dim" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="False" IsHitTestVisible="False"/>
-          </Panel></Border>
-          <Panel Grid.Row="4" Margin="0,14,0,0">
+          <Panel Name="InsideTools" Grid.Row="1" Margin="8" MinHeight="78" IsVisible="False">
+            <Button Name="EditZone" Classes="zone" Click="EditAddFiles" AutomationProperties.Name="Drop files here, or click to choose them"><Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Margin="4,0,250,0" HorizontalAlignment="Left"><Path Classes="drop"/><StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center"><TextBlock Name="EditZoneText" Text="Drop files or folders here" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/><TextBlock Name="EditZoneSub" Classes="dim" FontSize="12.5" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/></StackPanel></Grid></Button>
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0"><Button Classes="quiet" Content="Choose files" Click="EditAddFiles"/><Button Classes="quiet" Content="Choose a folder" Click="EditAddFolder"/></StackPanel>
+          </Panel>
+          <TextBlock Name="InsideEmpty" Grid.RowSpan="2" Classes="dim" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="False" IsHitTestVisible="False"/>
+          </Grid></Border></Grid></Border>
+          <Border Grid.Row="2" Classes="foot"><Panel>
             <Grid Name="InsideView" ColumnDefinitions="*,Auto"><TextBlock Name="InsideNote" Classes="dim" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,14,0"/><StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8"><Button Classes="quiet" Content="Edit" Click="EditFromInside"/><Button Classes="quiet" Content="Save copies to this PC" Click="RestoreFromInside"/><Button Name="InsideClose" Classes="main" Content="Close" Click="CloseInside"/></StackPanel></Grid>
             <Grid Name="InsideEdit" ColumnDefinitions="*,Auto" IsVisible="False"><StackPanel Spacing="3" VerticalAlignment="Center" Margin="0,0,14,0"><TextBlock Name="InsideSummary" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock Name="InsideNeeds" Classes="dim" FontSize="12.5" TextWrapping="Wrap"/><TextBlock Name="InsideProblem" Foreground="#FF9C9C" FontSize="12.5" TextWrapping="Wrap"/></StackPanel><StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom"><Button Classes="quiet" Content="Cancel" Click="CloseInside"/><Button Name="InsideSave" Classes="main" Content="Save changes" Click="SaveEdit"/></StackPanel></Grid>
-          </Panel>
+          </Panel></Border>
         </Grid>
       </Border>
     </Border>
@@ -336,33 +347,31 @@
     </Border>
 
     <Border Name="ArraySheet" IsVisible="False" Background="#C00A0C0F">
-      <Border Width="580" MaxHeight="700" Margin="0,24" Background="#1B2028" BorderBrush="#323A46" BorderThickness="1" CornerRadius="16" Padding="26,24" HorizontalAlignment="Center" VerticalAlignment="Center">
-        <Grid RowDefinitions="Auto,*,Auto,Auto">
-          <TextBlock Text="New array" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,12"/>
-          <ScrollViewer Grid.Row="1"><StackPanel Spacing="10" Margin="0,0,14,0">
-            <TextBox Name="ArrayName" Watermark="Name" MaxLength="40"/>
-            <TextBlock Text="Sticks to use" FontWeight="SemiBold" Margin="0,4,0,0"/>
-            <ItemsControl ItemsSource="{Binding T.Rows}"><ItemsControl.ItemTemplate><DataTemplate><Grid ColumnDefinitions="*,Auto"><CheckBox IsChecked="{Binding On}" Content="{Binding Name}"/><TextBlock Grid.Column="1" Classes="dim" Text="{Binding Free}" VerticalAlignment="Center"/></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
-            <TextBlock Text="How to join them" FontWeight="SemiBold" Margin="0,4,0,0"/>
-            <StackPanel Name="ArrayKinds" Spacing="2"/>
-          </StackPanel></ScrollViewer>
-          <StackPanel Grid.Row="2" Spacing="8" Margin="0,14,0,0">
-            <StackPanel Orientation="Horizontal" Spacing="12"><TextBlock Text="Space to use on each stick" VerticalAlignment="Center"/><ComboBox Name="ArraySize" MinWidth="160" SelectionChanged="ArraySizeChanged"/></StackPanel>
-            <TextBlock Name="ArraySummary" TextWrapping="Wrap" Foreground="#9BE3BF"/><TextBlock Name="ArrayError" Foreground="#FF8F8F" TextWrapping="Wrap" IsVisible="False"/></StackPanel>
-          <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,14,0,0"><Button Classes="quiet" Content="Cancel" Click="CloseArraySheet"/><Button Name="ArrayGo" Classes="main" Content="Create array" Click="MakeArray"/></StackPanel>
+      <Border Width="900" MaxHeight="690" Margin="0,20" Background="#1B2028" BorderBrush="#323A46" BorderThickness="1" CornerRadius="16" Padding="26,22" HorizontalAlignment="Center" VerticalAlignment="Stretch">
+        <Grid RowDefinitions="Auto,*,Auto" ColumnDefinitions="*,*" ColumnSpacing="14">
+          <TextBlock Text="New array" Grid.ColumnSpan="2" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,14"/>
+          <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="12">
+            <Border Classes="section"><StackPanel Spacing="7"><TextBlock Classes="head" Text="1. Name"/><TextBox Name="ArrayName" MaxLength="40" AutomationProperties.Name="Name"/></StackPanel></Border>
+            <Border Grid.Row="1" Classes="section"><Grid RowDefinitions="Auto,*"><TextBlock Classes="head" Text="2. Sticks to use"/><ScrollViewer Grid.Row="1" Margin="0,6,0,0"><Border Padding="0,0,14,0"><ItemsControl ItemsSource="{Binding T.Rows}"><ItemsControl.ItemTemplate><DataTemplate><Grid ColumnDefinitions="*,Auto"><CheckBox IsChecked="{Binding On}" Content="{Binding Name}"/><TextBlock Grid.Column="1" Classes="dim" Text="{Binding Free}" VerticalAlignment="Center"/></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></Border></ScrollViewer></Grid></Border>
+          </Grid>
+          <Grid Grid.Row="1" Grid.Column="1" RowDefinitions="*,Auto" RowSpacing="12">
+            <Border Classes="section"><Grid RowDefinitions="Auto,*"><TextBlock Classes="head" Text="3. How to join them"/><ScrollViewer Grid.Row="1" Margin="0,6,0,0"><StackPanel Name="ArrayKinds" Spacing="2" Margin="0,0,14,0"/></ScrollViewer></Grid></Border>
+            <Border Grid.Row="1" Classes="section"><StackPanel Spacing="8"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="10"><TextBlock Classes="head" Text="4. Space to use on each stick" VerticalAlignment="Center" TextWrapping="Wrap"/><ComboBox Name="ArraySize" Grid.Column="1" MinWidth="130" SelectionChanged="ArraySizeChanged"/></Grid><TextBlock Name="ArraySummary" TextWrapping="Wrap" Foreground="#9BE3BF"/></StackPanel></Border>
+          </Grid>
+          <Border Grid.Row="2" Grid.ColumnSpan="2" Classes="foot"><Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8"><TextBlock Name="ArrayError" Foreground="#FF8F8F" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="False"/><Button Grid.Column="1" Classes="quiet" Content="Cancel" Click="CloseArraySheet"/><Button Name="ArrayGo" Grid.Column="2" Classes="main" Content="Create array" Click="MakeArray"/></Grid></Border>
         </Grid>
       </Border>
     </Border>
 
     <Border Name="SettingsSheet" IsVisible="False" Background="#C00A0C0F">
       <Border Width="480" MaxHeight="700" Margin="0,24" Background="#1B2028" BorderBrush="#323A46" BorderThickness="1" CornerRadius="16" Padding="26,24" HorizontalAlignment="Center" VerticalAlignment="Center">
-        <StackPanel Spacing="16">
+        <StackPanel Spacing="9">
           <TextBlock Text="Settings" FontSize="19" FontWeight="SemiBold"/>
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Unlock sticks automatically" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="Tries your shared password once each time a stick is plugged in."/></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoUnlock}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="Unlock sticks automatically"/></Grid>
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Stay in front" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="Keeps this window above the folders Windows opens for a new stick, then lets go."/></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding StayInFront}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="Stay in front"/></Grid>
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Shared password" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="Kept in Windows Credential Manager on this PC."/></StackPanel><Button Grid.Column="1" Classes="quiet" Content="{Binding PasswordButton}" Click="PasswordFromSettings" VerticalAlignment="Center"/></Grid>
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="What it needs" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="Checks this PC and gives the exact command for anything missing."/></StackPanel><Button Grid.Column="1" Classes="quiet" Content="Check this PC" Click="NeedsFromSettings" VerticalAlignment="Center"/></Grid>
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Activity log" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="A record of what the app has done. It stays on this PC."/></StackPanel><Button Grid.Column="1" Classes="quiet" Content="Open log" Click="OpenLog" VerticalAlignment="Center"/></Grid>
+          <Border Classes="section" Padding="16,9"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Unlock sticks automatically" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="Tries your shared password once each time a stick is plugged in."/></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoUnlock}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="Unlock sticks automatically"/></Grid></Border>
+          <Border Classes="section" Padding="16,9"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Stay in front" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="Keeps this window above the folders Windows opens for a new stick, then lets go."/></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding StayInFront}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="Stay in front"/></Grid></Border>
+          <Border Classes="section" Padding="16,9"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Shared password" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="Kept in Windows Credential Manager on this PC."/></StackPanel><Button Grid.Column="1" Classes="quiet" Content="{Binding PasswordButton}" Click="PasswordFromSettings" VerticalAlignment="Center"/></Grid></Border>
+          <Border Classes="section" Padding="16,9"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="What it needs" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="Checks this PC and gives the exact command for anything missing."/></StackPanel><Button Grid.Column="1" Classes="quiet" Content="Check this PC" Click="NeedsFromSettings" VerticalAlignment="Center"/></Grid></Border>
+          <Border Classes="section" Padding="16,9"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Activity log" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="A record of what the app has done. It stays on this PC."/></StackPanel><Button Grid.Column="1" Classes="quiet" Content="Open log" Click="OpenLog" VerticalAlignment="Center"/></Grid></Border>
           <Button Name="SettingsClose" Classes="main" Content="Close" Click="CloseSettings" HorizontalAlignment="Right"/>
         </StackPanel>
       </Border>
@@ -385,17 +394,17 @@
 
     <Border Name="ReportSheet" IsVisible="False" Background="#C00A0C0F">
       <Border Width="640" MaxHeight="700" Margin="0,16" Background="#1B2028" BorderBrush="#323A46" BorderThickness="1" CornerRadius="16" Padding="26,22" HorizontalAlignment="Center" VerticalAlignment="Center">
-        <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto">
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
           <TextBlock Text="Report a problem" FontSize="19" FontWeight="SemiBold"/>
-          <StackPanel Grid.Row="1" Spacing="6" Margin="0,12,0,0"><TextBlock Text="What went wrong?" FontWeight="SemiBold"/><TextBox Name="ReportWhat" Watermark="What you did, what you expected, and what happened instead" AcceptsReturn="True" TextWrapping="Wrap" Height="76" MaxLength="1200" TextChanged="ReportTyped"/></StackPanel>
-          <StackPanel Grid.Row="2" Spacing="2" Margin="0,12,0,6"><TextBlock Text="What will be shared with it" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="12.5" TextWrapping="Wrap" Text="Stick and vault names, serial numbers and file paths are taken out. Read it through, and delete anything you'd rather not share."/></StackPanel>
-          <TextBox Name="ReportText" Grid.Row="3" AcceptsReturn="True" TextWrapping="Wrap" FontSize="12.5" MinHeight="90" AutomationProperties.Name="What will be shared"/>
-          <TextBlock Grid.Row="4" Classes="dim" FontSize="12.5" TextWrapping="Wrap" Margin="0,10,0,0" Text="GitHub is public, so anyone can read what you post there. You need a free GitHub account. To help someone you trust look deeper, save the full report instead: it keeps names and serial numbers in."/>
-          <StackPanel Grid.Row="5" Spacing="10" Margin="0,12,0,0">
+          <Border Grid.Row="1" Classes="section" Margin="0,12,0,0"><StackPanel Spacing="7"><TextBlock Text="1. What went wrong?" Classes="head"/><TextBox Name="ReportWhat" Watermark="What you did, what you expected, and what happened instead" AcceptsReturn="True" TextWrapping="Wrap" Height="70" MaxLength="1200" TextChanged="ReportTyped"/></StackPanel></Border>
+          <Border Grid.Row="2" Classes="section" Margin="0,12,0,0"><Grid RowDefinitions="Auto,*,Auto" RowSpacing="8"><StackPanel Spacing="2"><TextBlock Text="2. Check what will be shared" Classes="head"/><TextBlock Classes="dim" FontSize="12.5" TextWrapping="Wrap" Text="Stick and vault names, serial numbers and file paths are taken out. Read it through, and delete anything you'd rather not share."/></StackPanel>
+            <TextBox Name="ReportText" Grid.Row="1" AcceptsReturn="True" TextWrapping="Wrap" FontSize="12.5" MinHeight="80" AutomationProperties.Name="What will be shared"/>
+            <TextBlock Grid.Row="2" Classes="dim" FontSize="12.5" TextWrapping="Wrap" Text="GitHub is public, and you need a free account. For someone you trust, save the full report instead: it keeps names and serial numbers in."/></Grid></Border>
+          <Border Grid.Row="3" Classes="foot"><StackPanel Spacing="10">
             <TextBlock Name="ReportNote" Foreground="#9BE3BF" TextWrapping="Wrap" IsVisible="{Binding #ReportNote.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
             <TextBlock Name="ReportHint" Classes="dim" FontSize="12.5" Text="Describe the problem to continue on GitHub."/>
             <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8"><Button Classes="quiet" Content="Save full report" Click="SaveFullReport"/><Button Grid.Column="1" Classes="quiet" Content="Copy" Click="CopyReport"/><Button Grid.Column="3" Classes="quiet" Content="Close" Click="CloseReport"/><Button Name="ReportGo" Grid.Column="4" Classes="main" Content="Continue on GitHub" Click="SendReport" IsEnabled="False"/></Grid>
-          </StackPanel>
+          </StackPanel></Border>
         </Grid>
       </Border>
     </Border>

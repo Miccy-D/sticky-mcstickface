@@ -123,8 +123,14 @@ public sealed record ArrayStatus(bool Rebuilding, bool Checking, int Percent, lo
 /// <summary>Linux refused or could not do something. Code is the helper's short reason.</summary>
 public sealed class ArrayException(string code, string message) : IOException(message) { public string Code => code; }
 
+/// <summary>Drive letters for running arrays.</summary>
+public interface IArrayDrives { string? Show(string id, string name, string folder, long total); void Hide(string? id); }
+
 public interface IArrayHost : IDisposable
 {
+    /// <summary>Gives a running array a drive letter if Windows allows it. Returns "Z:", or null if it stays a folder.</summary>
+    string? ShowDrive(ArrayInfo a, long total);
+    void HideDrive(string? id);
     /// <summary>Checks Linux has what arrays need. Returns the level names it supports.</summary>
     HashSet<string> Check();
     void Create(ArrayInfo a); void Start(ArrayInfo a, bool force);
@@ -136,7 +142,7 @@ public interface IArrayHost : IDisposable
 }
 
 /// <summary>Talks to array-helper.sh running inside Linux. One request at a time; closing the pipe makes the helper stop every array.</summary>
-public sealed class LinuxArrayHost(Func<ProcessStartInfo> linux, Func<ArrayInfo, string> folder, Action<string> log) : IArrayHost
+public sealed class LinuxArrayHost(Func<ProcessStartInfo> linux, Func<ArrayInfo, string> folder, Action<string> log, IArrayDrives? drives = null) : IArrayHost
 {
     readonly object _gate = new(); Process? _p; StreamWriter _in = null!; int _next; readonly Dictionary<int, string> _replies = new(); bool _ended; string _errors = "";
     static string Script() { using var s = typeof(LinuxArrayHost).Assembly.GetManifestResourceStream("array-helper.sh")!; return new StreamReader(s).ReadToEnd().Replace("\r\n", "\n"); }
@@ -202,10 +208,12 @@ public sealed class LinuxArrayHost(Func<ProcessStartInfo> linux, Func<ArrayInfo,
     public HashSet<string> Check() => Ask(90, "check").Split(' ').First(w => w.StartsWith("levels=")).Substring(7).Split(',').ToHashSet();
     public void Create(ArrayInfo a) => Ask(300, "create", a.Id, a.Kind.Level, a.N, a.FolderName, List(a));
     public void Start(ArrayInfo a, bool force) => Ask(300, "start", a.Id, a.Kind.Level, a.N, a.FolderName, List(a), force ? "force" : "");
-    public bool Drop(string id, int piece) => Ask(90, "drop", id, piece) != "lost";
+    public string? ShowDrive(ArrayInfo a, long total) => drives?.Show(a.Id, a.Name, folder(a), total);
+    public void HideDrive(string? id) => drives?.Hide(id);
+    public bool Drop(string id, int piece) { if (Ask(90, "drop", id, piece) != "lost") return true; HideDrive(id); return false; }
     public void Join(string id, ArrayPiece p) => Ask(120, "join", id, p.Index, p.Place.Root[0]);
     public void Verify(string id) => Ask(30, "verify", id);
-    public void Stop(string id, bool force) => Ask(300, "stop", id, force ? "force" : "");
+    public void Stop(string id, bool force) { HideDrive(id); Ask(300, "stop", id, force ? "force" : ""); } // the letter goes first, so it can't hold the array open
     public ArrayStatus Status(string id, int n) => Parse(Ask(45, "status", id), n);
     public static ArrayStatus Parse(string line, int n)
     {
@@ -234,7 +242,7 @@ public sealed class LinuxArrayHost(Func<ProcessStartInfo> linux, Func<ArrayInfo,
     {
         lock (_gate)
         {
-            if (_p == null) return;
+            if (_p == null) return; HideDrive(null);
             try { _in.Close(); } catch (Exception e) when (e is IOException or ObjectDisposedException) { }
             if (!_p.WaitForExit(30000)) { log("Linux: the array helper did not finish in time"); }
             _p.Dispose(); _p = null; lock (_replies) _ended = true;

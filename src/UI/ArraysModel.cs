@@ -12,7 +12,8 @@ public sealed class ArrayCard(ArrayInfo info) : Notifier
     public Dictionary<int, (string Key, string Name)> Sticks { get; } = new();
     /// <summary>Pieces the running array is doing without.</summary>
     public HashSet<int> Dropped { get; } = new(); public HashSet<int> Refused { get; } = new();
-    public string Label => Info.Name; public string Folder = "";
+    public string Label => Info.Name; public string Folder = ""; public string? Drive; public bool DriveTried;
+    public string SpaceNote => Drive != null ? $"In Windows this is drive {Drive[0]}. This PC shows its free space too." : "Windows only shows free space for drives, so check this folder's space here.";
     public string KindText => $"{Info.Kind.Name} ({Info.Kind.Raid})";
     int Good => Status?.Pieces.Count(p => p == PieceState.Ok) ?? 0;
     bool Short => Running && Status != null && Good < Info.N;
@@ -40,8 +41,9 @@ public sealed class ArrayCard(ArrayInfo info) : Notifier
     public string Where => _where;
     public bool CanStart => !Running && Info.CanStart; public bool IsRunning => Running; public bool CanDelete => !Running;
     public bool CanVerify => Running && Info.Kind.Safe && Status is { Rebuilding: false, Checking: false }; public bool CanRepair => Running && Status?.Pieces.Contains(PieceState.Failed) == true;
+    public bool ShowSpace => Running && Status is { Total: > 0 } && !ShowBar; public double UsedPercent => Status is { Total: > 0 } s ? 100.0 * s.Used / s.Total : 0;
     public bool ShowBar => Running && Status is { Rebuilding: true } or { Checking: true }; public double Percent => Status?.Percent ?? 0;
-    public void Set(bool running, ArrayStatus? status = null) { Running = running; Status = status; if (!running) Dropped.Clear(); Raise(""); }
+    public void Set(bool running, ArrayStatus? status = null) { Running = running; Status = status; if (!running) { Dropped.Clear(); Drive = null; DriveTried = false; } Raise(""); }
     public void Refresh(Func<string, StickState?> state) { foreach (var p in Info.Pieces) Sticks[p.Index] = (p.Place.Key, p.Place.Name); _locked = string.Join(" and ", Sticks.Where(s => Info.Pieces.All(p => p.Index != s.Key) && state(s.Value.Key) is { } st && st != StickState.Unlocked).Select(s => s.Value.Name)); _where = string.Join("   ", Sticks.OrderBy(s => s.Key).Select(s => $"{s.Key}: {s.Value.Name}" + (Info.Pieces.Any(p => p.Index == s.Key) ? "" : state(s.Value.Key) switch { null => " (not plugged in)", StickState.Unlocked => " (no piece found on it)", _ => " (not unlocked)" }))); Raise(""); }
 }
 
@@ -126,7 +128,7 @@ public sealed class ArraysModel : Notifier
     void Broken(Exception e)
     {
         _log("Arrays: " + e.Message); if (e is ArrayException { Code: "slow" }) { _t.Say(e.Message, false); return; }
-        foreach (var c in List.Where(c => c.Running)) c.Set(false); Stopped(); _t.Say("Linux closed, so any running arrays have stopped. " + e.Message, false);
+        foreach (var c in List.Where(c => c.Running)) c.Set(false); _ = Task.Run(() => _host.HideDrive(null)); Stopped(); _t.Say("Linux closed, so any running arrays have stopped. " + e.Message, false);
     }
     void Stopped() { if (!AnyRunning) _timer.Stop(); Flags(); Changed?.Invoke(); }
     async Task Release() { if (!AnyRunning) await Task.Run(_host.Close); }
@@ -135,6 +137,7 @@ public sealed class ArraysModel : Notifier
     {
         if (_polling || !AnyRunning || _lane.CurrentCount == 0) return; _polling = true; await _lane.WaitAsync();
         try { foreach (var c in List.Where(c => c.Running).ToList()) { bool was = c.Status is { Checking: true }, building = c.Status is { Rebuilding: true }; var s = await Task.Run(() => _host.Status(c.Info.Id, c.Info.N)); c.Set(true, s);
+            if (!c.DriveTried && s.Total > 0) { c.DriveTried = true; try { c.Drive = await Task.Run(() => _host.ShowDrive(c.Info, s.Total)); } catch (Exception e) { _log($"{c.Label}: no drive letter: {e.Message}"); } c.Set(true, s); }
             if (was && !s.Checking) { _t.Say(s.Mismatches == 0 ? $"{c.Label}: every stick agrees. No problems found." : $"{c.Label}: {s.Mismatches} sectors disagree. Copy your files somewhere safe and check the sticks' health.", s.Mismatches == 0); _log($"{c.Label}: check finished, {s.Mismatches} mismatches"); }
             if (building && !s.Rebuilding && s.Pieces.All(p => p == PieceState.Ok)) { _t.Say($"{c.Label} is whole again."); _log($"{c.Label}: rebuild finished"); } } }
         catch (Exception e) { Broken(e); }
@@ -173,7 +176,7 @@ public sealed class ArraysModel : Notifier
     public async Task<bool> Stop(ArrayCard c, bool force = false)
     {
         var id = c.Info.Id; bool ok = await Work($"Stopping {c.Label}. Wait for this before unplugging.", (_, _) => { _host.Stop(id, force); return $"{c.Label} has stopped. Its sticks are safe to unplug."; });
-        if (ok) { c.Set(false); Stopped(); await Release(); } return ok;
+        if (ok) { c.Set(false); Stopped(); await Release(); } else { c.Drive = null; c.DriveTried = false; } return ok;
     }
     public async Task Verify(ArrayCard c) { await _lane.WaitAsync(); try { await Task.Run(() => _host.Verify(c.Info.Id)); _t.Say($"Checking that {c.Label}'s sticks agree. You can keep using your files."); } catch (Exception e) { _t.Say(e.Message, false); } finally { _lane.Release(); } await Task.Delay(300); await Poll(); }
     public async Task Repair(ArrayCard c)

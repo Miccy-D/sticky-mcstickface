@@ -24,5 +24,9 @@ public static class WslHost
         var i = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "wsl.exe"), ["-d", Need(), "-u", "root", "--exec", "bash", "-s"]) { WorkingDirectory = Environment.SystemDirectory };
         i.Environment["WSL_UTF8"] = "1"; return i;
     }
-    public static LinuxArrayHost Create(Action<string> log) => new(Linux, a => $@"\\wsl.localhost\{Need()}\mnt\wsl\{a.FolderName}", log);
+    public static LinuxArrayHost Create(Action<string> log)
+    {
+        var drives = new ArrayDrives(log); _ = Task.Run(() => { try { drives.Clean(); } catch (Exception e) { log("Drive letters: " + e.Message); } });
+        return new(Linux, a => $@"\\wsl.localhost\{Need()}\mnt\wsl\{a.FolderName}", log, drives);
+    }
 }

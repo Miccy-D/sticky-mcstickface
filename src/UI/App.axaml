@@ -22,6 +22,19 @@
     </Style>
     <Style Selector="Button.danger:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#4A2C33"/><Setter Property="Foreground" Value="#FFC0C0"/></Style>
     <Style Selector="Border.card"><Setter Property="Background" Value="#181D24"/><Setter Property="BorderBrush" Value="#29303A"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="14"/><Setter Property="Padding" Value="18,15"/><Setter Property="Margin" Value="0,0,0,12"/></Style>
+    <!-- a titled block inside a window, so each decision stands apart from the next -->
+    <Style Selector="Border.section"><Setter Property="Background" Value="#141920"/><Setter Property="BorderBrush" Value="#2B333E"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="12"/><Setter Property="Padding" Value="16,13"/></Style>
+    <Style Selector="TextBlock.head"><Setter Property="FontSize" Value="14.5"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <Style Selector="Border.foot"><Setter Property="BorderBrush" Value="#2B333E"/><Setter Property="BorderThickness" Value="0,1,0,0"/><Setter Property="Padding" Value="0,14,0,0"/><Setter Property="Margin" Value="0,16,0,0"/></Style>
+    <!-- somewhere to drop files, which can also be clicked -->
+    <Style Selector="Button.zone">
+      <Setter Property="Cursor" Value="Hand"/><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="VerticalAlignment" Value="Stretch"/>
+      <Setter Property="Template"><ControlTemplate><Panel><Rectangle Name="Edge" RadiusX="10" RadiusY="10" Fill="#10151B" Stroke="#657183" StrokeThickness="1.5" StrokeDashArray="5,4"/><ContentPresenter Content="{TemplateBinding Content}" Margin="16,12" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/></Panel></ControlTemplate></Setter>
+    </Style>
+    <Style Selector="Button.zone:pointerover /template/ Rectangle#Edge"><Setter Property="Stroke" Value="#F2B84B"/><Setter Property="Fill" Value="#1A1D20"/></Style>
+    <Style Selector="Button.zone:focus-visible /template/ Rectangle#Edge"><Setter Property="Stroke" Value="#F2B84B"/><Setter Property="StrokeThickness" Value="2.5"/></Style>
+    <Style Selector="Button.zone.aimed /template/ Rectangle#Edge"><Setter Property="Stroke" Value="#F2B84B"/><Setter Property="StrokeThickness" Value="3"/><Setter Property="Fill" Value="#2E2614"/></Style>
+    <Style Selector="Path.drop"><Setter Property="Data" Value="M12,3 L12,15 M7,10 L12,15 L17,10 M4,16 L4,21 L20,21 L20,16"/><Setter Property="Stroke" Value="#F2B84B"/><Setter Property="StrokeThickness" Value="2"/><Setter Property="Width" Value="26"/><Setter Property="Height" Value="26"/><Setter Property="Stretch" Value="Uniform"/><Setter Property="HorizontalAlignment" Value="Center"/></Style>
     <Style Selector="RadioButton.tab">
       <Setter Property="Foreground" Value="#B4BDC9"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template"><ControlTemplate>

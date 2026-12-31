@@ -22,7 +22,7 @@ Sticky McStickface keeps old Kingston DT5000 sticks useful. It unlocks them for 
 ## What it needs
 
 - Windows 10 or 11, 64-bit. No administrator rights are needed.
-- Two free drive letters for each stick.
+- Two free drive letters for each stick, and one for each running array.
 - For arrays only: Windows Subsystem for Linux (WSL) with a Linux system such as Ubuntu. Everything else works without it.
 
 Click **Settings**, then **Check this PC**. It shows what you have and gives the exact command for anything missing.
@@ -75,8 +75,11 @@ A vault encrypts your files, then splits them so that, for example, any 3 of 5 s
 1. Unlock at least two sticks.
 2. Click **New vault**, or drop files onto the Vaults page.
 3. Give it a name. The name can be read on every stick, so keep secrets out of it.
-4. Tick the sticks to use and choose how many are needed to open it.
-5. Click **Create vault**, and leave the sticks plugged in until it finishes.
+4. Drop files or folders in the dashed box, or click it to choose files. For a whole folder, click **Choose a folder**.
+5. Tick the sticks to use and choose how many are needed to open it.
+6. Click **Create vault**, and leave the sticks plugged in until it finishes.
+
+**Which folder should I pick?** Pick the files where they are now, usually on your PC. The app puts encrypted copies on the sticks for you, so you don't need to make a folder on a stick first.
 
 ![Making a vault. The green text tells you what your choice means.](new-vault.png)
 
@@ -95,7 +98,7 @@ Files opened this way are temporary, read-only copies. They are deleted when too
 All of the vault's sticks must be plugged in and unlocked. If one is lost, use **Replace a lost piece** first.
 
 1. Click **Edit** on the vault, or drop files straight onto it.
-2. Add files with the buttons, or drop them on the list. Drop them on a folder to put them inside it. The orange label says where they will go.
+2. Drop files in the dashed box, or click it to choose them. Drop them on a folder in the list to put them inside it. The box says where they will go before you let go.
 3. Drag a file or folder onto another folder to move it.
 4. Click **Remove**, or press Delete, to take something out. You can also change the vault's name at the top.
 5. Click **Save changes** and leave the sticks plugged in.
@@ -162,6 +165,12 @@ An array joins sticks into one folder that you use like a drive: copy files in, 
 - An array doesn't start by itself. Next time, plug in its sticks and click **Start**.
 - Closing the app stops its arrays for you.
 
+### See how much will fit
+
+When an array starts, the app asks Windows to give it a drive letter, usually Z. Open **This PC** to see its size and free space, like any other drive. The array's card tells you which letter it has.
+
+If Windows won't give it a letter, the array stays a folder and its card shows the space instead. A folder's **Properties** in Windows only adds up the files in it, so an empty array says 0 bytes.
+
 ### The fun bit: pull one out
 
 With Shared safety, Mirror or Double safety, you can pull a stick out while the array is running. The files keep working.
@@ -211,12 +220,14 @@ One big job runs at a time. While you make a vault or run a health check, other 
 
 ## If something goes wrong
 
+- **The next version's zip won't extract.** Right-click it, choose **Properties**, tick **Unblock**, click **OK**, then extract it. Only do this for a copy from the app's own GitHub page.
 - **A vault or array is missing.** Check that its sticks say Unlocked, then click **Look again**.
 - **A stick won't unlock.** Click **Try again**. If that fails, unplug it, wait a few seconds and plug it back in. Close any Kingston windows left open.
 - **A stick won't rejoin its array.** It has to unlock first. On the **Sticks** page, click **Try again** if it isn't unlocked. If it is, click **Look again** on the Arrays page.
 - **A stick has no drive letter.** Windows has run out. Unplug other drives, then plug the stick back in.
 - **Linux isn't answering.** Close your Linux windows, then run this in PowerShell. It stops everything running in WSL.
     wsl --shutdown
+- **A running array has no drive letter.** Unplug a drive you aren't using to free a letter, then stop the array and start it again. The activity list says why if Windows refused.
 - **An array can't be stopped.** A file or folder on it is still open somewhere. Close it and try again.
 
 ### Report a problem

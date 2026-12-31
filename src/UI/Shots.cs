@@ -16,7 +16,7 @@ public partial class MainWindow
         _vm.Notice = ""; await Shot("sticks");
         OpenSettings(null, new()); await Shot("settings"); CloseSettings(null, null);
 
-        TabVaults.IsChecked = true; NewVault(null, new()); MakeName.Text = "Family photos"; AddPaths([Demo.Sample()]); await Count(); await Shot("new-vault"); Make(null, new()); await Idle(); await Shot("vaults");
+        TabVaults.IsChecked = true; await Shot("_novaults"); NewVault(null, new()); await Shot("_empty"); MakeName.Text = "Family photos"; AddPaths([Demo.Sample()]); await Count(); await Shot("new-vault"); Make(null, new()); await Idle(); await Shot("vaults");
         var card = new Button { DataContext = t.Vaults[0] }; ShowInside(card, new()); await Idle(); await Shot("inside");
         EditFromInside(null, new()); Entry E(string n) => _edit!.Entries.First(x => x.Name == "Family photos/" + n); await EditAdd([Demo.Extra()], "Family photos"); _edit!.Remove([E("photo 02.jpg")]); _edit.Move([E("photo 01.jpg")], "Family photos/Holiday 2019"); FilterInside(null, null); await Shot("edit-vault");
         _lastOver = long.MaxValue - 5; Aim("Add to Family photos/Holiday 2019", ((List<InsideRow>)InsideList.ItemsSource!).First(r => r.Entry.Leaf == "Holiday 2019")); for (int i = 0; i < 2; i++) await Task.Delay(100); await Shot("_drop"); Aim(null, null); SaveEdit(null, new()); await Shot("_warn"); AskGo(null, new()); await Idle(); await Shot("_saved"); if (t.Vaults is not [{ CanOpen: true }]) throw new Exception("not saved");
