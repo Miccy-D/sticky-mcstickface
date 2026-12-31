@@ -43,6 +43,7 @@ Tap a line to jump to it.
 - [If something goes wrong](#if-something-goes-wrong)
   - [Report a problem](#report-a-problem)
   - [Activity](#activity)
+- [The story behind it](#the-story-behind-it)
 - [Privacy](#privacy)
 <!-- /github -->
 
@@ -473,23 +474,46 @@ There is a longer guide, with a step-by-step kit, in **SERIOUS-USES.md**. It com
 
 ## Learn with it
 
-The demo is a safe place to break things. Unblock and extract the zip, then double-click **Try the demo**. It uses simulated sticks and deletes its files when you close it.
+The **Learn** tab has sixteen short labs on security ideas. You need no sticks, and nothing there can harm your files.
 
-Click **Unplug or plug in** at the top to pull a stick out or put it back. Then watch what a vault or array does.
+![The Learn tab. Pick any lab, or start with the one at the top.](learn.png)
 
-![In the demo, unplug too many sticks and the vault stops opening.](demo-lab.png)
+### How a lab works
 
-Things to try:
+Each lab has five short steps. Move through them with **Next** and **Back**, or click a step's name.
 
-- **How many can you lose?** Unplug sticks from a vault one at a time until it stops opening. Then plug any one back in.
-- **What's on one stick?** Click **Open** on a stick's card and look at its piece of the vault.
-- **Rewrite history.** Keep a record, click **Show in folder**, change one letter in Notepad, then open the record again.
-- **Change one letter.** Click **Hash lab**. One changed digit flips about half of a hash's bits. Then look for two texts that share the start of a hash, and see two different files with the same MD5.
-- **Survive a failure.** Unplug a stick from a RAID 5 array and put it back. Then unplug two.
+1. **Guess** before you know. There are no marks, and a wrong guess helps you remember.
+2. **Watch** a short animation. Pause it, or use **One step** to go at your own speed. The words are in the picture, and there's no sound.
+3. **Try it** yourself.
+4. **Check** how your guess did, then answer two questions from memory.
+5. **Real world** shows how the idea works at full scale, and where this small model stops being true.
 
-![The Hash lab: one changed digit flips about half of the bits.](hash-lab.png)
+![Step 2: watch the idea, one short caption at a time.](learn-watch.png)
 
-**LABS.md** has eleven exercises for security and enterprise architecture teaching, with questions to argue about and how each idea works at full scale. It comes in the zip and is on the app's GitHub page.
+### Labs you try on the page
+
+Labs on hashing, encryption, keys, proof, sign-in and ledgers have a working example. They use real cryptography on made-up messages. Nothing you type is saved.
+
+![Step 3: lock a message for Ann, then see who can open it.](learn-try.png)
+
+### Labs with sticks
+
+These use the demo's pretend sticks. In the normal app, click **Open the practice demo**. In the demo, click **Start, with a guide**.
+
+![The guide stays at the bottom. It ticks off each step when you've done it.](learn-guide.png)
+
+- **Show me where** puts a ring round the button to click.
+- **Add sample files** and **Unplug or plug in** do those jobs for you.
+- Most steps tick themselves off. Click **Next step** when you've seen what changed.
+- **Leave the guide** closes it at any time.
+
+![Step 4: see what happened, then check what you remember.](learn-check.png)
+
+### Teaching a group
+
+Click **Larger text** when you use a projector. **For teachers** has advice on running a session, and a table linking each idea to its full-size version. **LABS.md**, in the zip and on GitHub, has the same words for printing.
+
+The app remembers which labs you've finished, on this PC only. **Start over** clears that.
 
 <!-- github -->
 [Back to contents](#contents)
@@ -541,6 +565,16 @@ Neither one includes your password or what's inside a vault.
 ### Activity
 
 The list on the **Health** page shows what the app has done. A tick means it worked and an exclamation mark means it needs attention. **Problems only** hides the rest. For older entries, click **Open full log**.
+
+<!-- github -->
+[Back to contents](#contents)
+<!-- /github -->
+
+## The story behind it
+
+It began with a job lot of 2 GB sticks from an auction, and no easy way to remove their software or join them into something bigger. Windows had its limits, but Linux inside Windows could build RAID volumes from them. Add a quiet Christmas in 2026, and it would have been rude not to.
+
+The name was only a code name. It stuck. The learning part came later, because its author is an educator and could see what a pile of old sticks might teach.
 
 <!-- github -->
 [Back to contents](#contents)
