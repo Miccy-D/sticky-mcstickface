@@ -89,6 +89,8 @@ Each stick holds one large file in a folder called `StickyArray`. Linux joins th
 ## Treasure hunts
 A secret message is split the same way, with a clue on each stick. Clues are readable as soon as a stick is unlocked. Finds are remembered until the app closes, so players need only one USB port. The PC used needs this app and the sticks' password.
 
+**Don't play on your everyday PC.** Use a blank one set up just for the game, and give the hunt its own password. Help > **Treasure hunts** covers this, protecting the sticks and choosing hiding places.
+
 ## Health checks
 These write test data to free space, read it back from the stick itself, then delete it. Your files are not touched. A pass means no fault was found today, not that the stick will last. Each full check uses a little of the stick's life.
 
@@ -100,8 +102,19 @@ Needs the .NET 10 SDK.
 
 `manual/pictures.sh` retakes the manual's pictures from the demo. `tests/arrays` runs real RAID tests and needs a spare Linux machine: read the note at the top first. `tests/windows` checks the login and setup steps against the mock Kingston window in `mock`. `tests/drives` checks array drive letters on real Windows with WSL.
 
+## Where this could go
+Today the app is for one model of stick. The idea is bigger: give old drives of any make a second life, and make a pile of them more dependable together than apart.
+- **Any USB drive**, encrypted or not, in mixed makes and sizes.
+- **Network drives** alongside USB ones.
+- **Treasure hunts and party games** for a hub full of sticks.
+- **A storage controller for home**, sharing one pool with Windows and Linux.
+
+None of this exists yet, and it is more than one person can build. **[The roadmap](ROADMAP.md)** explains how each part could work, what is hard about it, and good places to start.
+
 ## Contributing
-Reports from other DT5000 batches are welcome. **Report a problem** in the app fills in a GitHub issue for you, with names, serial numbers and file paths taken out. You see it all first, and nothing is posted until you click Create on GitHub.
+**Help is wanted**, especially from people who know Windows storage, Linux RAID, cryptography or home servers. You don't need a DT5000: the demo and most tests run without one. Pick something from [the roadmap](ROADMAP.md) and open an issue to talk it through before you write much code.
+
+Reports from other DT5000 batches are welcome. **Report a problem** on the Health page fills in a GitHub issue for you, with names, serial numbers and file paths taken out. You see it all first, and nothing is posted until you click Create on GitHub.
 
 Please don't upload Kingston's files or contribute code derived from decompiling them.
 

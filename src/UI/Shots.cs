@@ -30,7 +30,7 @@ public partial class MainWindow
         TabHunt.IsChecked = true; NewHunt(null, new()); MakeName.Text = "Birthday hunt"; MakeMessage.Text = "Look in the shed, behind the blue bike."; string[] clues = ["Where the homework gets done", "Ask grandma nicely", "Next to the spoons"]; for (int i = 0; i < 3; i++) t.Rows[i].Clue = clues[i]; t.Rows[3].On = t.Rows[4].On = false; await Shot("new-hunt"); Make(null, new()); await Idle(); await Shot("hunt");
         TabHealth.IsChecked = true; foreach (var r in t.Rows.Take(2)) r.On = true; CheckHealth(new Button { Tag = "quick" }, new()); await Idle(); await Shot("health");
         ShowNeeds(null, new()); await Shot("needs"); CloseNeeds(null, new()); TabSticks.IsChecked = true; t.Say(""); await Shot("sticks-in-use");
-        OpenReport(null, null); ReportWhat.Text = "I pulled a stick out of an array and put it back, but it stayed locked."; await Shot("report"); CloseReport(null, null);
+        TabHealth.IsChecked = true; OpenReport(null, null); ReportWhat.Text = "I pulled a stick out of an array and put it back, but it stayed locked."; await Shot("report"); CloseReport(null, null); TabSticks.IsChecked = true;
         // A new stick sets itself up, takes over from a lost one, and then the lost one comes back.
         async Task Until(Func<bool> f, string what) { for (int i = 0; i < 150; i++) { if (f()) return; await Task.Delay(300); } throw new Exception("never happened: " + what); }
         NoOffers = false; NextOffer(); await Until(() => AskSheet.IsVisible, "offer to set up"); await Shot("new-stick"); AskGo(null, new()); await Until(() => _vm.Cards.Any(c => c.StateText == "Setting up"), "setup"); t.Say(""); await Shot("setting-up");
@@ -41,7 +41,7 @@ public partial class MainWindow
         NoOffers = true; var three = t.Rows.Where(r => _vm.A.List[0].Info.Pieces.All(p => p.Place.Key != r.Place.Key)).Select(r => r.Place).ToList(); var m = (await _vm.A.Create("Mirror", ArrayKind.Of("1"), three.Take(2).ToList(), ArrayFiles.MinPiece))!; await Until(() => m.CanCopy, "mirror"); await Shot("_mirror"); AskCopy(new Button { DataContext = m }, new()); await Shot("_copy"); AskGo(null, new()); await Until(() => m.Info.N == 3 && m.Status is { Rebuilding: false, Pieces.Length: 3 } u && u.Pieces.All(p => p == PieceState.Ok), "mirror of three"); await Shot("_mirror3"); await _vm.A.Stop(m);
         ShowClosing(); await Shot("_closing"); ClosingSheet.IsVisible = false; NoOffers = true;
         ShowHelp(null, null); await Task.Delay(800); await Shot("_help", _help); _help!.GoTo("Arrays"); await Shot("_help2", _help); _help.Close(); // for checking only
-        Width = 980; Height = 600; TabArrays.IsChecked = true; await Shot("_small"); OpenSettings(null, new()); await Shot("_small0"); CloseSettings(null, null); NewArray(null, new()); await Shot("_small2"); CloseArraySheet(null, new()); await LookInside(t.Vaults[0].V); StartEdit(); await Shot("_small3"); CloseInside(null, null); OpenReport(null, null); await Shot("_small4"); CloseReport(null, null);
+        Width = 980; Height = 600; TabArrays.IsChecked = true; await Shot("_small"); OpenSettings(null, new()); await Shot("_small0"); CloseSettings(null, null); NewArray(null, new()); await Shot("_small2"); CloseArraySheet(null, new()); await LookInside(t.Vaults[0].V); StartEdit(); await Shot("_small3"); CloseInside(null, null); OpenReport(null, null); await Shot("_small4"); CloseReport(null, null); TabHealth.IsChecked = true; await Shot("_small5");
         await _vm.A.Stop(_vm.A.List[0]);
     }
 }

@@ -2,7 +2,7 @@
         x:Class="Sticky.UI.MainWindow" Title="Sticky McStickface" Width="1080" Height="800" MinWidth="980" MinHeight="600"
         Background="#0F1216" WindowStartupLocation="CenterScreen">
   <Panel>
-    <Grid Name="Page" DragDrop.AllowDrop="True" RowDefinitions="Auto,Auto,Auto,*,Auto,150" Margin="28,22,28,24">
+    <Grid Name="Page" DragDrop.AllowDrop="True" RowDefinitions="Auto,Auto,Auto,*,Auto,0" Margin="28,22,28,24">
       <Grid ColumnDefinitions="*,Auto">
         <StackPanel Spacing="3">
           <StackPanel Orientation="Horizontal" Spacing="10"><TextBlock Text="Sticky McStickface" FontSize="25" FontWeight="Bold"/><TextBlock Classes="dim" Text="{Binding VersionText}" VerticalAlignment="Bottom" Margin="0,0,0,4"/></StackPanel>
@@ -227,14 +227,13 @@
         </Border>
       </StackPanel>
 
-      <Border Grid.Row="5" Background="#14181E" CornerRadius="14" Padding="18,12">
+      <Border Name="ActivityPanel" IsVisible="False" Grid.Row="5" Background="#14181E" CornerRadius="14" Padding="18,12">
         <Grid RowDefinitions="Auto,*">
           <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
             <TextBlock Text="Activity" FontWeight="SemiBold" VerticalAlignment="Center"/>
-            <TextBlock Name="LastEvent" Grid.Column="1" Classes="dim" FontSize="12.5" VerticalAlignment="Center" Margin="6,0" TextTrimming="CharacterEllipsis" IsVisible="False"/>
             <CheckBox Name="ProblemsOnly" Grid.Column="2" Content="Problems only" FontSize="12" MinHeight="0" Click="ToggleProblems"/>
             <Button Grid.Column="3" Classes="quiet" Content="Report a problem" FontSize="12" Padding="10,5" Click="OpenReport"/>
-            <Button Name="ActivityButton" Grid.Column="4" Classes="quiet" Content="Hide" FontSize="12" Padding="10,5" Click="ToggleActivity"/>
+            <Button Grid.Column="4" Classes="quiet" Content="Open full log" FontSize="12" Padding="10,5" Click="OpenLog" ToolTip.Tip="A record of what the app has done, kept only on this PC"/>
           </Grid>
           <ScrollViewer Name="ActivityList" Grid.Row="1" Margin="0,8,0,0">
             <Panel><TextBlock Name="NoProblems" Classes="dim" Text="No problems since the app opened." FontSize="12.5" IsVisible="False"/>
@@ -377,7 +376,6 @@
           <Border Classes="section" Padding="16,9"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Stay in front" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="Keeps this window above the folders Windows opens for a new stick, then lets go."/></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding StayInFront}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="Stay in front"/></Grid></Border>
           <Border Classes="section" Padding="16,9"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Shared password" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="Kept in Windows Credential Manager on this PC."/></StackPanel><Button Grid.Column="1" Classes="quiet" Content="{Binding PasswordButton}" Click="PasswordFromSettings" VerticalAlignment="Center"/></Grid></Border>
           <Border Classes="section" Padding="16,9"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="What it needs" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="Checks this PC and gives the exact command for anything missing."/></StackPanel><Button Grid.Column="1" Classes="quiet" Content="Check this PC" Click="NeedsFromSettings" VerticalAlignment="Center"/></Grid></Border>
-          <Border Classes="section" Padding="16,9"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Activity log" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="A record of what the app has done. It stays on this PC."/></StackPanel><Button Grid.Column="1" Classes="quiet" Content="Open log" Click="OpenLog" VerticalAlignment="Center"/></Grid></Border>
           <Button Name="SettingsClose" Classes="main" Content="Close" Click="CloseSettings" HorizontalAlignment="Right"/>
         </StackPanel></ScrollViewer>
       </Border>
