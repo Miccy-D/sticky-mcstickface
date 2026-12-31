@@ -34,7 +34,7 @@ Test("the reminder never resembles the password", () => { foreach (var p in new[
 Test("no password saved: no tries", () => { var f = new Fake(A) { Pw = null }; f.Build(null); f.Pump(4); Eq(0, f.Calls); f.M.SetPassword("Abc123"); f.Pump(3); Eq(1, f.Submits); });
 Test("password rules match the manual", () => { Eq(null, PasswordRules.Problem("Bob411")); Eq(null, PasswordRules.Problem("ABC$123")); Eq(false, PasswordRules.Problem("abcdef1") == null); Eq(false, PasswordRules.Problem("Ab1") == null); });
 Test("requirements: right advice for each WSL state", () => { Eq("wsl --install", Needs.Wsl(null, false).Command); Eq("wsl --update", Needs.Wsl(null, true).Command); Eq("wsl --install -d Ubuntu", Needs.Wsl("3.0.1", false).Command); Eq(Needs.MdadmCommand, Needs.Wsl("3.0.1", true).Command); foreach (var n in new[] { Needs.Wsl(null, false), Needs.Wsl(null, true), Needs.Wsl("3", false) }) Eq(NeedState.Optional, n.State); Eq(NeedState.Missing, Needs.Letters(1).State); Eq(NeedState.Ok, Needs.Windows(new(10, 0, 19045), true).State); });
-VaultTests.Run(Test);
+VaultTests.Run(Test); RecordTests.Run(Test);
 Console.WriteLine(bad == 0 ? "All passed" : bad + " failed"); return bad;
 
 class Fake : IStickScanner, IUnlocker, ILauncherTrust, IPasswordStore

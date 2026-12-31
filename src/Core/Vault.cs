@@ -322,6 +322,19 @@ public static class Vault
         finally { CryptographicOperations.ZeroMemory(key); }
     }
 
+    /// <summary>Reads every file in the vault and returns its SHA-256. Nothing is written anywhere.</summary>
+    public static List<FileHash> Hashes(VaultInfo v, IProgress<double>? progress = null, CancellationToken ct = default)
+    {
+        var (key, _) = Unlock(v); var sums = new List<string>(); var buf = new byte[1 << 18];
+        try
+        {
+            using var r = new Reader(v, key); var s = new PlainStream(r, v.Length, progress, ct);
+            var items = Archive.List(s, size => { using var h = IncrementalHash.CreateHash(HashAlgorithmName.SHA256); while (size > 0) { int n = (int)Math.Min(buf.Length, size); s.ReadExactly(buf, 0, n); h.AppendData(buf, 0, n); size -= n; } sums.Add(Convert.ToHexStringLower(h.GetHashAndReset())); }, ct);
+            return items.Zip(sums).Where(x => !x.First.IsFolder).Select(x => new FileHash(x.First.Name, x.First.Size, x.Second)).ToList();
+        }
+        finally { CryptographicOperations.ZeroMemory(key); CryptographicOperations.ZeroMemory(buf); }
+    }
+
     /// <summary>
     /// Saves a changed vault as a complete new version with its own key, checks it, and only then deletes the old one.
     /// The old key is never used to write again. Unchanged files are copied stick to stick in memory, never through this PC's disk.
