@@ -351,6 +351,8 @@ public static class Vault
         try { Delete(v); return (made, null); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return (made, "The new version is saved and checked, but some of the old one could not be deleted. " + e.Message); }
     }
+    /// <summary>The same files under a new key. Pieces of the old version can't be combined with the new one.</summary>
+    public static (VaultInfo New, string? Warning) NewKey(VaultInfo v, IReadOnlyList<Place> places, IProgress<double>? progress = null, CancellationToken ct = default) => Edit(v, v.Label, new VaultEdit(v.Label, List(v, null, ct)).Final, places, progress, ct);
     static bool IsInside(string path, string root) => (Path.GetFullPath(path).TrimEnd('\\', '/') + Path.DirectorySeparatorChar).StartsWith(Path.GetFullPath(root).TrimEnd('\\', '/') + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
     static string SafeName(string s)
     {
@@ -439,6 +441,15 @@ public static class Vault
             if (i == 12) throw new IOException($"{left.Count} of {there.Count} pieces would not delete ({string.Join(", ", left.Select(f => Path.GetPathRoot(f)).Distinct())}). Close any window or program using them, then try again. {why}".TrimEnd());
             Thread.Sleep(250);
         }
+    }
+
+    /// <summary>Deletes one of two copies of the same piece, after reading the other from start to end.</summary>
+    public static void DropExtra(VaultInfo v, Piece drop, Piece keep, IProgress<double>? progress = null, CancellationToken ct = default)
+    {
+        if (drop.Index != keep.Index || drop.Place.Key == keep.Place.Key || drop.Memory != null || keep.Memory != null) throw new InvalidOperationException("Those aren't two copies of the same piece.");
+        var rest = WithoutPieces(v); rest.Pieces = v.Pieces.Where(p => p.Index != drop.Index).Append(keep).OrderBy(p => p.Index).ToList();
+        if (Check(rest, false, null, progress, ct).Pieces.FirstOrDefault(p => p.Index == keep.Index) is not { BadBlocks: 0, Died: false }) throw new IOException($"The piece on {keep.Place.Name} is damaged, so nothing was deleted. Keep the other one.");
+        if (Remove([drop.Path]) != 1) throw new IOException($"The piece on {drop.Place.Name} couldn't be deleted. Check that the stick is plugged in and unlocked.");
     }
 
     /// <summary>Deletes the pieces on the sticks that are plugged in. Pieces elsewhere are untouched.</summary>

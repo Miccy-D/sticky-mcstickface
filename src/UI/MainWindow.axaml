@@ -94,15 +94,19 @@
                     <ItemsControl.ItemTemplate><DataTemplate><Border Width="30" Height="10" CornerRadius="3" Background="{Binding Fill}" ToolTip.Tip="{Binding Tip}"/></DataTemplate></ItemsControl.ItemTemplate>
                   </ItemsControl>
                   <TextBlock Text="{Binding About}" TextWrapping="Wrap"/>
+                  <TextBlock Text="{Binding Note}" Foreground="{Binding NoteTint}" IsVisible="{Binding HasNote}" TextWrapping="Wrap"/>
                   <TextBlock Classes="dim" FontSize="12.5" Text="{Binding Where}" TextWrapping="Wrap"/>
-                  
                   <WrapPanel ItemSpacing="8" LineSpacing="8">
                       <Button Classes="main" Content="Open" IsEnabled="{Binding CanOpen}" Click="ShowInside" ToolTip.Tip="See the files inside and open them"/>
+                      <Button Classes="main" Content="What to do" IsVisible="{Binding Stuck}" Click="AdviseVault" ToolTip.Tip="What the missing sticks mean, and how to fix it"/>
+                      <Button Classes="quiet" Content="What to do" IsVisible="{Binding OnTheEdge}" Click="AdviseVault" ToolTip.Tip="What the missing sticks mean, and how to fix it"/>
+                      <Button Classes="quiet" Content="Replace missing stick" IsVisible="{Binding CanReplace}" Click="AskReplace" ToolTip.Tip="Rebuild what was on a lost stick onto another one"/>
+                      <Button Classes="quiet" Content="Remove extra piece" IsVisible="{Binding CanTidy}" Click="AskTidy" ToolTip.Tip="Two sticks hold the same piece. Delete it from one of them"/>
                       <Button Classes="quiet" Content="Edit" IsEnabled="{Binding CanOpen}" Click="EditVault" ToolTip.Tip="Add, remove or move files. You can also drop files onto this vault"/>
                       <Button Classes="quiet" Content="Save copies to this PC" IsEnabled="{Binding CanOpen}" Click="AskRestore"/>
                       <Button Classes="quiet" Content="More"><Button.Flyout><MenuFlyout Placement="BottomEdgeAlignedLeft">
                         <MenuItem Header="Check and repair" IsEnabled="{Binding CanOpen}" Click="CheckVault"/>
-                        <MenuItem Header="Replace a lost piece" IsEnabled="{Binding CanReplace}" Click="AskReplace"/>
+                        <MenuItem Header="Change the key" IsEnabled="{Binding CanOpen}" Click="AskNewKey"/>
                         <Separator/>
                         <MenuItem Header="Delete this vault" Foreground="#FF9C9C" Click="AskDelete"/>
                       </MenuFlyout></Button.Flyout></Button>
@@ -370,7 +374,7 @@
       <Border Width="480" MaxHeight="700" Margin="0,24" Background="#1B2028" BorderBrush="#323A46" BorderThickness="1" CornerRadius="16" Padding="26,24,14,24" HorizontalAlignment="Center" VerticalAlignment="Center">
         <ScrollViewer><StackPanel Spacing="8" Margin="0,0,12,0">
           <TextBlock Text="Settings" FontSize="19" FontWeight="SemiBold"/>
-          <Border Classes="section" Padding="16,9"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Unlock sticks automatically" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="Tries your shared password once each time a stick is plugged in."/></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoUnlock}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="Unlock sticks automatically"/></Grid></Border>
+          <Border Classes="section" Padding="16,9"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Log in to sticks automatically" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="Tries your shared password once each time a stick is plugged in."/></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoUnlock}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="Log in to sticks automatically"/></Grid></Border>
           <Border Classes="section" Padding="16,9"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Set up new sticks" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="Works through Kingston's setup window with your shared password. Accepts Kingston's licence for you."/></StackPanel><ToggleSwitch Name="SetupSwitch" Grid.Column="1" Click="ToggleSetup" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="Set up new sticks"/></Grid></Border>
           <Border Classes="section" Padding="16,9"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Replace array sticks without asking" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="If a running array is missing a stick, the next brand new one takes its place."/></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoReplace}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="Replace array sticks without asking"/></Grid></Border>
           <Border Classes="section" Padding="16,9"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Stay in front" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="Keeps this window above the folders Windows opens for a new stick, then lets go."/></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding StayInFront}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="Stay in front"/></Grid></Border>
@@ -414,12 +418,12 @@
     </Border>
 
     <Border Name="AskSheet" IsVisible="False" Background="#C00A0C0F">
-      <Border Width="470" Background="#1B2028" BorderBrush="#323A46" BorderThickness="1" CornerRadius="16" Padding="26,24" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <Border Width="560" Background="#1B2028" BorderBrush="#323A46" BorderThickness="1" CornerRadius="16" Padding="26,24" HorizontalAlignment="Center" VerticalAlignment="Center">
         <StackPanel Spacing="12">
           <TextBlock Name="AskTitle" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap"/>
-          <ScrollViewer MaxHeight="320"><SelectableTextBlock Name="AskText" TextWrapping="Wrap" LineHeight="21"/></ScrollViewer>
-          <Grid Name="AskPick" ColumnDefinitions="*,*" ColumnSpacing="10"><ComboBox Name="PickPiece" HorizontalAlignment="Stretch"/><ComboBox Name="PickStick" Grid.Column="1" HorizontalAlignment="Stretch"/></Grid>
-          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right"><Button Name="AskNo" Classes="quiet" Content="Cancel" Click="CloseAsk"/><Button Name="AskAlt2" Classes="quiet" Click="AskAlt2Go"/><Button Name="AskAlt" Classes="quiet" Click="AskAltGo"/><Button Name="AskYes" Classes="main" Click="AskGo"/></StackPanel>
+          <ScrollViewer MaxHeight="410"><SelectableTextBlock Name="AskText" TextWrapping="Wrap" LineHeight="21"/></ScrollViewer>
+          <StackPanel Name="AskPick" Spacing="8"><ComboBox Name="PickPiece" HorizontalAlignment="Stretch" AutomationProperties.Name="What is missing"/><ComboBox Name="PickStick" HorizontalAlignment="Stretch" AutomationProperties.Name="Stick to use"/></StackPanel>
+          <WrapPanel ItemSpacing="8" LineSpacing="8" HorizontalAlignment="Right"><Button Name="AskNo" Classes="quiet" Content="Cancel" Click="CloseAsk"/><Button Name="AskAlt2" Classes="quiet" Click="AskAlt2Go"/><Button Name="AskAlt" Classes="quiet" Click="AskAltGo"/><Button Name="AskYes" Classes="main" Click="AskGo"/></WrapPanel>
         </StackPanel>
       </Border>
     </Border>

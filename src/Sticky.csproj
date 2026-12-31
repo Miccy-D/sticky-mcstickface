@@ -9,8 +9,8 @@
     <RootNamespace>Sticky</RootNamespace>
     <Product>Sticky McStickface</Product>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <Description>Unofficial unlock helper and toolkit for Kingston DT5000 USB sticks</Description>
-    <Version>0.6.2</Version>
+    <Description>Unofficial toolkit for Kingston DT5000 USB sticks. Logs you in with your own password</Description>
+    <Version>0.6.3</Version>
     <InvariantGlobalization>true</InvariantGlobalization>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>

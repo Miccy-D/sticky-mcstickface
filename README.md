@@ -1,8 +1,37 @@
+<p align="center"><img src="docs/art/banner.png" alt="Sticky McStickface. Old encrypted sticks. New tricks." width="100%"></p>
+
+<p align="center">
+<a href="https://github.com/Miccy-D/sticky-mcstickface/releases/latest"><img src="https://img.shields.io/github/v/release/Miccy-D/sticky-mcstickface?style=for-the-badge&label=download&color=4CCB8F&labelColor=14181E" alt="Download the latest release"></a>
+<img src="https://img.shields.io/badge/Windows-10_and_11-5AB4FF?style=for-the-badge&labelColor=14181E" alt="Windows 10 and 11">
+<a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-A98BFF?style=for-the-badge&labelColor=14181E" alt="MIT licence"></a>
+<a href="ROADMAP.md"><img src="https://img.shields.io/badge/help-wanted-F2B84B?style=for-the-badge&labelColor=14181E" alt="Help wanted"></a>
+</p>
+
 # Sticky McStickface
 
-Unlocks Kingston DataTraveler 5000 (DT5000) USB sticks automatically when you plug them in, so old encrypted sticks stay useful. It can also scatter an encrypted vault across several sticks, join sticks into a RAID array or spanned volume, run a treasure hunt, and check stick health. Windows 10 or 11, 64-bit.
+A Windows app that gives old Kingston DataTraveler 5000 (DT5000) USB sticks new things to do. When you plug one in, **it logs you in with your own password**, so you don't have to type it every time. Then you can put a whole pile of them to work.
+
+> [!IMPORTANT]
+> **You need the stick's password.** The app fills in Kingston's own login window, just as you would. It can't recover, guess or bypass a password, and it doesn't break or weaken the stick's encryption.
 
 **Unofficial.** Not made, endorsed or supported by Kingston or SPYRUS. Kingston and DataTraveler are trademarks of their owner. No Kingston files are included; the app uses the software already on each stick.
+
+## What it does
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="#scattered-vaults"><img src="docs/art/vaults.png" alt="Vaults: split secrets across sticks" width="100%"></a><br>Encrypt your files and scatter them, so that any 3 of 5 sticks open them and one alone shows nothing.</td>
+<td width="50%" valign="top"><a href="#arrays"><img src="docs/art/arrays.png" alt="Arrays: many sticks, one big folder" width="100%"></a><br>Join sticks with RAID or a spanned volume. Pull one out, plug it back in and watch it rebuild.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="#treasure-hunts"><img src="docs/art/hunts.png" alt="Treasure hunts: a secret in pieces, with clues" width="100%"></a><br>Hide sticks with a clue on each. Find enough of them to read the secret message.</td>
+<td width="50%" valign="top"><a href="#health-checks"><img src="docs/art/health.png" alt="Health checks: find out which ones to trust" width="100%"></a><br>Test old sticks before you rely on them, without touching your files.</td>
+</tr>
+</table>
+
+![The Sticks page, showing which sticks are ready, which need attention and which are in use by an array](manual/sticks-in-use.png)
+
+**[Read the illustrated manual](manual/manual.md)**, or press F1 in the app. These pictures show the built-in demo.
 
 ## Download and unblock
 
@@ -13,14 +42,6 @@ Unlocks Kingston DataTraveler 5000 (DT5000) USB sticks automatically when you pl
 Windows marks files that come from the internet, and may refuse to extract this one until you do step 2. The app isn't signed, so Windows can't tell you who made it. Only unblock a copy you downloaded from this page.
 
 Already extracted it and Windows says it protected your PC? Click **More info**, then **Run anyway**.
-
-![The Sticks page, showing which sticks are unlocked, which need attention and which are in use by an array](manual/sticks-in-use.png)
-
-| A vault split across five sticks | An array rebuilding after a stick came back |
-| --- | --- |
-| ![The Vaults page: any 3 of 5 sticks open this vault](manual/vaults.png) | ![The Arrays page: one stick is being rebuilt from the others](manual/array-rebuild.png) |
-
-These pictures show the built-in demo.
 
 ## No DT5000? Try the demo
 Unblock and extract the zip as above, then double-click **Try the demo**. You get nine simulated sticks, one of them brand new. A few refuse to unlock on purpose, to show what that looks like.
@@ -37,10 +58,7 @@ The temporary folder is deleted when you close the demo.
 
 Click **Settings** > **Check this PC** to see what you have and get the exact command for anything missing. The Arrays page can add `mdadm` for you.
 
-Click **Help**, or press F1, for the illustrated manual. It is built in and works offline.
-
 ## Before you use it
-- **You need the stick's password.** This app cannot recover, guess or bypass one.
 - **It trades security for convenience.** Anyone using your unlocked Windows account can open your sticks. Don't use it where the encryption has to protect data from people with access to your PC.
 - **Wrong passwords can cost you your data.** A DT5000 locks after 10 failures and must be formatted. Keep a backup.
 - **It is early software.** So far it has been used with one batch of 2 GB sticks on one PC.
@@ -55,14 +73,25 @@ It opens Kingston's own login window, fills in your saved password and presses L
 **New sticks** need Kingston's setup window finished once. If you agree, the app does it for you: it accepts Kingston's licence on your behalf, enters your shared password, leaves the contact details blank and sets a fixed password reminder.
 - It acts only on setup pages it recognises, from Kingston software it knows. At anything else, it stops and leaves the window to you.
 - It never sets up a stick it has unlocked before.
-- So far this has been tested on a copy of Kingston's setup window, built from its page layouts, not on a real new stick.
+- It has been tested on a copy of Kingston's setup window, and has set up a real new stick.
 
 It cannot remove the encryption or the CD partition. See [PRIVACY.md](PRIVACY.md) for what is stored.
 
 ## Scattered vaults
 Files are encrypted, then the data and key are split so that, for example, any 3 of 5 sticks open them. You choose the numbers, from 2 to 16 sticks.
-- **Keep another copy.** This is new and has not been independently reviewed. Don't make a vault your only copy of anything.
-- **There is no recovery.** With too few pieces, nobody can open it.
+
+![A vault that needs any 3 of its 4 sticks. With all 4 or 3 here, it opens. With 2 originals and 2 new sticks, it won't. Swapping one stick at a time works.](manual/vault-pieces.png)
+
+**Swap sticks one at a time.** New sticks hold no part of a vault until the app rebuilds a piece on them, and it can only do that while enough of the others are plugged in. The app warns you when you unplug a stick that matters, and shows what to do.
+
+> [!WARNING]
+> **Keep another copy.** This is new and has not been independently reviewed. With too few pieces, nobody can open a vault, so don't make it your only copy of anything.
+
+![A vault with no stick to spare, and what to do about it](manual/vault-edge.png)
+
+<details>
+<summary><b>More about vaults</b></summary>
+
 - **Open** lists the files and folders inside once enough sticks are present. It restores nothing, isn't logged, and closes if too many sticks are removed.
 - Click a file in that list to open it. The app makes a temporary, read-only copy in `%LOCALAPPDATA%\StickyMcStickface\Opened`, and deletes it when too few sticks are left or the app closes. If another program still has it open, it goes the next time the app starts. Changes are not saved back. Deleted copies may be recoverable from your PC's disk with special tools. Programs and scripts can't be opened this way.
 - **Delete this vault** only reaches sticks that are plugged in. **Delete all** on the Vaults page leaves arrays, treasure hunts and your other files alone.
@@ -72,13 +101,22 @@ Files are encrypted, then the data and key are split so that, for example, any 3
 - **Edit** adds, removes, replaces and moves files, by button or drag and drop. All the vault's sticks must be plugged in. Changes can be undone until you save, and you are warned before anything is lost for good.
 - Saving writes a complete new version with a new key, checks it, then deletes the old one. Each stick needs room for both. If saving is interrupted before the check, the old version still opens.
 - Removed files are deleted, not wiped, so recovery tools might bring them back for someone with enough of the sticks.
-- "Check and repair" mends damaged pieces. "Replace a lost piece" rebuilds one on another stick, but the lost stick still counts as a piece if found. If that worries you, make a new vault and delete the old pieces.
+- "Check and repair" mends damaged pieces. **Replace missing stick** rebuilds a piece on another stick, but the lost stick still counts as a piece if found. If it comes back, **Remove extra piece** deletes one of the two. If it doesn't, **Change the key** makes a new version that old pieces can't be used with.
 - The encryption is AES-256-GCM, the key split is Shamir's scheme, and the data split is Reed-Solomon. The format is described in `src/Core/Vault.cs`.
+
+</details>
 
 ## Arrays
 Each stick holds one large file in a folder called `StickyArray`. Linux joins those files with its standard `mdadm` software and shows the result as a folder in File Explorer. No stick is formatted, and vaults and other files can stay on the same sticks.
-- **It is an experiment.** Keep another copy of anything you store. On real DT5000 sticks through WSL, a four-stick RAID 6 array has been made, checked, run with one stick pulled out, and rebuilt when it came back. In version 0.5 a returned stick has unlocked and been rebuilt without help.
+
+![The Arrays page: one stick is being rebuilt from the others](manual/array-rebuild.png)
+
+- **It is an experiment.** Keep another copy of anything you store. On real DT5000 sticks through WSL, a four-stick RAID 6 array has been made, checked, run with one stick pulled out, and rebuilt when it came back. In version 0.6 a brand new stick was set up and took over from a missing one without help.
 - Choose RAID 5, RAID 1, RAID 6, RAID 0 or a spanned volume (JBOD). The last two lose everything if one stick is lost.
+
+<details>
+<summary><b>More about arrays</b></summary>
+
 - **Click Stop array before unplugging its sticks.** With RAID 5, 1 or 6 you can pull a stick out for fun. It rejoins and is rebuilt when it comes back.
 - A running array also gets its own drive letter if Windows allows it, so **This PC** shows its size and free space. The app tries this each time an array starts, and removes the letter when it stops. If Windows won't do it, the array stays a folder and the app shows its space.
 - **Replace a lost stick** in RAID 5, 1 or 6 with another. The app offers this when you plug in a brand new one, and can do it without asking if you turn that on. If the old stick comes back, it can be a spare, one more copy in a mirror, or cleared.
@@ -86,23 +124,34 @@ Each stick holds one large file in a folder called `StickyArray`. Linux joins th
 - Files in an array are protected only by each stick's own password. Use a vault for secrets.
 - The app runs its helper, `src/Core/array-helper.sh`, as Linux's root user inside WSL. It needs no Windows administrator rights.
 
+</details>
+
+## Not just for games
+
+<a href="SERIOUS-USES.md"><img src="docs/art/serious.png" alt="Not just for games. No one person holds the key." width="100%"></a>
+
+A vault makes sure **no one person can open a secret alone, and no one lost stick can destroy it**. That is useful for:
+- **Break-glass access:** an emergency admin password that any 3 of 5 people can reach together, and any 2 can't.
+- **Recovery keys:** an offline copy with no single point of failure.
+- **Separation of duties:** two or three person control, using nothing but sticks and separate safes.
+- **Changing keys:** one click writes a new version, so pieces on lost sticks stop counting towards it.
+
+It hasn't been independently reviewed or certified, so use it beside something proven. **[Serious uses](SERIOUS-USES.md)** covers choosing numbers, setting up a kit, and the limits.
+
 ## Treasure hunts
 A secret message is split the same way, with a clue on each stick. Clues are readable as soon as a stick is unlocked. Finds are remembered until the app closes, so players need only one USB port. The PC used needs this app and the sticks' password.
 
 **Don't play on your everyday PC.** Use a blank one set up just for the game, and give the hunt its own password. Help > **Treasure hunts** covers this, protecting the sticks and choosing hiding places.
 
+![Clues appear as sticks are found](manual/hunt.png)
+
 ## Health checks
 These write test data to free space, read it back from the stick itself, then delete it. Your files are not touched. A pass means no fault was found today, not that the stick will last. Each full check uses a little of the stick's life.
 
-## Build and test
-Needs the .NET 10 SDK.
-
-    dotnet run --project tests
-    dotnet publish src -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
-
-`manual/pictures.sh` retakes the manual's pictures from the demo. `tests/arrays` runs real RAID tests and needs a spare Linux machine: read the note at the top first. `tests/windows` checks the login and setup steps against the mock Kingston window in `mock`. `tests/drives` checks array drive letters on real Windows with WSL.
-
 ## Where this could go
+
+<a href="ROADMAP.md"><img src="docs/art/roadmap.png" alt="Where could this go? Any drive. Any mix. Help build it." width="100%"></a>
+
 Today the app is for one model of stick. The idea is bigger: give old drives of any make a second life, and make a pile of them more dependable together than apart.
 - **Any USB drive**, encrypted or not, in mixed makes and sizes.
 - **Network drives** alongside USB ones.
@@ -117,6 +166,18 @@ None of this exists yet, and it is more than one person can build. **[The roadma
 Reports from other DT5000 batches are welcome. **Report a problem** on the Health page fills in a GitHub issue for you, with names, serial numbers and file paths taken out. You see it all first, and nothing is posted until you click Create on GitHub.
 
 Please don't upload Kingston's files or contribute code derived from decompiling them.
+
+<details>
+<summary><b>Build and test</b></summary>
+
+Needs the .NET 10 SDK.
+
+    dotnet run --project tests
+    dotnet publish src -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
+
+`manual/pictures.sh` retakes the manual's pictures from the demo. `tests/arrays` runs real RAID tests and needs a spare Linux machine: read the note at the top first. `tests/windows` checks the login and setup steps against the mock Kingston window in `mock`. `tests/drives` checks array drive letters on real Windows with WSL.
+
+</details>
 
 ## Licence
 Created by Miccy D with AI assistance. [MIT](LICENSE). See also [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
