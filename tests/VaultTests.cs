@@ -101,7 +101,7 @@ static class VaultTests
         test("vault: contents list is right, needs enough pieces, restores nothing", () =>
         {
             var src = Source(5_000_000, 0, 7, (3 << 20) - 5, 1 << 20, 1); var items = Archive.Collect([src]).Items; var s = Sticks(3); Make(src, s, 2);
-            foreach (var pair in new[] { s.Take(2), s.Skip(1), s }) { var l = Vault.List(Vault.Scan(pair).Single()); Must(l.Select(i => (i.Name, i.Size, i.IsFolder, i.Modified)).SequenceEqual(items.Select(i => (i.Name, i.Size, i.IsFolder, i.Modified))), "list differs"); }
+            foreach (var pair in new[] { s.Take(2), s.Skip(1), s }) { var l = Vault.List(Vault.Scan(pair).Single()); Must(l.Select(i => (i.Name, i.Size, i.IsFolder, i.Modified)).SequenceEqual(items.Select(i => (i.Name, i.Size, i.IsFolder, i.Modified))), "list differs: " + string.Join("; ", l.Zip(items).Where(x => (x.First.Name, x.First.Size, x.First.Modified) != (x.Second.Name, x.Second.Size, x.Second.Modified)).Select(x => $"{x.First.Name} {x.First.Size} {x.First.Modified:O} / {x.Second.Name} {x.Second.Size} {x.Second.Modified:O}"))); }
             Throws<InvalidOperationException>(() => Vault.List(Vault.Scan(s.Take(1)).Single()), "one piece"); Must(s.All(p => Directory.GetFileSystemEntries(p.Root, "*", SearchOption.AllDirectories).Length == 2), "extra files");
             for (int z = (1 << 20) - 140; z < (1 << 20) + 5; z += 3) { var one = Vault.Create("e", [new("a", null, z, DateTime.UtcNow, false, new byte[z]), new("b", null, 2, DateTime.UtcNow, false, [1, 2])], Sticks(2), 2); Must(string.Join(",", Vault.List(one).Select(i => i.Name + i.Size)) == $"a{z},b2", "block edge " + z); }
         });
