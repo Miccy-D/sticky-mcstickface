@@ -65,7 +65,7 @@ public partial class MainWindow
     /// <summary>Looks for one useful thing to do or offer after sticks change. Each offer is made once.</summary>
     void NextOffer()
     {
-        if (NoOffers || _leaving || _left || _vm.T.Busy || Sheets.Any(x => x.IsVisible)) return;
+        if (NoOffers || _m.AnyOff || _leaving || _left || _vm.T.Busy || Sheets.Any(x => x.IsVisible)) return;
         var snap = _m.Snapshot(); var states = snap.ToDictionary(x => x.Stick.Info.Key, x => x.Stick.State);
         if (states.Values.Contains(StickState.NeedsSetup) && !_m.Read(d => d.AskedSetup)) { Try(() => _m.Edit(d => d.AskedSetup = true)); AskSetup(null); return; }
 

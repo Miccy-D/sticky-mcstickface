@@ -33,6 +33,14 @@ Test("setup finished by hand counts as a new stick", () => { var f = new Fake(A)
 Test("the reminder never resembles the password", () => { foreach (var p in new[] { "Sticky99!", "Usual1!aB", "Bob411", "xSETup1McS usual owner" }) { var h = PasswordRules.Reminder(p); for (int i = 0; i + 3 <= p.Length; i++) if (h.Contains(p.Substring(i, 3), StringComparison.OrdinalIgnoreCase)) throw new Exception(p + " / " + h); } Eq("Set up with Sticky McStickface", PasswordRules.Reminder("Bob411")); });
 Test("no password saved: no tries", () => { var f = new Fake(A) { Pw = null }; f.Build(null); f.Pump(4); Eq(0, f.Calls); f.M.SetPassword("Abc123"); f.Pump(3); Eq(1, f.Submits); });
 Test("password rules match the manual", () => { Eq(null, PasswordRules.Problem("Bob411")); Eq(null, PasswordRules.Problem("ABC$123")); Eq(false, PasswordRules.Problem("abcdef1") == null); Eq(false, PasswordRules.Problem("Ab1") == null); });
+Test("switched off in the app: gone until switched on, and no password is sent", () =>
+{
+    var f = new Fake(A); f.Pump(3); Eq(1, f.Submits); Eq(true, f.M.SwitchOff("A")); Eq(0, f.M.Snapshot().Count); f.Pump(5); Eq(0, f.M.Snapshot().Count); Eq(true, f.M.IsOff("A")); Eq(0, f.Removed); Eq(false, f.M.SwitchOff("A")); Eq(false, f.M.SwitchOff("none"));
+    f.M.SwitchOn("A"); f.Pump(3); Eq(StickState.Unlocked, f.State("A")); Eq(1, f.Submits); Eq(false, f.M.AnyOff);
+});
+Test("switched off, then really unplugged: it's on again when it comes back", () => { var f = new Fake(A); f.Pump(3); f.M.SwitchOff("A"); f.Unplug("A"); f.Pump(3); Eq(false, f.M.AnyOff); Eq(1, f.Removed); f.Plug(A); f.Pump(3); Eq(StickState.Unlocked, f.State("A")); });
+Test("switching off and on doesn't get round a paused password", () => { var f = new Fake(A) { Right = false }; f.Pump(3); Eq(1, f.Submits); for (int i = 0; i < 6; i++) { f.M.SwitchOff("A"); f.Pump(2); f.M.SwitchOn("A"); f.Pump(3); } Eq(1, f.Submits); Eq(StickState.Paused, f.State("A")); });
+Test("a locked stick that's switched off still counts as plugged in", () => { var f = new Fake(A); f.Pw = null; f.Build(null); f.Pump(3); f.M.SwitchOff("A"); f.Plug(A with { Key = "Z" }); f.M.SetPassword("Abc123"); f.Pump(3); Eq(2, f.LockedSeen); });
 Test("requirements: right advice for each WSL state", () => { Eq("wsl --install", Needs.Wsl(null, false).Command); Eq("wsl --update", Needs.Wsl(null, true).Command); Eq("wsl --install -d Ubuntu", Needs.Wsl("3.0.1", false).Command); Eq(Needs.MdadmCommand, Needs.Wsl("3.0.1", true).Command); foreach (var n in new[] { Needs.Wsl(null, false), Needs.Wsl(null, true), Needs.Wsl("3", false) }) Eq(NeedState.Optional, n.State); Eq(NeedState.Missing, Needs.Letters(1).State); Eq(NeedState.Ok, Needs.Windows(new(10, 0, 19045), true).State); });
 VaultTests.Run(Test); RecordTests.Run(Test); HashLabTests.Run(Test); CryptoLabTests.Run(Test); LessonTests.Run(Test);
 Console.WriteLine(bad == 0 ? "All passed" : bad + " failed"); return bad;
@@ -40,7 +48,7 @@ Console.WriteLine(bad == 0 ? "All passed" : bad + " failed"); return bad;
 class Fake : IStickScanner, IUnlocker, ILauncherTrust, IPasswordStore
 {
     readonly Dictionary<string, StickInfo> _in = new(); Settings _s = null!; public StickManager M = null!;
-    public bool Right = true, CrashAfterSubmit, NoWindow, Setup, SetupLogin, SetupAgain; public string? WrongFor, Pw = "Abc123", Print = StickManager.KnownLauncher; public int Submits, Calls, SetUps;
+    public bool Right = true, CrashAfterSubmit, NoWindow, Setup, SetupLogin, SetupAgain; public string? WrongFor, Pw = "Abc123", Print = StickManager.KnownLauncher; public int Submits, Calls, SetUps, LockedSeen;
     public Fake(params StickInfo[] s) { foreach (var i in s) Plug(i); Build(null); }
     public void Build(string? path) { _s = new Settings(path); M = new StickManager(this, this, this, this, _s); }
     public void Pump(int n) { for (int i = 0; i < n; i++) { M.Refresh(); while (M.ProcessNext()) { } } }
@@ -50,7 +58,7 @@ class Fake : IStickScanner, IUnlocker, ILauncherTrust, IPasswordStore
     public IReadOnlyList<StickInfo> Scan() => _blink ? [] : _in.Values.ToList();
     public UnlockOutcome Unlock(StickInfo s, string p, int n, Func<bool> u, Action before)
     {
-        Calls++; if (NoWindow) return new(UnlockKind.NoWindow, "none"); if (Setup) return new(UnlockKind.NeedsSetup, "new");
+        Calls++; LockedSeen = n; if (NoWindow) return new(UnlockKind.NoWindow, "none"); if (Setup) return new(UnlockKind.NeedsSetup, "new");
         before(); Submits++; if (CrashAfterSubmit) throw new Exception("crash");
         if (!Right || WrongFor == s.Key) return new(UnlockKind.Rejected, "no", 9); Open(s.Key); return new(UnlockKind.Unlocked);
     }

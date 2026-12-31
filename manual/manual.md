@@ -16,6 +16,7 @@ Tap a line to jump to it.
 - [Sticks](#sticks)
   - [What the labels mean](#what-the-labels-mean)
   - [New sticks](#new-sticks)
+  - [Switch a stick off without touching it](#switch-a-stick-off-without-touching-it)
   - [Settings](#settings)
 - [Vaults](#vaults)
   - [Make a vault](#make-a-vault)
@@ -131,6 +132,20 @@ If you agree, it accepts Kingston's licence for you, enters your shared password
 - **It stops if anything looks unfamiliar.** Kingston's window stays open for you to finish yourself, using your shared password.
 - **It never sets up a stick it has unlocked before**, because setting one up again may erase it. A stick you used before version 0.6 counts once 0.6 has unlocked it.
 - To turn this on or off, click **Settings** and use **Set up new sticks**. It also needs **Log in to sticks automatically** to be on. If that is off, click **Set it up** on the stick's card.
+
+### Switch a stick off without touching it
+
+Click **Stick switches** at the top of the app. Each stick gets a switch. Turn one off and the app acts as if you'd pulled it out, which is handy on a projector or when the sticks are out of reach.
+
+![Stick switches. One stick is off, and the vault shows a piece missing.](switches.png)
+
+- **Click a stick** to switch it off, and again to switch it on. **Switch all on** brings every stick back.
+- **An amber dot** means the stick holds a piece of a vault or array.
+- **If a running array is using it, the app asks first**, and tells you whether the array will keep going or stop.
+- **It isn't an eject.** The stick is still plugged in and unlocked, and Windows can still open it. Before you really pull it out, close the app or stop its array.
+- **Every stick is on again** when you restart the app, or when you unplug a stick and plug it back in.
+
+While any stick is off, the app stops offering to set up or replace sticks.
 
 ### Settings
 
@@ -331,6 +346,8 @@ With Shared safety, Mirror or Double safety, you can pull a stick out while the 
 Plug it back in. Once its card on the **Sticks** page says Unlocked, it rejoins and is rebuilt from the others. You can keep using your files, but don't pull another stick until it finishes.
 
 ![The returned stick being rebuilt.](array-rebuild.png)
+
+No hands free? **[Stick switches](#switch-a-stick-off-without-touching-it)** do the same from the screen.
 
 **Check sticks agree** reads the whole array and confirms that every stick matches.
 
@@ -545,7 +562,7 @@ It's kept in one file on your PC, and nothing is sent anywhere.
 
 ### Teaching a group
 
-Click **Larger text** when you use a projector. **For teachers** has advice on running a session, and a table linking each idea to its full-size version. **LABS.md**, in the zip and on GitHub, has the same words for printing.
+Click **Larger text** when you use a projector. With real sticks, use **[Stick switches](#switch-a-stick-off-without-touching-it)** to take one away without leaving the keyboard. **For teachers** has advice on running a session, and a table linking each idea to its full-size version. **LABS.md**, in the zip and on GitHub, has the same words for printing.
 
 The app remembers which labs you've finished, on this PC only. **Start over** clears that.
 

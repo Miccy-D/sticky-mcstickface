@@ -82,6 +82,21 @@ public sealed class StickManager
     StickRecord Rec(Stick s) => _settings.For(s.Info.Key);
     void Write(string m) => Log?.Invoke(m);
 
+    // ---- switched off in the app ----
+    // A stick that is switched off is left out of everything, as if it were unplugged. Nothing is sent to it, and Windows still sees it.
+    readonly Dictionary<string, (StickInfo Info, int Missed)> _off = new();
+    public bool AnyOff { get { lock (_gate) return _off.Count > 0; } }
+    public bool IsOff(string key) { lock (_gate) return _off.ContainsKey(key); }
+    public List<(string Key, string Name, bool Off)> Switches() { lock (_gate) return _sticks.Values.Select(s => (s.Info, false)).Concat(_off.Values.Select(o => (o.Info, true))).OrderBy(x => x.Item1.CdRoot).ThenBy(x => x.Item1.Key).Select(x => (x.Item1.Key, Name(x.Item1), x.Item2)).ToList(); }
+    /// <summary>False if the stick is being unlocked or isn't here.</summary>
+    public bool SwitchOff(string key)
+    {
+        lock (_gate) { if (!_sticks.TryGetValue(key, out var s) || s.State is StickState.Unlocking or StickState.Queued) return false; _off[key] = (s.Info, 0); _sticks.Remove(key); Write($"{Name(s.Info)} switched off in the app. It is still plugged in"); }
+        Changed?.Invoke(); return true;
+    }
+    /// <summary>It comes back as if it had just been plugged in, so the usual password rules apply. A paused stick stays paused.</summary>
+    public void SwitchOn(string key) { lock (_gate) { if (!_off.Remove(key, out var o)) return; Write($"{Name(o.Info)} switched on in the app"); } Refresh(); }
+
     public void Refresh()
     {
         var seen = _scanner.Scan().GroupBy(i => i.Key).ToDictionary(g => g.Key, g => g.First());
@@ -89,6 +104,12 @@ public sealed class StickManager
         lock (_gate)
         {
             _scan++;
+            foreach (var (key, o) in _off.ToList())
+            {
+                if (seen.Remove(key, out var now)) _off[key] = (now, 0);
+                else if (o.Missed > 0) { _off.Remove(key); _moved[key] = _scan; removed.Add(key); Write($"{Name(o.Info)} removed"); } // really unplugged, so it is on again next time
+                else _off[key] = (o.Info, 1);
+            }
             foreach (var key in _sticks.Keys.Except(seen.Keys).ToList())
             {
                 if (_sticks[key].State == StickState.Unlocking) continue; // the unlock worker owns it
@@ -182,7 +203,7 @@ public sealed class StickManager
                 Set(s, StickState.Paused, $"{MaxFailures} failed tries. Use Kingston's own window for this one: the stick locks itself at 10.");
                 return true;
             }
-            locked = _sticks.Values.Count(x => !x.Info.DataReady);
+            locked = _sticks.Values.Count(x => !x.Info.DataReady) + _off.Values.Count(o => !o.Info.DataReady);
             Set(s, StickState.Unlocking);
         }
         Changed?.Invoke();

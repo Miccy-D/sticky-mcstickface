@@ -1,3 +1,3 @@
 @echo off
 rem Starts simulation mode, with pretend sticks. Your real sticks are not touched.
-start "" "%~dp0StickyMcStickface-Learners-Edition-0.8.1.exe" --simulation
+start "" "%~dp0StickyMcStickface-Learners-Edition-0.8.2.exe" --simulation

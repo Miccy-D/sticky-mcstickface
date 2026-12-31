@@ -92,6 +92,10 @@ Windows marks files that come from the internet, and may refuse to extract this 
 
 Already extracted it and Windows says it protected your PC? Click **More info**, then **Run anyway**.
 
+## Showing a group? Use the switches
+
+Click **Stick switches** to take a real stick away without touching it, and bring it back the same way. The app acts as if you'd pulled it out, so the vault or array on the projector reacts. It isn't an eject: the stick stays plugged in and unlocked.
+
 ## No DT5000? Use simulation mode
 
 ![Simulation mode: a glowing edge, a banner, and a row of pretend sticks to unplug](manual/simulation.png)

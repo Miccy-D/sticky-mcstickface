@@ -756,7 +756,7 @@ Teaching a group? See [For teachers](#for-teachers).
 
 ### Running a session
 
-- **On a projector:** click **Larger text** on the Learn tab.
+- **On a projector:** click **Larger text** on the Learn tab. With real sticks, **Stick switches** takes one away without anyone having to reach for it.
 - Use made-up secrets and names. Leaving the simulation deletes its files.
 - Ask people to **predict before they click**. Being wrong is the memorable part.
 - With real DT5000 sticks, use a spare PC and a throwaway password, and label the sticks.
