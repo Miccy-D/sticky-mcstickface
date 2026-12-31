@@ -8,3 +8,10 @@ updates:
     directory: /src
     schedule:
       interval: monthly
+    # The Avalonia packages only work when they all have the same version, so they move together. A new major version is a job for a person.
+    groups:
+      avalonia:
+        patterns: ["Avalonia*"]
+    ignore:
+      - dependency-name: "Avalonia*"
+        update-types: ["version-update:semver-major"]
