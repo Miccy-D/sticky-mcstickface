@@ -1,11 +1,12 @@
-<p align="center"><img src="docs/art/serious.png" alt="Not just for games. No one person holds the key." width="100%"></p>
+![Serious ideas, small sticks. No one person holds the key. No one loss destroys it.](docs/art/serious.png)
 
-# Serious uses
+# Serious ideas, small sticks
 
-Treasure hunts are the fun side. Underneath, a vault does something security teams have wanted for decades: **it makes sure no one person can open a secret alone, and no one lost stick can destroy it.**
+Treasure hunts are the fun side. Underneath, a vault shows an idea security teams have relied on for decades: **no one person can open a secret alone, and no one lost stick can destroy it.**
 
-> [!WARNING]
-> **Read [the limits](#the-limits) before you rely on this.** The vault encryption has not been independently reviewed or certified. Use it to learn, to rehearse, or as an extra layer beside something proven. Don't make it the only way back into anything that matters.
+> **This is an experiment for learning, not a security product.** It hasn't been independently reviewed or certified. Use this guide to understand and rehearse the ideas with made-up secrets, then use proven products for real ones. Read [the limits](#the-limits) and [the known weaknesses](SECURITY.md).
+
+**Teaching or training?** [The labs](LABS.md) turn all of this into exercises, using the free demo.
 
 - [What a vault gives you](#what-a-vault-gives-you)
 - [Where it fits](#where-it-fits)
@@ -88,8 +89,7 @@ Emergency access is a good match for the idea. Microsoft advises keeping emergen
 
 **Where a vault fits:** make a **2 of 3** vault and give one stick each to the supplier, the customer and a neutral party. Nobody can open it alone, and one lost stick doesn't lose the code.
 
-> [!IMPORTANT]
-> **Use it as a second, short-term copy, never the main deposit.** Old flash sticks are poor long-term storage. Keep the main deposit with a professional agent or on storage meant for the job.
+> **Try it with a pretend deposit first. If you ever use it for more, make it a second, short-term copy, never the main one.** Old flash sticks are poor long-term storage. Keep the main deposit with a professional agent or on storage meant for the job.
 
 **What to put in**
 - The source with its history, as one file: `git bundle create product.bundle --all`
@@ -222,6 +222,7 @@ An array is also not a backup. If a file is deleted or damaged by a program, eve
 
 ## The limits
 
+- **It's a learning experiment.** [Known weaknesses](SECURITY.md) lists what we already know is wrong with it.
 - **Not reviewed or certified.** No independent expert has checked the design or the code, and the app has no FIPS 140 validation. If a regulator, auditor or contract sets your requirements, use an approved product.
 - **One PC sees everything.** When a vault opens, the whole secret is on that computer. Malware there, or the person at the keyboard, can copy it. Splitting protects a secret in storage, not in use.
 - **Sticks, not people.** The app doesn't know who is holding a stick. One person who collects K sticks and knows their password can open the vault.

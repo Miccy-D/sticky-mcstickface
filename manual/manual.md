@@ -1,4 +1,6 @@
-# Sticky McStickface manual
+# Sticky McStickface: Learner's Edition
+
+**This is a fun experiment for learning, not a security product.** It hasn't been independently reviewed. Play with it, break it, and don't rely on it for real secrets. **SECURITY.md** lists what we already know is wrong with it.
 
 Pictures show the built-in demo, so your sticks will have different names.
 
@@ -36,6 +38,7 @@ Tap a line to jump to it.
   - [Run a safe hunt](#run-a-safe-hunt)
 - [Health checks](#health-checks)
 - [Not just for games](#not-just-for-games)
+- [Learn with it](#learn-with-it)
 - [Using them together](#using-them-together)
 - [If something goes wrong](#if-something-goes-wrong)
   - [Report a problem](#report-a-problem)
@@ -437,7 +440,7 @@ A pass means no fault was found today. It doesn't promise the stick will last. I
 
 ## Not just for games
 
-A vault means no one person can open a secret alone, and no one lost stick can destroy it. That suits more than photos:
+A vault means no one person can open a secret alone, and no one lost stick can destroy it. Organisations use the same idea for these, and you can try each one in miniature with made-up secrets:
 
 - **Emergency access.** Put the password for an emergency admin account in a 3-of-5 vault, and give the sticks to five people or safes. Any three can get in. Two can't.
 - **Backup and recovery keys.** Keep an offline copy that survives a fire in one building.
@@ -463,6 +466,30 @@ A vault means no one person can open a secret alone, and no one lost stick can d
 - **Arrays don't do this.** They keep files available when a stick fails, but anyone at the PC can read them.
 
 There is a longer guide, with a step-by-step kit, in **SERIOUS-USES.md**. It comes in the zip and is on the app's GitHub page.
+
+<!-- github -->
+[Back to contents](#contents)
+<!-- /github -->
+
+## Learn with it
+
+The demo is a safe place to break things. Unblock and extract the zip, then double-click **Try the demo**. It uses simulated sticks and deletes its files when you close it.
+
+Click **Unplug or plug in** at the top to pull a stick out or put it back. Then watch what a vault or array does.
+
+![In the demo, unplug too many sticks and the vault stops opening.](demo-lab.png)
+
+Things to try:
+
+- **How many can you lose?** Unplug sticks from a vault one at a time until it stops opening. Then plug any one back in.
+- **What's on one stick?** Click **Open** on a stick's card and look at its piece of the vault.
+- **Rewrite history.** Keep a record, click **Show in folder**, change one letter in Notepad, then open the record again.
+- **Change one letter.** Click **Hash lab**. One changed digit flips about half of a hash's bits. Then look for two texts that share the start of a hash, and see two different files with the same MD5.
+- **Survive a failure.** Unplug a stick from a RAID 5 array and put it back. Then unplug two.
+
+![The Hash lab: one changed digit flips about half of the bits.](hash-lab.png)
+
+**LABS.md** has eleven exercises for security and enterprise architecture teaching, with questions to argue about and how each idea works at full scale. It comes in the zip and is on the app's GitHub page.
 
 <!-- github -->
 [Back to contents](#contents)

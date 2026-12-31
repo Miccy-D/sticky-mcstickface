@@ -6,7 +6,7 @@ public sealed class Demo : IStickScanner, IUnlocker, ILauncherTrust, IPasswordSt
 {
     readonly DateTime _t0 = DateTime.UtcNow; readonly HashSet<int> _open = new(), _out = new();
     public static Demo? Current; public Demo() => Current = this;
-    public void Pull(int i) { lock (_open) { _out.Add(i); _open.Remove(i); } } public void Replug(int i) { lock (_open) _out.Remove(i); _moved = true; } bool _moved; public void Hurry() => _moved = true;
+    public void Pull(int i) { lock (_open) { _out.Add(i); _open.Remove(i); } } public bool IsOut(int i) { lock (_open) return _out.Contains(i); } public void Replug(int i) { lock (_open) _out.Remove(i); _moved = true; } bool _moved; public void Hurry() => _moved = true;
     string? _pw = "Demo-123";
     public IReadOnlyList<StickInfo> Scan()
     {
