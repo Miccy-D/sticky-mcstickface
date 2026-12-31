@@ -20,10 +20,10 @@ public partial class MainWindow
         _learn.OpenWeb = u => Try(() => Process.Start(new ProcessStartInfo(u) { UseShellExecute = true })); _learn.Practise = l => { if (_demo) StartGuide(l); else StartSimulation(l.Key); };
         _guideTimer.Tick += (_, _) => WatchGuide(); if (_demo && Program.FromApp) { TabLearn.IsVisible = false; if (_learn.Lessons.FirstOrDefault(l => l.Key == Program.Lab) is { } lab) Opened += (_, _) => StartGuide(lab); } else if (_demo && !Program.TryLabs && Program.Lab is { } key) { TabLearn.IsChecked = true; _learn.Open(key, 2); }
     }
-    /// <summary>If something on the Learn page breaks, say so and carry on: nothing there touches files. Anything else still closes the app, because carrying on could do harm.</summary>
+    /// <summary>If something breaks while the Learn page is showing and no job is running, say so and carry on: nothing there touches files. (Where the error came from can't be used to decide, because a release build leaves that out.) Anything else still closes the app, because carrying on could do harm.</summary>
     internal void Trouble(DispatcherUnhandledExceptionEventArgs e)
     {
-        OnLog("Unexpected error: " + string.Join(" / ", e.Exception.ToString().Split('\n').Take(8).Select(x => x.Trim()))); if (Program.TryLabs && !_breaking || Program.Shots != null || TabLearn.IsChecked != true || _vm.T.Busy || (e.Exception.StackTrace is not { } at || !at.Contains("Sticky.UI.Learn") && !at.Contains("Sticky.UI.Explainer"))) return;
+        OnLog("Unexpected error: " + string.Join(" / ", e.Exception.ToString().Split('\n').Take(8).Select(x => x.Trim()))); if (Program.TryLabs && !_breaking || Program.Shots != null || TabLearn.IsChecked != true || _vm.T.Busy || Sheets.Any(x => x.IsVisible)) return;
         e.Handled = true; LeaveGuide(null, null); _learn.Home(); _vm.T.Say("That lab stopped working, so you're back at the list. Your sticks and files aren't affected.", false);
     }
     bool _breaking, _offersWere; // questions about new sticks wait until the guide is closed
@@ -31,7 +31,7 @@ public partial class MainWindow
     void LeaveGuide(object? s, RoutedEventArgs? e) { if (_guided != null) NoOffers = _offersWere; _guided = null; _guideTimer.Stop(); GuideBar.IsVisible = false; GuideRing.IsVisible = false; LaySim(); }
     void GuideTo(int i)
     {
-        _guideStep = i; LaySim(); _guideDone = _wasUndone = false; var l = _guided!; var step = l.Steps[i]; GuideWhere.Text = $"{l.Title}: step {i + 1} of {l.Steps.Count}"; GuideText.Children.Clear(); GuideText.Children.Add(Doc.Line(step.Text, 15.5, FontWeight.Normal)); GuideShow.IsVisible = step.Show != ""; GuideHelp.IsVisible = step.Help == "sample"; GuideHelp.Content = "Add sample files"; GuideBack.IsEnabled = i > 0; GuideNext.Content = i == l.Steps.Count - 1 ? "See what happened" : "Next step"; TellGuide();
+        _guideStep = i; LaySim(); _guideDone = _wasUndone = false; var l = _guided!; var step = l.Steps[i]; GuideWhere.Text = $"{l.Title}: step {i + 1} of {l.Steps.Count}"; GuideText.Children.Clear(); GuideText.Children.Add(Doc.Line(step.Text, 15.5, FontWeight.Normal)); _wasUndone = step.When != "" && !GuideMet(step.When); GuideShow.IsVisible = step.Show != ""; GuideHelp.IsVisible = step.Help == "sample"; GuideHelp.Content = "Add sample files"; GuideBack.IsEnabled = i > 0; GuideNext.Content = i == l.Steps.Count - 1 ? "See what happened" : "Next step"; TellGuide();
         GuideDots.Children.Clear(); for (int n = 0; n < l.Steps.Count; n++) GuideDots.Children.Add(new Border { Width = n == i ? 22 : 9, Height = 9, CornerRadius = new(5), Background = Brush.Parse(n == i ? "#F2B84B" : n < i ? "#4CCB8F" : "#3A4350") });
     }
     void TellGuide() { bool auto = _guided!.Steps[_guideStep].When != ""; GuideSaid.Text = _guideDone ? "✓ Done. Have a look at what changed, then go on." : auto ? "This ticks itself off when you've done it." : "Click Next step when you're ready."; GuideSaid.Foreground = Brush.Parse(_guideDone ? "#4CCB8F" : "#9BA5B3"); GuideNext.Classes.Set("main", _guideDone || !auto); GuideNext.Classes.Set("quiet", !_guideDone && auto); }
