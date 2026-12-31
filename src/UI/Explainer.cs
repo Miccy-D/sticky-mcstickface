@@ -35,7 +35,7 @@ public sealed class Explainer : Control
     public override void Render(DrawingContext c)
     {
         c.DrawRectangle(Brush.Parse("#10151B"), null, new Rect(0, 0, W, H), 12, 12); var s = new Stage(c, Done); _scene(s);
-        using (c.PushClip(new RoundedRect(new Rect(0, 0, W, H), 12))) c.FillRectangle(Brush.Parse("#1B2129"), new Rect(0, Scene, W, H - Scene));
+        c.DrawRectangle(Brush.Parse("#1B2129"), null, new RoundedRect(new Rect(0, Scene, W, H - Scene), 0, 0, 12, 12));
         s.Text(W / 2, Scene + (H - Scene) / 2, Captions[Beat], 16.5, Stage.White, max: W - 60, bold: true);
     }
 }
