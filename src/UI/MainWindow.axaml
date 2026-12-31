@@ -1,7 +1,19 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="Sticky.UI.MainWindow" Title="Sticky McStickface" Width="1080" Height="800" MinWidth="980" MinHeight="600"
-        Background="#0F1216" WindowStartupLocation="CenterScreen">
+        Background="#0F1216" WindowStartupLocation="CenterScreen" Icon="/UI/app.ico">
+  <Panel>
   <DockPanel>
+    <Border Name="SimBar" DockPanel.Dock="Top" IsVisible="False" Background="#1E1833" Padding="24,14,24,10">
+      <StackPanel Spacing="8">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="14">
+          <TextBlock Text="SIMULATION MODE" FontSize="25" FontWeight="Black" LetterSpacing="1.5" Foreground="#C9B5FF" VerticalAlignment="Center" AutomationProperties.HeadingLevel="1"/>
+          <TextBlock Grid.Column="1" Text="A safe place to test. Everything here is pretend, and your real sticks and files aren't touched." FontSize="13.5" Foreground="#E4DDF7" TextWrapping="Wrap" VerticalAlignment="Center"/>
+          <Button Name="SimAll" Grid.Column="2" Classes="quiet" Content="Plug all in" IsEnabled="False" Click="PlugAllIn"/>
+          <Button Name="SimLeave" Grid.Column="3" Classes="quiet" Content="Leave simulation" Click="LeaveSimulation"/>
+        </Grid>
+        <Border Name="SimDock" BorderThickness="2" CornerRadius="11" Padding="4,5" Margin="-6,0"><StackPanel Spacing="5"><StackPanel Orientation="Horizontal" Spacing="16" Margin="3,0"><TextBlock Name="SimHint" FontSize="12.5"/><TextBlock FontSize="12.5" Foreground="#C9C0E6"><Run Text="●" Foreground="#F2B84B"/><Run Text=" holds a piece of a vault or array"/></TextBlock></StackPanel><UniformGrid Name="SimRow" Rows="1"/></StackPanel></Border>
+      </StackPanel>
+    </Border>
     <Border Name="GuideBar" DockPanel.Dock="Bottom" IsVisible="False" Background="#1D1B16" BorderBrush="#F2B84B" BorderThickness="0,2,0,0" Padding="28,13">
       <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14"><TextBlock Name="GuideWhere" Foreground="#F2B84B" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/><StackPanel Name="GuideDots" Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"/><Button Grid.Column="2" Classes="quiet" Content="Leave the guide" FontSize="12" Padding="10,4" Click="LeaveGuide"/></Grid>
@@ -17,6 +29,7 @@
           <StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Classes="dim" Text="{Binding Summary}"/><TextBlock Classes="dim" Text="·"/><TextBlock Classes="dim" Text="A fun experiment, not a security product"/></StackPanel>
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Name="SimOpen" Classes="quiet" Content="Simulation" IsVisible="False" Click="OpenSimulation" ToolTip.Tip="Practise with pretend sticks. Your real ones aren't touched"/>
           <Button Classes="quiet" Content="Settings" Click="OpenSettings"/>
           <Button Classes="quiet" Content="Help" Click="ShowHelp" ToolTip.Tip="Open the manual (F1)"/>
         </StackPanel>
@@ -32,7 +45,7 @@
       </StackPanel>
 
       <Border Grid.Row="2" Background="#2A2214" CornerRadius="10" Padding="16,11" Margin="0,16,0,0" IsVisible="{Binding Notice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14"><TextBlock Text="{Binding Notice}" Foreground="#F6D08A" TextWrapping="Wrap" VerticalAlignment="Center"/><StackPanel Name="DemoTools" Grid.Column="1" Orientation="Horizontal" Spacing="8" IsVisible="False"><Button Name="DemoSticks" Classes="quiet" Content="Unplug or plug in" Click="ShowDemoSticks"/></StackPanel></Grid>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14"><TextBlock Text="{Binding Notice}" Foreground="#F6D08A" TextWrapping="Wrap" VerticalAlignment="Center"/></Grid>
       </Border>
 
       <Border Name="LearnHost" Grid.Row="3" Margin="0,18,0,12" IsVisible="{Binding #TabLearn.IsChecked}"/>
@@ -81,6 +94,7 @@
         <StackPanel IsVisible="{Binding IsEmpty}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
           <TextBlock Text="No sticks plugged in" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Center"/>
           <TextBlock Classes="dim" Text="Plug in a DT5000 and it will appear here." HorizontalAlignment="Center"/>
+          <Button Name="SimEmpty" Classes="quiet" Content="No stick? Try the simulation" IsVisible="False" HorizontalAlignment="Center" Margin="0,8,0,0" Click="OpenSimulation"/>
           <Button Classes="quiet" Content="Read the manual" Click="ShowHelp" HorizontalAlignment="Center" Margin="0,8,0,0"/>
         </StackPanel>
       </Panel>
@@ -479,4 +493,6 @@
     <Canvas Name="RingLayer" IsHitTestVisible="False"><Border Name="GuideRing" IsVisible="False" BorderBrush="#F2B84B" BorderThickness="3" CornerRadius="12"/></Canvas>
   </Panel>
   </DockPanel>
+    <Border Name="SimGlow" IsVisible="False" IsHitTestVisible="False" BorderThickness="4" BoxShadow="inset 0 0 34 6 #A07C5CFF"><Border.BorderBrush><LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Offset="0" Color="#B79CFF"/><GradientStop Offset="0.5" Color="#5CC8FF"/><GradientStop Offset="1" Color="#B79CFF"/></LinearGradientBrush></Border.BorderBrush></Border>
+  </Panel>
 </Window>

@@ -55,7 +55,7 @@ public partial class MainWindow
     void AddPaths(IEnumerable<string> p) { foreach (var x in p) if (!_sources.Contains(x)) _sources.Add(x); }
     public sealed record Source(string Path) { public string Name => System.IO.Path.GetFileName(Path.TrimEnd('\\', '/')) is { Length: > 0 } f ? f + (Directory.Exists(Path) ? "/" : "") : Path; public string Tip => "Remove " + Name; }
     void ShowSources() { MakeList.ItemsSource = _sources.Select(p => new Source(p)).ToList(); bool any = _sources.Count > 0; MakeListBox.IsVisible = any; MakeIcon.IsVisible = !any; MakeTotal.Text = ""; MakeZoneText.Text = ZoneRest; }
-    string ZoneRest => _sources.Count > 0 ? "Drop more files or folders here" : "Drop files or folders here"; int _counting;
+    string ZoneRest => _demo && Program.Shots == null ? "Click to add made-up files" : _sources.Count > 0 ? "Drop more files or folders here" : "Drop files or folders here"; int _counting;
     async Task Count()
     {
         int turn = ++_counting; MakeError.IsVisible = false; ShowSources(); if (_sources.Count == 0) { _items = new(); MakeGo.IsEnabled = true; Describe(); return; }

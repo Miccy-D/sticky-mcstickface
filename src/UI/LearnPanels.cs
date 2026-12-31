@@ -28,12 +28,20 @@ public static class LearnPanels
 
     public static Control? For(Lesson l) => l.Key switch { "avalanche" => Avalanche(), "collision" => Collisions(), "symmetric" => Symmetric(), "pairs" => Pairs(), "proof" => Proof(), "mfa" => Mfa(), "ledger" => Ledger(), "kn" => KofN(), _ when l.Cards.Count > 0 => Cards(l), _ => null };
 
+    static readonly IBrush Faded = Brush.Parse("#6B5426");
     static Control Avalanche()
     {
-        TextBox a = Input("First text", "Pay Ann £100", 200), b = Input("Second text", "Pay Ann £100", 200); var (ha, hb, score) = (Code(), Code(), Verdict()); score.Foreground = Amber;
-        var cells = Enumerable.Range(0, 256).Select(_ => new Border { Width = 13, Height = 13, Margin = new(1), CornerRadius = new(3) }).ToArray(); var grid = new WrapPanel { MaxWidth = 32 * 15, HorizontalAlignment = HorizontalAlignment.Left }; grid.Children.AddRange(cells); AutomationProperties.SetName(grid, "Which bits changed");
-        void Compare() { var (x, y) = (HashLab.Sha256(a.Text ?? ""), HashLab.Sha256(b.Text ?? "")); ha.Text = Hex(x); hb.Text = Hex(y); int n = HashLab.Differ(x, y); score.Text = n == 0 ? "The fingerprints match. Now change one digit in the second text." : $"{n} of 256 bits changed. That's {100.0 * n / 256:0}%."; for (int i = 0; i < 256; i++) cells[i].Background = ((x[i / 8] ^ y[i / 8]) >> (7 - i % 8) & 1) == 1 ? Amber : Cell; }
-        a.TextChanged += (_, _) => Compare(); b.TextChanged += (_, _) => Compare(); Compare(); return Section("", Named("First text", a), ha, Named("Second text. Change this one", b), hb, score, grid);
+        TextBox a = Input("First text", "Pay Ann £100", 200), b = Input("Second text", "Pay Ann £100", 200); var (ha, hb, score) = (Code(), Code(), Verdict()); score.Foreground = Amber; ha.MinHeight = hb.MinHeight = 36;
+        static (Border[], Control) Pattern(string name) { var cells = Enumerable.Range(0, 256).Select(_ => new Border { Width = 9, Height = 11, Margin = new(0.75), CornerRadius = new(2.5) }).ToArray(); var g = new WrapPanel { Width = 32 * 10.5, HorizontalAlignment = HorizontalAlignment.Left }; g.Children.AddRange(cells); AutomationProperties.SetName(g, name); return (cells, g); }
+        var (first, one) = Pattern("Pattern of the first fingerprint"); var (second, two) = Pattern("Pattern of the second fingerprint, with changes in amber");
+        void Compare()
+        {
+            var (x, y) = (HashLab.Sha256(a.Text ?? ""), HashLab.Sha256(b.Text ?? "")); string hx = Hex(x), hy = Hex(y); ha.Text = hx; hb.Inlines!.Clear(); for (int i = 0; i < hy.Length; i++) hb.Inlines.Add(new Run(hy[i].ToString()) { Foreground = hx[i] == hy[i] ? Ink : Amber }); int n = HashLab.Differ(x, y); score.Text = n == 0 ? "The two patterns match. Now change one digit in the second text." : $"{n} of 256 bits changed. That's {100.0 * n / 256:0}%.";
+            for (int i = 0; i < 256; i++) { bool was = (x[i / 8] >> (7 - i % 8) & 1) == 1, now = (y[i / 8] >> (7 - i % 8) & 1) == 1; first[i].Background = was ? Blue : Cell; second[i].Background = was == now ? now ? Blue : Cell : now ? Amber : Faded; }
+        }
+        a.TextChanged += (_, _) => Compare(); b.TextChanged += (_, _) => Compare(); Compare(); var sides = new Grid { ColumnDefinitions = new("*,*"), ColumnSpacing = 24 }; sides.Children.Add(Stack(Named("First text", a), ha, one)); var right = Stack(Named("Second text. Change this one", b), hb, two); Grid.SetColumn(right, 1); sides.Children.Add(right);
+        Control Key(IBrush k, IBrush? k2, string t) { var r = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 5, Margin = new(0, 0, 8, 0) }; foreach (var c in new[] { k, k2 }) if (c != null) r.Children.Add(new Border { Width = 12, Height = 12, CornerRadius = new(3), Background = c, VerticalAlignment = VerticalAlignment.Center }); r.Children.Add(new TextBlock { Text = t, FontSize = 13, Foreground = Dim }); return r; }
+        return Section("", score, sides, Row(Key(Blue, Cell, "same as before (1 or 0)"), Key(Amber, Faded, "changed (to 1 or to 0)")));
     }
     static Control Collisions()
     {

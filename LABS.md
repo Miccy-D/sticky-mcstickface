@@ -4,7 +4,7 @@ Reading that "three of five key holders must be present" is one thing. Pulling o
 
 **The easiest way to use these is in the app.** Open the **Learn** tab and pick a lab. Each one takes you through a guess, a short animation, something to try, what happened, and a quick check. This page has the same words, for reading or printing.
 
-**You need:** one Windows PC. No sticks, no Linux and no real secrets. [Download and unblock the zip](README.md#download-and-unblock), extract it, then double-click **Try the demo**.
+**You need:** one Windows PC. No sticks, no Linux and no real secrets. [Download and unblock the zip](README.md#download-and-unblock), extract it, then double-click **Try the simulation**.
 
 ![The Learn tab: every lab as a card, grouped by topic.](manual/learn.png)
 
@@ -12,39 +12,43 @@ This is a learning experiment, not a security product.
 
 **Cryptography**
 
-| Lab | Idea | Time |
-| --- | --- | --- |
-| [1. One letter changes everything](#1-one-letter-changes-everything) | Hashing | 5 min |
-| [2. Two texts, one hash](#2-two-texts-one-hash) | Collisions, and why algorithms retire | 10 min |
-| [3. One key for everyone](#3-one-key-for-everyone) | Symmetric encryption | 5 min |
-| [4. A key you can shout about](#4-a-key-you-can-shout-about) | Public and private keys, signatures | 10 min |
-| [5. Prove it without showing it](#5-prove-it-without-showing-it) | Zero-knowledge proof | 10 min |
+| Lab | Idea | How | Time |
+| --- | --- | --- | --- |
+| [1. One letter changes everything](#1-one-letter-changes-everything) | Hashing | Try it here | 5 min |
+| [2. Two texts, one hash](#2-two-texts-one-hash) | Collisions, and why algorithms retire | Try it here | 10 min |
+| [3. One key for everyone](#3-one-key-for-everyone) | Symmetric encryption | Try it here | 5 min |
+| [4. A key you can shout about](#4-a-key-you-can-shout-about) | Public and private keys, signatures | Try it here | 10 min |
+| [5. Prove it without showing it](#5-prove-it-without-showing-it) | Zero-knowledge proof | Try it here | 10 min |
 
 **Who and what to trust**
 
-| Lab | Idea | Time |
-| --- | --- | --- |
-| [6. The code on your phone](#6-the-code-on-your-phone) | Multi-factor sign-in and phishing | 10 min |
-| [7. Rewrite history](#7-rewrite-history) | Tamper evidence and witnesses | 15 min |
-| [8. Has it changed?](#8-has-it-changed) | Integrity checks | 10 min |
-| [9. A tiny blockchain](#9-a-tiny-blockchain) | Ledgers and agreement | 10 min |
+| Lab | Idea | How | Time |
+| --- | --- | --- | --- |
+| [6. The code on your phone](#6-the-code-on-your-phone) | Multi-factor sign-in and phishing | Try it here | 10 min |
+| [7. Rewrite history](#7-rewrite-history) | Tamper evidence and witnesses | **Use the app** | 15 min |
+| [8. Has it changed?](#8-has-it-changed) | Integrity checks | **Use the app** | 10 min |
+| [9. A tiny blockchain](#9-a-tiny-blockchain) | Ledgers and agreement | Try it here | 10 min |
 
 **Sharing and surviving**
 
-| Lab | Idea | Time |
-| --- | --- | --- |
-| [10. Quorum](#10-quorum) | Split knowledge | 10 min |
-| [11. What a thief gets](#11-what-a-thief-gets) | Confidentiality of one lost piece | 5 min |
-| [12. Someone leaves](#12-someone-leaves) | Recovery and revocation | 15 min |
-| [13. Pull a disk](#13-pull-a-disk) | Resilience, and why RAID isn't backup | 10 min |
+| Lab | Idea | How | Time |
+| --- | --- | --- | --- |
+| [10. Quorum](#10-quorum) | Split knowledge | **Use the app** | 10 min |
+| [11. What a thief gets](#11-what-a-thief-gets) | Confidentiality of one lost piece | **Use the app** | 5 min |
+| [12. Someone leaves](#12-someone-leaves) | Recovery and revocation | **Use the app** | 15 min |
+| [13. Pull a disk](#13-pull-a-disk) | Resilience, and why RAID isn't backup | **Use the app** | 10 min |
 
 **Think it through**
 
-| Lab | Idea | Time |
-| --- | --- | --- |
-| [14. The 2am call](#14-the-2am-call) | Break glass and separation of duties | 30 min |
-| [15. Choose K and N](#15-choose-k-and-n) | Architecture trade-offs | 20 min |
-| [16. Mind the gap](#16-mind-the-gap) | Air gaps, safes and physical security | 15 min |
+| Lab | Idea | How | Time |
+| --- | --- | --- | --- |
+| [14. The 2am call](#14-the-2am-call) | Break glass and separation of duties | Talk it through | 30 min |
+| [15. Choose K and N](#15-choose-k-and-n) | Architecture trade-offs | Try it here | 20 min |
+| [16. Mind the gap](#16-mind-the-gap) | Air gaps, safes and physical security | Talk it through | 15 min |
+
+**Use the app** labs are done with the simulation's sticks, vaults and arrays, with a guide on screen. **Try it here** labs have a working example on the page, but don't use the rest of the app. **Talk it through** labs are for discussion, so there is nothing to test.
+
+**Done a few?** Try a [quick quiz](QUIZ.md): five questions, about two minutes.
 
 The times are guesses. [Tell us what they really were](https://github.com/Miccy-D/sticky-mcstickface/issues/4).
 
@@ -72,7 +76,7 @@ Teaching a group? See [For teachers](#for-teachers).
 [Play it as a short video](docs/video/avalanche.mp4), or press **Play** in the app.
 
 **Try it**
-1. Change a single digit in the second text. Watch the squares: amber ones are bits that changed.
+1. Change a single digit in the second text. Compare the two patterns: amber squares are the bits that changed.
 2. Add a space, or change a capital letter. Is a smaller change safer?
 3. Make both texts exactly the same.
 
@@ -85,6 +89,8 @@ Teaching a group? See [For teachers](#for-teachers).
 **Discuss**
 - If a small change moved only a few bits, what could an attacker learn?
 - You know a hash is of a payment under £1,000. Can you work out the amount?
+
+**In this app:** **Records** use SHA-256, the same hash as here. One changed letter in a record shows up at once. <!-- lab: history -->
 
 **At full scale:** Banks, software shops and courts use hashes to notice one changed byte in a huge file. Guessable things, such as passwords, need slow, salted hashing instead.
 
@@ -126,6 +132,8 @@ Teaching a group? See [For teachers](#for-teachers).
 - Collisions must exist. So what does "secure" mean?
 - Your organisation still uses an old algorithm in one forgotten place. How would you find it, and who owns the change?
 
+**In this app:** **Records** keep whole SHA-256 fingerprints, never shortened ones. If you compare one by eye, compare all of it. <!-- lab: history -->
+
 **At full scale:** Finding a collision takes about [half the hash's length in bits](https://csrc.nist.gov/projects/hash-functions), so 128 bits of work for SHA-256. MD5 is [no longer acceptable for signatures](https://www.rfc-editor.org/info/rfc6151/), and NIST wants SHA-1 [gone by the end of 2030](https://www.nist.gov/news-events/news/2022/12/nist-retires-sha-1-cryptographic-algorithm).
 
 **Where the model breaks:** Cutting SHA-256 short makes it weak in a predictable way. MD5 and SHA-1 fell to flaws in their design, which are much harder to see coming.
@@ -165,6 +173,8 @@ Teaching a group? See [For teachers](#for-teachers).
 **Discuss**
 - You can't meet your friend. How do you get the passphrase to them?
 - Ten people want to talk privately in pairs. How many keys is that?
+
+**In this app:** Every **vault** is locked with AES-256-GCM, using a random key that is then split between your sticks. <!-- lab: quorum -->
 
 **At full scale:** AES protects disks, phones, web traffic and backups. This app's vaults use the same kind, AES-256-GCM, which also spots changes.
 
@@ -208,6 +218,8 @@ Teaching a group? See [For teachers](#for-teachers).
 - What should happen if Ann's laptop is stolen?
 - How would you find every key pair in your organisation?
 
+**In this app:** Nothing in the app uses key pairs yet. Signing each entry in a record is [on the wish list](https://github.com/Miccy-D/sticky-mcstickface/issues/20).
+
 **At full scale:** This is behind the padlock in your browser, signed software and smart cards. It's also changing: a big enough quantum computer could break today's key pairs. In December 2026, NIST [brought forward its dates for retiring them](https://www.nist.gov/news-events/news/2026/12/accelerating-cryptographic-algorithm-transition-timelines), in favour of [newer standards](https://www.nist.gov/news-events/news/2024/08/nist-releases-first-3-finalized-post-quantum-encryption-standards).
 
 **Where the model breaks:** Here the app holds everyone's private keys, so it can play every part. In real life nobody should. Real systems also use certificates to show whose key is whose.
@@ -247,6 +259,8 @@ Teaching a group? See [For teachers](#for-teachers).
 
 **Discuss**
 - What would you like to prove without showing? That you're over 18? That you can afford the rent?
+
+**In this app:** Nothing in the app uses this. It's here because it's a lovely idea.
 
 **At full scale:** One use being worked on is [proving your age without giving your date of birth](https://www.edps.europa.eu/system/files/2025-12/25-12-16_techdispatch-digital-identity-wallet_en.pdf).
 
@@ -289,6 +303,8 @@ Teaching a group? See [For teachers](#for-teachers).
 - You get the ninth sign-in request tonight, and you didn't start any of them. What do you do?
 - The strongest sign-in has a "lost my phone" link. Who answers it?
 
+**In this app:** Nothing in the app uses codes or passkeys. A stick is something you **have**, and its password is something you **know**.
+
 **At full scale:** Codes like these follow [an open standard](https://www.rfc-editor.org/info/rfc6238/). NIST says codes you type in are [not phishing-resistant](https://pages.nist.gov/800-63-4/sp800-63b.html), and that passkeys can be. Any second factor is still far better than none.
 
 **Where the model breaks:** The bank is pretend, and this shows only the main idea of a passkey. A real one keeps its private key inside your phone or security key.
@@ -315,8 +331,8 @@ Teaching a group? See [For teachers](#for-teachers).
 [Play it as a short video](docs/video/history.mp4), or press **Play** in the app.
 
 **Try it**
-1. Make a vault. Click **New vault**, add the sample files, then **Create vault**. <!-- show: vaults/New vault | do: sample | when: vault -->
-2. On the vault, click **More**, then **Record**. Click **Start a new one** and choose where to keep it. <!-- show: vaults/More -->
+1. Make a vault. Click **New vault**, name it, add the sample files, then **Create vault**. <!-- show: vaults/New vault | do: sample | when: vault -->
+2. On the vault, click **More**, then **Record**. Click **Start a new one**. <!-- show: vaults/More -->
 3. Add a **Deposit**, then a **Handover** and a **Note**. Use made-up names. <!-- when: entries3 -->
 4. Click **Show in folder**, then close the record. Open the file in Notepad, change one letter of a name, and save. Then open **Record** again. <!-- when: recordbad -->
 5. Undo that change. Now delete the whole last entry, which is one long line, and save. Open **Record** once more. <!-- app -->
@@ -330,6 +346,8 @@ Teaching a group? See [For teachers](#for-teachers).
 **Discuss**
 - The record says Ann handed it over. What proves it was Ann?
 - [Would a blockchain help?](SERIOUS-USES.md#would-a-blockchain-be-better) Argue both sides.
+
+**In this app:** This lab uses the app's real **Records**, on a vault's **More** menu.
 
 **At full scale:** Public certificate logs use [append-only, hash-linked records](https://www.rfc-editor.org/info/rfc9162/) that outsiders can check. Security logs are sent to a separate system for the same reason.
 
@@ -357,7 +375,7 @@ Teaching a group? See [For teachers](#for-teachers).
 [Play it as a short video](docs/video/integrity.mp4), or press **Play** in the app.
 
 **Try it**
-1. Make a vault, if you have none. Click **New vault**, add the sample files, then **Create vault**. <!-- show: vaults/New vault | do: sample | when: vault -->
+1. Make a vault, if you have none. Click **New vault**, name it, add the sample files, then **Create vault**. <!-- show: vaults/New vault | do: sample | when: vault -->
 2. Open **More**, then **Record**. Start one, add a **Deposit**, then a **Check**. It should match. <!-- show: vaults/More | when: entries2 -->
 3. Close the record. Click **Edit** on the vault, remove a file, and save. <!-- show: vaults/Edit -->
 4. Open **Record** and add another **Check**. <!-- show: vaults/More | when: entries3 -->
@@ -370,6 +388,8 @@ Teaching a group? See [For teachers](#for-teachers).
 
 **Discuss**
 - How often should you check, and who reads the result?
+
+**In this app:** This lab uses the app's real **Deposit** and **Check** entries.
 
 **At full scale:** File monitoring, software supply chain checks and evidence handling all start with a trusted earlier fingerprint.
 
@@ -413,6 +433,8 @@ Teaching a group? See [For teachers](#for-teachers).
 - Three friends or ten thousand strangers: when is the puzzle worth its electricity?
 - One company runs every copy. What does a blockchain add to a signed log?
 
+**In this app:** **Records** link their entries in the same way, and your sticks hold the other copies. <!-- lab: history -->
+
 **At full scale:** NIST's guide says a blockchain is [no silver bullet](https://nvlpubs.nist.gov/nistpubs/IR/2018/NIST.IR.8202.pdf). This app's own records use the same linking, with the sticks holding the other copies.
 
 **Where the model breaks:** There's no network, no signatures and no money here. Real puzzles are enormously harder.
@@ -439,7 +461,7 @@ Teaching a group? See [For teachers](#for-teachers).
 [Play it as a short video](docs/video/quorum.mp4), or press **Play** in the app.
 
 **Try it**
-1. Click **New vault** and add the sample files. Choose five sticks and set **3** to open it. Click **Create vault**. <!-- show: vaults/New vault | do: sample | when: vault -->
+1. Click **New vault**, name it and add the sample files. Choose five sticks and set **3** to open it. Click **Create vault**. <!-- show: vaults/New vault | do: sample | when: vault -->
 2. Click **Open** and look inside. Then close it. <!-- show: vaults/Open | when: opened -->
 3. Unplug one of its sticks, then another. Does it still open? <!-- do: unplug | when: short2 -->
 4. Unplug a third. <!-- do: unplug | when: stuck -->
@@ -453,6 +475,8 @@ Teaching a group? See [For teachers](#for-teachers).
 
 **Discuss**
 - Who should hold the sticks? What if three of them share an office, or a manager?
+
+**In this app:** This is how every **vault** works. You choose how many sticks open it.
 
 **At full scale:** HashiCorp Vault splits its key the same way, with [five shares and a threshold of three](https://developer.hashicorp.com/validated-designs/vault/installation-guide/vms/detailed-design) by default. The backup key for the internet's address book is [split five of seven](https://www.iana.org/dnssec/procedures/ksk-operator/20260921/KSK_Key_Management_Policy_v3.9.pdf).
 
@@ -480,7 +504,7 @@ Teaching a group? See [For teachers](#for-teachers).
 [Play it as a short video](docs/video/thief.mp4), or press **Play** in the app.
 
 **Try it**
-1. You need a vault. If you have none, click **New vault** and add the sample files. <!-- show: vaults/New vault | do: sample | when: vault -->
+1. You need a vault. If you have none, click **New vault**, name it and add the sample files. <!-- show: vaults/New vault | do: sample | when: vault -->
 2. On **Sticks**, find one that holds a piece and click **Open**. <!-- show: sticks/Open -->
 3. Open the `StickyVault` folder, then open the piece in Notepad. Look for words you know. Close it without saving. <!-- app -->
 
@@ -493,9 +517,11 @@ Teaching a group? See [For teachers](#for-teachers).
 **Discuss**
 - What does the size of an encrypted message, or the time it was sent, give away?
 
+**In this app:** Pick dull names for your own vaults. The name can be read on every stick.
+
 **At full scale:** Email subjects, file sizes and access times can leak from well-encrypted systems too.
 
-**Where the model breaks:** A real DT5000 has its own password in front of this. The demo doesn't.
+**Where the model breaks:** A real DT5000 has its own password in front of this. The simulation doesn't.
 
 ## 12. Someone leaves
 <!-- lesson: Sharing and surviving | leaver | 15 | Recovery and revocation -->
@@ -519,7 +545,7 @@ Teaching a group? See [For teachers](#for-teachers).
 [Play it as a short video](docs/video/leaver.mp4), or press **Play** in the app.
 
 **Try it**
-1. Click **New vault** and add the sample files. Choose **four** sticks and set **3** to open it. Leave at least one stick spare. <!-- show: vaults/New vault | do: sample | when: four -->
+1. Click **New vault**, name it and add the sample files. Choose **four** sticks and set **3** to open it. Leave at least one stick spare. <!-- show: vaults/New vault | do: sample | when: four -->
 2. Unplug one of the four. That person has left, and kept their stick. <!-- do: unplug | when: short1 -->
 3. Click **Replace missing stick** and choose the spare. <!-- show: vaults/Replace missing stick | when: whole -->
 4. Plug the old stick back in. Read what the app says about it. <!-- do: unplug | when: twice -->
@@ -534,6 +560,8 @@ Teaching a group? See [For teachers](#for-teachers).
 
 **Discuss**
 - Where does your organisation do the first job and forget the second?
+
+**In this app:** **Replace missing stick** and **Change the key** are on every vault.
 
 **At full scale:** This is part of managing joiners, movers and leavers. Shared secrets need replacing when someone goes, as well as their account being closed.
 
@@ -561,7 +589,7 @@ Teaching a group? See [For teachers](#for-teachers).
 [Play it as a short video](docs/video/raid.mp4), or press **Play** in the app.
 
 **Try it**
-1. Click **New array**. Choose four sticks and **RAID 5**, then **Create array**. <!-- show: arrays/New array | when: array -->
+1. Click **New array** and name it. Choose four sticks and **RAID 5**, then **Create array**. <!-- show: arrays/New array | when: array -->
 2. Unplug one of its sticks. Read the warning. <!-- do: unplug | when: arrayshort -->
 3. Plug it back in and watch it rebuild. <!-- do: unplug | when: arraywhole -->
 4. Unplug one, then another. <!-- do: unplug | when: arraydead -->
@@ -575,9 +603,11 @@ Teaching a group? See [For teachers](#for-teachers).
 **Discuss**
 - Which matters more for your system: how much data you can lose, or how long you can be down?
 
-**At full scale:** Cloud storage often uses [Reed-Solomon coding](https://www.sciencedirect.com/science/article/pii/S0167739X24004862) across many machines. This app's vaults use the same family of maths.
+**In this app:** This lab uses the **Arrays** page. With real sticks you also need Linux in Windows, which the app helps you set up.
 
-**Where the model breaks:** The demo only acts arrays out. With real sticks and WSL, they are real Linux arrays.
+**At full scale:** Big systems use the same three moves across many machines. They **split** data (sharding), **copy** it (replicas, and the CDNs that bring websites closer to you), or **add spare pieces** (erasure coding). [See how RAID grows into all three](SERIOUS-USES.md#from-raid-to-the-cloud).
+
+**Where the model breaks:** The simulation only acts arrays out. With real sticks and WSL, they are real Linux arrays.
 
 ## 14. The 2am call
 <!-- lesson: Think it through | call | 30 | Break glass and separation of duties -->
@@ -625,6 +655,8 @@ Teaching a group? See [For teachers](#for-teachers).
 - Which roles should one person never hold together?
 - What did people agree to that nobody wrote down?
 
+**In this app:** A 3-of-5 **vault** can hold the emergency password, and a **record** can show who opened it. <!-- lab: quorum -->
+
 **At full scale:** Many organisations keep a sealed emergency account like this, and raise an alarm whenever it's used.
 
 **Where the model breaks:** Nobody here is really tired, frightened or being shouted at.
@@ -664,6 +696,8 @@ Teaching a group? See [For teachers](#for-teachers).
 **Discuss**
 - Write one page: who cares, what must be true, your choice, and two options you rejected.
 - The company grows to 5,000 staff in three countries. Which decisions survive? What would you buy instead?
+
+**In this app:** You make this choice each time you create a **vault**. <!-- lab: quorum -->
 
 **At full scale:** This is ordinary architecture work: needs you can test, a decision with reasons, a control for each risk, evidence that it works, and someone who accepts what's left.
 
@@ -712,6 +746,8 @@ Teaching a group? See [For teachers](#for-teachers).
 - One very good safe, or five ordinary drawers in five towns?
 - Fire, flood, burglary, a lost safe code: which does 3 of 5 in different places help with?
 
+**In this app:** Unplugged sticks are offline. The PC you plug them into probably isn't. <!-- lab: thief -->
+
 **At full scale:** NIST tells industrial sites to [own, label, lock up and scan every stick](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1334.pdf). The NCSC says to keep [at least one backup offline at any time](https://www.ncsc.gov.uk/sites/default/files/2026-07/Offline-backups-in-an-online-world.pdf).
 
 **Where the model breaks:** The PC running this app is probably online, so there's no air gap unless you make one.
@@ -721,7 +757,7 @@ Teaching a group? See [For teachers](#for-teachers).
 ### Running a session
 
 - **On a projector:** click **Larger text** on the Learn tab.
-- Use made-up secrets and names. Closing the demo deletes its files.
+- Use made-up secrets and names. Leaving the simulation deletes its files.
 - Ask people to **predict before they click**. Being wrong is the memorable part.
 - With real DT5000 sticks, use a spare PC and a throwaway password, and label the sticks.
 - Let the group argue. Most of the questions under **Discuss** have no single right answer.

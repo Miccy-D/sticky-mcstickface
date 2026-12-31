@@ -16,11 +16,11 @@ Sticky McStickface logs you in to one model of old USB stick, using your own pas
 - **Never crack, guess or bypass a password.** Locked drives are opened with their owner's password, through their maker's own method.
 - **No accounts, tracking or adverts**, and nothing is sent anywhere by itself.
 - **Say plainly what isn't safe yet.** Pooling old drives is not a backup.
-- **Every feature works in the demo**, so anyone can try it and test it without special hardware.
+- **Every feature works in the simulation**, so anyone can try it and test it without special hardware.
 
 ## The teaching track: small enough to hold
 
-**Where it stands in 0.8:** [sixteen labs](LABS.md) on the **Learn** tab, each with a guess, a short animation, something to try and a quick check. A guide ticks off your steps in the demo.
+**Where it stands in 0.8:** [sixteen labs](LABS.md) on the **Learn** tab, each with a guess, a short animation, something to try and a quick check. A guide ticks off your steps in simulation mode, and there are short quizzes to see what stuck.
 
 - **Surprise failures:** a trainer sets a stick to fail, corrupt or go missing at a chosen moment.
 - **A what-if planner:** choose K, N, places and chances, and see how likely you are to be locked out or robbed. It would include shared causes, such as one fire taking three sticks.
@@ -194,6 +194,6 @@ These matter as much as anything new.
 | C# and Avalonia | Password groups, or the game mode screen |
 | Home servers | How the engine and its browser page should be split |
 | Design or teaching | Running or writing [labs](LABS.md), hunt cards, the manual, and testing with people who aren't technical |
-| None of these | Trying the demo and reporting what confused you |
+| None of these | Trying the simulation and reporting what confused you |
 
 **How to join in:** read [How to help](CONTRIBUTING.md), then [open an issue](https://github.com/Miccy-D/sticky-mcstickface/issues) saying what you'd like to try, before you write much code. Small changes are easier to accept than big ones. Please don't upload a drive maker's files, or contribute code that came from decompiling them.

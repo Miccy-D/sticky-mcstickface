@@ -6,7 +6,7 @@ Treasure hunts are the fun side. Underneath, a vault shows an idea security team
 
 > **This is an experiment for learning, not a security product.** It hasn't been independently reviewed or certified. Use this guide to understand and rehearse the ideas with made-up secrets, then use proven products for real ones. Read [the limits](#the-limits) and [the known weaknesses](SECURITY.md).
 
-**Teaching or training?** [The labs](LABS.md) turn all of this into exercises, using the free demo.
+**Teaching or training?** [The labs](LABS.md) turn all of this into exercises, using its free simulation.
 
 - [What a vault gives you](#what-a-vault-gives-you)
 - [Where it fits](#where-it-fits)
@@ -219,6 +219,44 @@ Standards do age. In September 2026, NIST moved [every FIPS 140-2 certificate to
 An array is also not a backup. If a file is deleted or damaged by a program, every stick agrees that it's gone.
 
 **Need both?** Keep working files on an array, and keep the secrets that protect them in a vault on other sticks.
+
+## From RAID to the cloud
+
+**RAID works inside one computer. Bigger systems use the same three moves across many.** The [Pull a disk](LABS.md#13-pull-a-disk) lab lets you try the small version.
+
+| Move | On your sticks | At scale | What you gain | What you don't |
+| --- | --- | --- | --- | --- |
+| **Split it** | Stripe (RAID 0) | Sharding | Room and speed | Safety. Lose one part and that data is gone |
+| **Copy it** | Mirror (RAID 1) | Replicas and CDNs | Survival, and copies closer to people | Room. Every copy takes full space |
+| **Add spare pieces** | RAID 5 and 6 | Erasure coding | Survival, for less space than copying | Simplicity. Rebuilding takes time and work |
+
+### Sharding: too big for one machine
+
+A database is split by a **shard key**, such as a customer number, and each server looks after [its own share of the data](https://www.mongodb.com/docs/manual/sharding/). That spreads out the storage and the work.
+
+Splitting alone makes nothing safer. More machines mean more chances for one to fail, and each failure takes its share with it. So real systems combine two of the moves: split first, then copy each part. MongoDB, for example, says that [every shard must be a set of replicas](https://www.mongodb.com/docs/manual/core/sharded-cluster-shards/).
+
+**The architect's question:** what do you split by? Choose badly and one server gets most of the traffic while the others sit idle.
+
+### CDNs: copies close to people
+
+A **content delivery network** [keeps copies of web content near the people who want it](https://www.cloudflare.com/learning/cdn/what-is-a-cdn/). If the nearest server doesn't have a copy, [it fetches one from the original](https://www.cloudflare.com/en-gb/learning/cdn/glossary/edge-server/) and keeps it for the next person.
+
+It looks like a mirror, but the aim is different. RAID 1 keeps every copy the same, all the time, so that you survive a failure. A CDN accepts that a copy may be slightly out of date in return for speed. And the original still matters: a CDN [doesn't replace the place where your site is hosted](https://www.cloudflare.com/learning/cdn/what-is-a-cdn/).
+
+**The architect's question:** how old can a copy be before it causes harm? A logo can be a day old. A bank balance can't.
+
+### Erasure coding: RAID across a building
+
+Backblaze describes storing each file as [17 pieces plus 3 spare ones, on 20 separate machines](https://www.backblaze.com/blog/vault-cloud-storage-architecture/). Any 17 rebuild it, so three machines can be down at once. Three full copies would survive only two losses, and take far more space.
+
+This app's vaults use the same family of maths. The difference is the encryption key, which is split as well, so too few pieces don't just fail to rebuild the file. They tell you nothing about what's in it.
+
+### Three things that stay true at any size
+
+- **None of these is a backup.** Delete something and the change reaches every copy, shard and spare piece.
+- **Failures aren't always separate.** Ten copies in one building share one fire.
+- **"Shard" has two meanings.** In a database it's a different slice of the data. In erasure coding it's a piece of one file. Ask which one people mean.
 
 ## The limits
 

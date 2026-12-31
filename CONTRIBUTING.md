@@ -4,7 +4,7 @@ Thank you for looking. You don't need to be an expert, and you don't need a DT50
 
 ## Ways to start
 
-- **Try the demo** and say what confused you. This is genuinely useful.
+- **Try the simulation** and say what confused you. This is genuinely useful.
 - **Run a lab** from [the labs](LABS.md) with a class or colleague, and say where people got stuck.
 - **Pick something from [the roadmap](ROADMAP.md).** Each part has a good first step.
 - **Review the encryption** in `src/Core/Vault.cs` and `src/Core/Sharing.cs`. This would help most of all.
@@ -51,7 +51,7 @@ A virus scan is worth doing, but it can't show that a USB device's own software 
 - Never add ways to guess, crack or bypass a password.
 - Never format or repartition a drive.
 - If something can lose data, explain it before it happens, ask first, and say how to avoid it.
-- New features need to work in the demo and be in the manual.
+- New features need to work in the simulation and be in the manual.
 - Don't add a drive maker's files, or code that came from decompiling them.
 - AI-assisted code is fine if you understand it, have tested it, and say so.
 
