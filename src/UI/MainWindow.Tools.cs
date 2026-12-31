@@ -20,7 +20,7 @@ public partial class MainWindow
     void StartMake(bool hunt)
     {
         _hunt = hunt; _choseK = false; _sources.Clear(); _items = new(); MakeName.Text = MakeMessage.Text = ""; MakeError.IsVisible = false;
-        MakeTitle.Text = hunt ? "Make a treasure hunt" : "New scattered vault"; MakeGo.Content = hunt ? "Create hunt" : "Create vault"; MakeFiles.IsVisible = !hunt; MakeMessage.IsVisible = hunt; MakeList.Text = "Nothing added yet.";
+        MakeTitle.Text = hunt ? "New treasure hunt" : "New vault"; MakeGo.Content = hunt ? "Create hunt" : "Create vault"; MakeFiles.IsVisible = !hunt; MakeMessage.IsVisible = hunt; MakeSticksHead.Text = hunt ? "3. Sticks to hide, and their clues" : "3. Sticks to use"; ShowSources();
         int n = 0; foreach (var r in _vm.T.Rows) { r.Clue = ""; r.On = n++ < 5; }
         MakeSheet.IsVisible = true; Describe(); FocusSoon(MakeName);
     }
@@ -35,25 +35,37 @@ public partial class MainWindow
         if (!_hunt && _items.Count > 0) t += $" Each stick will hold about {VaultCard.Size(Vault.PieceSize(Archive.Length(_items), _k))}.";
         MakeSummary.Text = t;
     }
-    async void AddFiles(object? s, RoutedEventArgs e) => await Add(async () => (await StorageProvider.OpenFilePickerAsync(new() { AllowMultiple = true, Title = "Files to protect" })).Select(f => f.TryGetLocalPath()));
-    async void AddFolder(object? s, RoutedEventArgs e) => await Add(async () => (await StorageProvider.OpenFolderPickerAsync(new() { Title = "Folder to protect" })).Select(f => f.TryGetLocalPath()));
-    void ClearFiles(object? s, RoutedEventArgs e) { _sources.Clear(); _items = new(); MakeList.Text = "Nothing added yet."; Describe(); }
-    async Task Add(Func<Task<IEnumerable<string?>>> pick, bool dropped = false)
+    // Starts in Documents rather than wherever Windows last looked, which is often a stick that has just been unlocked.
+    IStorageFolder? _lastPick;
+    async Task<List<string>> Pick(bool folder, string title)
     {
-        try { AddPaths((_demo && !dropped ? new[] { Demo.Sample() } : await pick()).OfType<string>()); await Count(); }
-        catch (Exception x) { ClearFiles(null, new()); MakeProblem("Those files can't all be read, so nothing was added: " + x.Message); }
+        var start = _lastPick ?? await StorageProvider.TryGetWellKnownFolderAsync(WellKnownFolder.Documents);
+        IReadOnlyList<IStorageItem> got = folder ? await StorageProvider.OpenFolderPickerAsync(new() { Title = title, SuggestedStartLocation = start }) : await StorageProvider.OpenFilePickerAsync(new() { AllowMultiple = true, Title = title, SuggestedStartLocation = start });
+        try { if (got.Count > 0 && await got[0].GetParentAsync() is { } from) _lastPick = from; } catch (Exception) { } // only a convenience for next time
+        return got.Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
+    }
+    async void AddFiles(object? s, RoutedEventArgs e) => await Add(() => Pick(false, "Choose files to copy into the vault"));
+    async void AddFolder(object? s, RoutedEventArgs e) => await Add(() => Pick(true, "Choose a folder to copy into the vault"));
+    async void RemoveSource(object? s, RoutedEventArgs e) { if ((s as Control)?.DataContext is Source x) { _sources.Remove(x.Path); await Add(() => Task.FromResult(new List<string>()), true); } }
+    async Task Add(Func<Task<List<string>>> pick, bool dropped = false)
+    {
+        try { AddPaths(_demo && !dropped ? [Demo.Sample()] : await pick()); await Count(); }
+        catch (Exception x) { _sources.Clear(); _items = new(); _counting++; MakeGo.IsEnabled = true; ShowSources(); Describe(); MakeProblem("Those files can't all be read, so nothing was added: " + x.Message); }
     }
     void AddPaths(IEnumerable<string> p) { foreach (var x in p) if (!_sources.Contains(x)) _sources.Add(x); }
+    public sealed record Source(string Path) { public string Name => System.IO.Path.GetFileName(Path.TrimEnd('\\', '/')) is { Length: > 0 } f ? f + (Directory.Exists(Path) ? "/" : "") : Path; public string Tip => "Remove " + Name; }
+    void ShowSources() { MakeList.ItemsSource = _sources.Select(p => new Source(p)).ToList(); bool any = _sources.Count > 0; MakeListBox.IsVisible = any; MakeIcon.IsVisible = !any; MakeTotal.Text = ""; MakeZoneText.Text = ZoneRest; }
+    string ZoneRest => _sources.Count > 0 ? "Drop more files or folders here" : "Drop files or folders here"; int _counting;
     async Task Count()
     {
-        MakeError.IsVisible = false; if (_sources.Count == 0) return;
-        MakeList.Text = "Counting files…"; MakeGo.IsEnabled = false; var paths = _sources.ToList();
+        int turn = ++_counting; MakeError.IsVisible = false; ShowSources(); if (_sources.Count == 0) { _items = new(); MakeGo.IsEnabled = true; Describe(); return; }
+        MakeTotal.Text = "Counting files…"; MakeGo.IsEnabled = false; var paths = _sources.ToList();
         try
         {
-            var (items, skipped) = await Task.Run(() => Archive.Collect(paths)); _items = items;
-            MakeList.Text = string.Join(", ", paths.Select(p => Path.GetFileName(p.TrimEnd('\\', '/')) is { Length: > 0 } f ? f : p)) + $"\n{items.Count(i => !i.IsFolder)} files, {VaultCard.Size(items.Sum(i => i.Size))}" + (skipped.Count > 0 ? $". {skipped.Count} shortcuts to other folders will be left out." : "");
+            var (items, skipped) = await Task.Run(() => Archive.Collect(paths)); if (turn != _counting) return; _items = items; int files = items.Count(i => !i.IsFolder);
+            MakeTotal.Text = $"{files} {(files == 1 ? "file" : "files")}, {VaultCard.Size(items.Sum(i => i.Size))}"; if (skipped.Count > 0) MakeProblem($"{skipped.Count} {(skipped.Count == 1 ? "shortcut to another folder" : "shortcuts to other folders")} will be left out.");
         }
-        finally { MakeGo.IsEnabled = true; }
+        finally { if (turn == _counting) MakeGo.IsEnabled = true; }
         Describe();
     }
     void MakeProblem(string t) { MakeError.Text = t; MakeError.IsVisible = true; }

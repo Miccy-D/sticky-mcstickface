@@ -45,7 +45,7 @@ public partial class MainWindow
     }
     void LayInside()
     {
-        bool ed = _edit != null; InsideTitle.IsVisible = InsideCount.IsVisible = InsideView.IsVisible = InsideNote.IsVisible = !ed; InsideEditHead.IsVisible = InsideEdit.IsVisible = InsideTools.IsVisible = ed;
+        bool ed = _edit != null; InsideCount.IsVisible = InsideView.IsVisible = InsideNote.IsVisible = !ed; InsideEditHead.IsVisible = InsideEdit.IsVisible = InsideUndo.IsVisible = ed; InsideTitle.Text = ed ? "Edit vault" : InsideCard?.Label;
         FilterInside(null, null);
     }
     void FilterInside(object? s, TextChangedEventArgs? e)
@@ -54,10 +54,14 @@ public partial class MainWindow
         IEnumerable<Entry> all = _edit?.Entries ?? (IEnumerable<Entry>)_inside.Select(i => new Entry(i, i.Name, i.Name));
         // Names inside a vault are hidden while too few of its sticks are here. The changes themselves are kept.
         InsideList.ItemsSource = !here ? null : all.Where(i => q == "" || i.Name.Contains(q, StringComparison.OrdinalIgnoreCase)).Select(i => new InsideRow(i, _edit != null)).ToList();
-        InsideEmpty.IsVisible = !here || _edit is { } x && x.Entries.Count == 0; InsideEmpty.Text = !here ? "Plug this vault's sticks back in to carry on. Your changes are kept." : "Drop files or folders here.";
+        InsideEmpty.IsVisible = !here; InsideEmpty.Text = "Plug this vault's sticks back in to carry on. Your changes are kept."; InsideTools.IsVisible = here && _edit != null; FitInside(null, null); ShowInto();
         if (scroll != default) Dispatcher.UIThread.Post(() => { if (InsideList.Scroll is { } v) v.Offset = scroll; }, DispatcherPriority.Loaded);
         DescribeEdit();
     }
+    /// <summary>The list is as tall as its rows, and the drop area takes what's left, so it is always in view.</summary>
+    void FitInside(object? s, SizeChangedEventArgs? e) => InsideList.MaxHeight = Math.Max(60, InsideFrame.Bounds.Height - (_edit != null ? 100 : 2));
+    string Into => Picked is [var one] && !one.Removed ? one.IsFolder ? one.Name : one.Parent : "";
+    void ShowInto() { EditZoneText.Text = "Drop files or folders here"; EditZoneSub.Text = Into == "" ? "or click to choose them from this PC" : $"or click to choose them. They'll go in {InsideRow.Show(Into)}"; }
     void DescribeEdit()
     {
         if (_edit is not { } ed) return; InsideUndo.IsEnabled = ed.CanUndo; InsideSummary.Text = ed.Summary; string? stop = null; var card = InsideCard;
@@ -81,12 +85,12 @@ public partial class MainWindow
     void EditName(object? s, TextChangedEventArgs e) { if (_edit != null) { _edit.Label = InsideName.Text ?? ""; DescribeEdit(); } }
     void UndoEdit(object? s, RoutedEventArgs? e) { _edit?.Undo(); FilterInside(null, null); }
     void RowButton(object? s, RoutedEventArgs e) { if ((s as Control)?.DataContext is not InsideRow r || _edit is not { } ed) return; if (r.Entry.Removed) ed.PutBack(r.Entry); else ed.Remove([r.Entry]); FilterInside(null, null); }
-    async void EditAddFiles(object? s, RoutedEventArgs e) => await EditPick(async () => (await StorageProvider.OpenFilePickerAsync(new() { AllowMultiple = true, Title = "Files to add" })).Select(f => f.TryGetLocalPath()));
-    async void EditAddFolder(object? s, RoutedEventArgs e) => await EditPick(async () => (await StorageProvider.OpenFolderPickerAsync(new() { Title = "Folder to add" })).Select(f => f.TryGetLocalPath()));
-    async Task EditPick(Func<Task<IEnumerable<string?>>> pick)
+    async void EditAddFiles(object? s, RoutedEventArgs e) => await EditPick(false);
+    async void EditAddFolder(object? s, RoutedEventArgs e) => await EditPick(true);
+    async Task EditPick(bool folder)
     {
-        var into = Picked is [var one] ? one.IsFolder ? one.Name : one.Parent : "";
-        try { await EditAdd((_demo ? [Demo.Extra()] : await pick()).OfType<string>().ToList(), into); } catch (Exception x) { EditTrouble(x.Message); }
+        var into = Into; var place = into == "" ? "the vault" : InsideRow.Show(into);
+        try { await EditAdd(_demo ? [Demo.Extra()] : await Pick(folder, folder ? $"Choose a folder to copy into {place}" : $"Choose files to copy into {place}"), into); } catch (Exception x) { EditTrouble(x.Message); }
     }
     void EditTrouble(string t) { InsideProblem.Text = t; InsideProblem.IsVisible = true; InsideNeeds.IsVisible = false; }
     async Task EditAdd(List<string> paths, string into)
@@ -168,9 +172,10 @@ public partial class MainWindow
     }
 
     // ---- drag and drop ----
-    List<Entry> _drag = new(), _pickedBefore = new(); Point _pressed, _pointer; InsideRow? _pressedRow; long _lastOver; InsideRow? _target;
+    List<Entry> _drag = new(), _pickedBefore = new(); Point _pressed, _pointer; InsideRow? _pressedRow; long _lastOver; InsideRow? _target; bool _aiming;
     void SetUpDrop()
     {
+        InsideList.SelectionChanged += (_, _) => { if (_edit != null) ShowInto(); };
         InsideList.AddHandler(PointerPressedEvent, (_, e) =>
         {
             _pressedRow = _edit != null && e.GetCurrentPoint(InsideList).Properties.IsLeftButtonPressed && (e.Source as Visual)?.FindAncestorOfType<Button>(true) == null ? Under<InsideRow>(e.Source) : null; _pressed = e.GetPosition(this); _pickedBefore = Picked;
@@ -201,7 +206,7 @@ public partial class MainWindow
         while (_drag == mine && mine.Count > 0)
         {
             await Task.Delay(50); if (_drag != mine) return; if (this.TranslatePoint(_pointer, InsideList) is not { } at || InsideList.Scroll is not { } v) continue;
-            double by = at.Y < 28 ? -16 : at.Y > InsideList.Bounds.Height - 28 ? 16 : 0; if (by != 0) v.Offset = v.Offset.WithY(Math.Clamp(v.Offset.Y + by, 0, Math.Max(0, v.Extent.Height - v.Viewport.Height)));
+            double by = at.Y < 0 || at.Y > InsideList.Bounds.Height ? 0 : at.Y < 28 ? -16 : at.Y > InsideList.Bounds.Height - 28 ? 16 : 0; if (by != 0) v.Offset = v.Offset.WithY(Math.Clamp(v.Offset.Y + by, 0, Math.Max(0, v.Extent.Height - v.Viewport.Height)));
             AimRows();
         }
     }
@@ -215,14 +220,14 @@ public partial class MainWindow
         List<string> Paths() => (from!.TryGetFiles() ?? []).Select(f => f.TryGetLocalPath()).OfType<string>().ToList();
         if (InsideSheet.IsVisible)
         {
-            if (InsideCard is not { } card || !card.CanOpen) return null; var at = Under<InsideRow>(source); var into = at == null || at.Entry.Removed ? "" : at.Entry.IsFolder ? at.Entry.Name : at.Entry.Parent; if (into != "") row = (InsideList.ItemsSource as IEnumerable<InsideRow>)?.FirstOrDefault(r => r.Entry.IsFolder && !r.Entry.Removed && r.Entry.Name == into);
+            if (InsideCard is not { } card || !card.CanOpen) return null; bool zone = (source as Visual)?.FindAncestorOfType<Button>(true) == EditZone; var at = Under<InsideRow>(source); var into = zone && files ? Into : at == null || at.Entry.Removed ? "" : at.Entry.IsFolder ? at.Entry.Name : at.Entry.Parent; if (into != "") row = (InsideList.ItemsSource as IEnumerable<InsideRow>)?.FirstOrDefault(r => r.Entry.IsFolder && !r.Entry.Removed && r.Entry.Name == into);
             var place = into == "" ? card.Label : InsideRow.Show(into);
-            if (rows) { if (_edit is not { } ed || (source as Visual)?.FindAncestorOfType<ListBox>(true) != InsideList || !ed.CanMove(_drag, into)) { row = null; return null; } hint = into == "" ? "Move out of its folder" : $"Move into {place}"; var what = _drag; return () => { ed.Move(what, into); FilterInside(null, null); return Task.CompletedTask; }; }
+            if (rows) { if (_edit is not { } ed || (source as Visual)?.FindAncestorOfType<ListBox>(true) != InsideList && !zone || !ed.CanMove(_drag, into)) { row = null; return null; } hint = into == "" ? "Move out of any folder" : $"Move into {place}"; var what = _drag; return () => { ed.Move(what, into); FilterInside(null, null); return Task.CompletedTask; }; }
             if (_edit == null && card.V.Present < card.V.N) { hint = "Plug in every stick to add files"; return null; }
             hint = $"Add to {place}"; return () => { if (_edit == null) StartEdit(); return EditAdd(Paths(), into); };
         }
         if (rows) return null;
-        if (MakeSheet.IsVisible) { if (_hunt) return null; hint = "Add to the new vault"; return () => { var p = Paths(); return Add(() => Task.FromResult<IEnumerable<string?>>(p), true); }; }
+        if (MakeSheet.IsVisible) { if (_hunt) return null; hint = "Add to the new vault"; return () => { var p = Paths(); return Add(() => Task.FromResult(p), true); }; }
         if (TabVaults.IsChecked != true || Sheets.Any(s => s.IsVisible)) return null;
         if (Under<VaultCard>(source) is { } c)
         {
@@ -230,14 +235,18 @@ public partial class MainWindow
             hint = $"Add to {c.Label}"; return async () => { var p = Paths(); if (await LookInside(c.V)) { StartEdit(); await EditAdd(p, ""); } };
         }
         if (!_vm.T.EnoughSticks) { hint = "Unlock at least two sticks first"; return null; }
-        hint = "Make a new vault"; return () => { var p = Paths(); StartMake(false); return Add(() => Task.FromResult<IEnumerable<string?>>(p), true); };
+        hint = "Make a new vault"; return () => { var p = Paths(); StartMake(false); return Add(() => Task.FromResult(p), true); };
     }
     /// <summary>Shows what a drop would do. Hides itself when the drag stops or leaves.</summary>
     void Aim(string? hint, InsideRow? row)
     {
         if (_target != row) { if (_target != null) _target.Aimed = false; _target = row; if (row != null) row.Aimed = true; }
-        DropHint.IsVisible = hint != null; DropText.Text = hint; InsideFrame.BorderBrush = Brush.Parse(hint != null && InsideSheet.IsVisible ? "#F2B84B" : "#29303A"); if (hint == null) return;
+        // Where there is a drop area on screen it says what will happen. Elsewhere a label at the bottom does.
+        _aiming = hint != null; bool make = MakeSheet.IsVisible, edit = InsideSheet.IsVisible && _edit != null, page = !make && !InsideSheet.IsVisible && PageZone.IsEffectivelyVisible;
+        MakeZone.Classes.Set("aimed", _aiming && make); EditZone.Classes.Set("aimed", _aiming && edit); PageZone.Classes.Set("aimed", _aiming && page);
+        MakeZoneText.Text = _aiming ? "Let go to add them" : ZoneRest; PageZoneText.Text = _aiming ? "Let go to make a vault" : "Drop files here to make a vault"; if (edit) { if (_aiming) { EditZoneText.Text = hint; EditZoneSub.Text = "Let go to do this"; } else ShowInto(); }
+        DropHint.IsVisible = _aiming && !make && !edit && !page; DropText.Text = hint; if (!_aiming) return;
         bool idle = _lastOver == 0; _lastOver = Environment.TickCount64; if (idle) _ = Fade();
-        async Task Fade() { while (DropHint.IsVisible && Environment.TickCount64 - _lastOver < 700) await Task.Delay(150); _lastOver = 0; Aim(null, null); }
+        async Task Fade() { while (_aiming && Environment.TickCount64 - _lastOver < 700) await Task.Delay(150); _lastOver = 0; Aim(null, null); }
     }
 }

@@ -4,7 +4,15 @@ Unlocks Kingston DataTraveler 5000 (DT5000) USB sticks automatically when you pl
 
 **Unofficial.** Not made, endorsed or supported by Kingston or SPYRUS. Kingston and DataTraveler are trademarks of their owner. No Kingston files are included; the app uses the software already on each stick.
 
-**[Download the latest version](https://github.com/Miccy-D/sticky-mcstickface/releases/latest)**, extract the zip and run the app. It isn't signed, so Windows may warn you the first time.
+## Download and unblock
+
+1. **[Download the latest version](https://github.com/Miccy-D/sticky-mcstickface/releases/latest)**.
+2. **Unblock the zip before you extract it.** Right-click it, choose **Properties**, tick **Unblock** at the bottom of the **General** tab, then click **OK**. If there is no Unblock box, carry on.
+3. Right-click the zip, choose **Extract All**, and run the app from the new folder.
+
+Windows marks files that come from the internet, and may refuse to extract this one until you do step 2. The app isn't signed, so Windows can't tell you who made it. Only unblock a copy you downloaded from this page.
+
+Already extracted it and Windows says it protected your PC? Click **More info**, then **Run anyway**.
 
 ![The Sticks page, showing which sticks are unlocked, which need attention and which are in use by an array](manual/sticks-in-use.png)
 
@@ -15,7 +23,7 @@ Unlocks Kingston DataTraveler 5000 (DT5000) USB sticks automatically when you pl
 These pictures show the built-in demo.
 
 ## No DT5000? Try the demo
-Extract the zip and double-click **Try the demo**. You get nine simulated sticks. A few refuse to unlock on purpose, to show what that looks like.
+Unblock and extract the zip as above, then double-click **Try the demo**. You get nine simulated sticks. A few refuse to unlock on purpose, to show what that looks like.
 - **Vaults and treasure hunts** use the real encryption and splitting, on sample files in a temporary folder.
 - **Arrays** are only acted out: no Linux is used and there is no folder to open.
 - **Health checks** test your PC's own disk, so their speeds mean nothing.
@@ -68,6 +76,7 @@ Each stick holds one large file in a folder called `StickyArray`. Linux joins th
 - **It is an experiment.** Keep another copy of anything you store. On real DT5000 sticks through WSL, a four-stick RAID 6 array has been made, checked, run with one stick pulled out, and rebuilt when it came back. The returned stick needed **Try again** to unlock; version 0.5 now makes that second go itself, but this has only been tested on a simulated stick so far.
 - Choose RAID 5, RAID 1, RAID 6, RAID 0 or a spanned volume (JBOD). The last two lose everything if one stick is lost.
 - **Click Stop array before unplugging its sticks.** With RAID 5, 1 or 6 you can pull a stick out for fun. It rejoins and is rebuilt when it comes back.
+- A running array also gets its own drive letter if Windows allows it, so **This PC** shows its size and free space. The app tries this each time an array starts, and removes the letter when it stops. If Windows won't do it, the array stays a folder and the app shows its space.
 - Closing the app stops its arrays. They don't start by themselves.
 - Files in an array are protected only by each stick's own password. Use a vault for secrets.
 - The app runs its helper, `src/Core/array-helper.sh`, as Linux's root user inside WSL. It needs no Windows administrator rights.
@@ -84,7 +93,7 @@ Needs the .NET 10 SDK.
     dotnet run --project tests
     dotnet publish src -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
 
-`manual/pictures.sh` retakes the manual's pictures from the demo. `tests/arrays` runs real RAID tests and needs a spare Linux machine: read the note at the top first. `tests/windows` checks the login step against the mock Kingston window in `mock`.
+`manual/pictures.sh` retakes the manual's pictures from the demo. `tests/arrays` runs real RAID tests and needs a spare Linux machine: read the note at the top first. `tests/windows` checks the login step against the mock Kingston window in `mock`. `tests/drives` checks array drive letters on real Windows with WSL.
 
 ## Contributing
 Reports from other DT5000 batches are welcome. **Report a problem** in the app fills in a GitHub issue for you, with names, serial numbers and file paths taken out. You see it all first, and nothing is posted until you click Create on GitHub.

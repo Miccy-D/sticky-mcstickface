@@ -88,7 +88,7 @@ public partial class MainWindow
     {
         if (!c.Running) { _vm.T.Say($"{c.Label} isn't running. Click Start first.", false); return; }
         var f = c.Folder; if (_demo) { _vm.T.Say("In demo mode there is no real folder to open."); return; }
-        var there = await Task.Run(() => new[] { f, f.Replace(@"\\wsl.localhost\", @"\\wsl$\") }.FirstOrDefault(Directory.Exists));
+        var there = await Task.Run(() => new[] { c.Drive is { } d ? d + "\\" : f, f, f.Replace(@"\\wsl.localhost\", @"\\wsl$\") }.FirstOrDefault(Directory.Exists));
         if (there == null) { _vm.T.Say($"{c.Label} is running, but File Explorer can't see {f}. Click Report a problem so this can be looked into.", false); OnLog("Not visible to Windows: " + f); return; }
         Release(); try { Process.Start(new ProcessStartInfo("explorer.exe", [there]))?.Dispose(); } catch (Exception x) { _vm.T.Say(x.Message, false); }
     }

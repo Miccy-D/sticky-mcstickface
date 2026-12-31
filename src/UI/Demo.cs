@@ -54,6 +54,7 @@ public sealed class DemoArrays : IArrayHost
     public HashSet<string> Check() { Thread.Sleep(900); return ArrayKind.All.Select(k => k.Level).ToHashSet(); }
     public void Create(ArrayInfo a) => Start(a, false);
     public void Start(ArrayInfo a, bool force) { Thread.Sleep(700); var p = new PieceState[a.N]; foreach (var x in a.Pieces) p[x.Index - 1] = PieceState.Ok; lock (_run) _run[a.Id] = new() { A = a, P = p }; }
+    public string? ShowDrive(ArrayInfo a, long total) => "Z:"; public void HideDrive(string? id) { }
     public bool Drop(string id, int i) { lock (_run) { var r = _run[id]; r.P[i - 1] = PieceState.Out; if (r.P.Count(x => x == PieceState.Ok) >= r.A.Kind.Needed(r.A.N)) return true; _run.Remove(id); return false; } }
     public void Join(string id, ArrayPiece p) { lock (_run) { var r = _run[id]; r.P[p.Index - 1] = PieceState.Rebuilding; r.Until = DateTime.UtcNow.AddSeconds(Seconds); } }
     public void Verify(string id) { lock (_run) { var r = _run[id]; r.Check = true; r.Until = DateTime.UtcNow.AddSeconds(Seconds); } }
