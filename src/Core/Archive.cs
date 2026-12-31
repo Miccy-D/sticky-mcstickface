@@ -13,6 +13,7 @@ public static class Archive
         var items = new List<SourceItem>(); var skipped = new List<string>(); var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         void Add(FileSystemInfo f, string name)
         {
+            f.Refresh(); // Windows can list a folder with slightly old sizes and times
             if (f.LinkTarget != null) { skipped.Add(f.FullName); return; }
             if (f is DirectoryInfo d)
             {
