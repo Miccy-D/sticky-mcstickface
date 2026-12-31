@@ -172,6 +172,18 @@ Each vault or record would carry its own dates, and the app would show what is d
 - USB hubs share one connection and can drop every drive at once. This suits an archive or a media shelf, not anything that has to stay up.
 - Good NAS systems already exist. This one is worth building only if it stays easier to use, and better with odd, old and mismatched drives.
 
+## 8. Vaurays: a vault and an array in one
+
+**What you'd get:** a big shared folder that keeps going when a stick fails, and stays shut until enough people bring their sticks.
+
+**How it could work**
+- Encrypt the whole array, and split its key the way a vault's is. Any 3 of 5 sticks could start it.
+- Putting a vault's pieces inside one array wouldn't do it. They'd all be in one folder, so nobody would need anybody else.
+
+**What's hard:** explaining two different numbers, how many sticks keep the files alive and how many people can open them. And while it runs, anyone at the PC can read it.
+
+**Good first step:** try Linux's own `cryptsetup` on top of an array in WSL, and [tell us what happened](https://github.com/Miccy-D/sticky-mcstickface/issues/44).
+
 ## Making what's here stronger
 
 These matter as much as anything new.

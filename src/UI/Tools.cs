@@ -125,7 +125,26 @@ public sealed class ToolsModel : Notifier
 
     readonly Dictionary<string, (VaultInfo Vault, Dictionary<int, (string Key, string Name)> Sticks)> _known = new();
     string _lastFound = ""; int _retries;
-    public Task LookAgain() { _retries = 0; _lastFound = ""; Say(""); return Rescan(); }
+    // ---- "Check sticks again" ----
+    List<string> _trouble = []; bool _checking;
+    public bool CanCheck => Idle && !_checking; public string CheckLabel => _checking ? "Checking…" : "Check sticks again";
+    /// <summary>A stick couldn't be read, or its array turned it away, so checking again may help.</summary>
+    public bool CheckNeeded => _trouble.Any(Checked.MayPass) || Arrays?.List.Any(a => a.Refused.Count > 0) == true;
+    public string CheckTip => CheckNeeded ? "A stick had trouble. Click to try it again" : "Reads your unlocked sticks again. The app does this by itself when you plug one in, so you'll rarely need it";
+    public void CheckFlags() { Raise(nameof(CanCheck)); Raise(nameof(CheckLabel)); Raise(nameof(CheckNeeded)); Raise(nameof(CheckTip)); }
+    List<Checked.Thing> Things() => [.. Vaults.Select(c => new Checked.Thing("v" + Vault.Identity(c.V), "vault", c.V.Label, c.V.Present)), .. Hunts.Select(c => new Checked.Thing("h" + Vault.Identity(c.V), "treasure hunt", c.V.Label, c.V.Present)), .. Arrays?.List.Select(a => new Checked.Thing("a" + a.Info.Id, "array", a.Label, a.Info.Pieces.Count)) ?? []];
+    /// <summary>Reads every unlocked stick again, and always says what came of it.</summary>
+    public async Task LookAgain()
+    {
+        if (!CanCheck) return; _checking = true; Say(""); CheckFlags();
+        try
+        {
+            while (_scanning) await Task.Delay(50); var before = Things(); var retried = Arrays?.Retry() ?? []; _lastFound = ""; _retries = 5; var shown = Task.Delay(700); // long enough to see that something happened
+            for (int go = 0; go < 3; go++) { await Rescan(); if (!_trouble.Any(Checked.MayPass)) break; if (go < 2) await Task.Delay(1500); }
+            await shown; if (Busy) return; var said = Checked.Describe(Places().Count, before, Things(), _trouble, retried); _log("Checked again: " + said); Say(said, _trouble.Count == 0);
+        }
+        finally { _checking = false; CheckFlags(); }
+    }
     async Task Later() { await Task.Delay(1500); await Rescan(); }
 
     public async Task Rescan()
@@ -154,13 +173,14 @@ public sealed class ToolsModel : Notifier
                 Hunts.Clear(); foreach (var v in _hunts.Merge(all)) Hunts.Add(new(v, Name));
                 Arrays?.Found(arrays, states);
                 var summary = string.Join("; ", all.Select(v => $"{v.Label}: {v.Present} of {v.N} pieces here, {v.K} needed")); if (summary != _lastFound) { _lastFound = summary; if (summary != "") _log("Found " + summary); }
-                if (problems.Count == 0) _retries = 0;
+                if (problems.Count == 0) { _retries = 0; _trouble = []; }
+                else if (_checking) _trouble = problems;
                 else if (_retries < 5) { _retries++; _ = Later(); } // a stick can be unreadable for a moment just after it unlocks
-                else { foreach (var p in problems) _log(p); Say(problems[0] + " Click Look again, or re-plug it.", false); }
+                else { foreach (var p in problems) _log(p); _trouble = problems; Say(problems.FirstOrDefault(Checked.MayPass) is { } p1 ? p1 + " Click Check sticks again, or re-plug it." : problems[0], false); }
             } while (_again);
         }
         catch (Exception e) { Say("Could not look for vaults: " + e.Message, false); }
-        finally { _scanning = false; Raise(nameof(NoVaults)); Raise(nameof(NoHunts)); Raise(nameof(VaultsTab)); Raise(nameof(HuntsTab)); VaultsChanged?.Invoke(); }
+        finally { _scanning = false; Raise(nameof(NoVaults)); Raise(nameof(NoHunts)); Raise(nameof(VaultsTab)); Raise(nameof(HuntsTab)); CheckFlags(); VaultsChanged?.Invoke(); }
     }
 
     /// <summary>Runs a job off the UI thread and reports how it went.</summary>
@@ -174,7 +194,7 @@ public sealed class ToolsModel : Notifier
         catch (Exception e) { Say(e.Message, false); Offer("Report this", () => ReportAsked?.Invoke()); _log($"{title}: {e.Message}\t[{e.GetType().Name} 0x{e.HResult:X8}] Sticks: {string.Join(", ", Rows.Select(r => r.Name + " " + r.Place.Root))}"); }
         _cts.Dispose(); _cts = null; Flags(); await Rescan(); return ok;
     }
-    void Flags() { Raise(nameof(Busy)); Raise(nameof(Idle)); Arrays?.Flags(); Raise(nameof(EnoughSticks)); }
+    void Flags() { Raise(nameof(Busy)); Raise(nameof(Idle)); CheckFlags(); Arrays?.Flags(); Raise(nameof(EnoughSticks)); }
     public void Cancel() { if (_cts != null) { Task_ = "Stopping and tidying up"; _cts.Cancel(); } }
     public void Forget(Guid id) { _hunts.Forget(id); lock (_known) foreach (var k in _known.Where(k => k.Value.Vault.Id == id).Select(k => k.Key).ToList()) _known.Remove(k); }
     public void ForgetAll(bool hunts) { if (hunts) _hunts.Clear(); else lock (_known) _known.Clear(); }

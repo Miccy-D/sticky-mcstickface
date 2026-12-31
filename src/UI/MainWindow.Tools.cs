@@ -11,7 +11,7 @@ public partial class MainWindow
     static VaultInfo? VaultOf(object? s) => ((s as Control)?.DataContext as VaultCard)?.V;
     List<StickRow> Chosen => _vm.T.Rows.Where(r => r.On).ToList();
     void CancelJob(object? s, RoutedEventArgs e) => _vm.T.Cancel();
-    async void LookAgain(object? s, RoutedEventArgs e) { _vm.A.Retry(); await _vm.T.LookAgain(); }
+    async void LookAgain(object? s, RoutedEventArgs e) => await _vm.T.LookAgain();
     void Dismiss(object? s, RoutedEventArgs e) => _vm.T.Say("");
 
     // ---- making a vault or a hunt ----
