@@ -521,7 +521,7 @@ The coloured label says how you do each lab:
 Each lab has five short steps. Move through them with **Next** and **Back**, or click a step's name.
 
 1. **Guess** before you know. There are no marks, and a wrong guess helps you remember.
-2. **Watch** a short animation. Click **Next** and **Previous** to go one part at a time, or **Auto play** to sit back. The bars underneath fill up as you go. The words are in the picture, and there's no sound.
+2. **Watch** a short animation. Click **Next** and **Previous** to go one part at a time, or **Auto play** to sit back. The bars underneath fill up as you go. The words are in the picture, and there's no sound. For narrated versions, see [the labs on GitHub](https://github.com/Miccy-D/sticky-mcstickface/blob/main/LABS.md).
 3. **Try it** yourself.
 4. **Check** how your guess did, then answer two questions from memory.
 5. **Real world** shows how the idea works at full scale, and where this small model stops being true.
