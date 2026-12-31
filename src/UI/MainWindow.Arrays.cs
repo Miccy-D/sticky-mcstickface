@@ -151,7 +151,7 @@ public partial class MainWindow
         _help.GoTo(at);
     }
 
-    Control[] Sheets => [AskSheet, ReportSheet, RestoreSheet, NeedsSheet, InsideSheet, ArraySheet, MakeSheet, PasswordSheet, SettingsSheet, ClosingSheet];
+    Control[] Sheets => [AskSheet, RecordSheet, ReportSheet, RestoreSheet, NeedsSheet, InsideSheet, ArraySheet, MakeSheet, PasswordSheet, SettingsSheet, ClosingSheet];
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e); if (e.Handled) return;
@@ -160,7 +160,7 @@ public partial class MainWindow
         if (e.Key == Key.Z && e.KeyModifiers == KeyModifiers.Control && _edit is { CanUndo: true } && InsideSheet.IsVisible && !AskSheet.IsVisible) { e.Handled = true; UndoEdit(null, null); }
         if (e.Key != Key.Escape || Sheets.FirstOrDefault(x => x.IsVisible) is not { } top) return; e.Handled = true; var none = new RoutedEventArgs();
         if (top == ClosingSheet) return;
-        if (top == AskSheet) CloseAsk(null, none); else if (top == ReportSheet) CloseReport(null, null); else if (top == RestoreSheet) CloseRestore(null, null); else if (top == NeedsSheet) CloseNeeds(null, none); else if (top == InsideSheet) CloseInside(null, null);
+        if (top == AskSheet) CloseAsk(null, none); else if (top == RecordSheet) CloseRecord(null, null); else if (top == ReportSheet) CloseReport(null, null); else if (top == RestoreSheet) CloseRestore(null, null); else if (top == NeedsSheet) CloseNeeds(null, none); else if (top == InsideSheet) CloseInside(null, null);
         else if (top == ArraySheet) CloseArraySheet(null, none); else if (top == MakeSheet) CloseMake(null, none); else if (top == PasswordSheet) ClosePassword(null, none); else CloseSettings(null, null);
     }
 }

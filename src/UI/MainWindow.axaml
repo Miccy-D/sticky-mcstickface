@@ -78,7 +78,7 @@
       <Grid Grid.Row="3" RowDefinitions="Auto,*" Margin="0,18,0,14" IsVisible="{Binding #TabVaults.IsChecked}">
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Spacing="3" Margin="0,0,20,0"><TextBlock Text="Scattered vaults" FontSize="18" FontWeight="SemiBold"/><TextBlock Classes="dim" TextWrapping="Wrap" Text="Files are encrypted, then split so no single stick can open them. Keep the sticks in different places."/></StackPanel>
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"><Button Classes="quiet" Content="Delete all" Click="AskDeleteVaults" IsVisible="{Binding !T.NoVaults}" IsEnabled="{Binding T.Idle}" ToolTip.Tip="Deletes every vault on these sticks. Treasure hunts and your other files are left alone"/><Button Classes="quiet" Content="Look again" Click="LookAgain" IsEnabled="{Binding T.Idle}"/><Button Classes="main" Content="New vault" Click="NewVault" IsEnabled="{Binding T.EnoughSticks}"/></StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center"><Button Classes="quiet" Content="Records" Click="ShowRecords" IsEnabled="{Binding T.Idle}" ToolTip.Tip="Open a record of who handled a vault, and check it hasn't been changed"/><Button Classes="quiet" Content="Delete all" Click="AskDeleteVaults" IsVisible="{Binding !T.NoVaults}" IsEnabled="{Binding T.Idle}" ToolTip.Tip="Deletes every vault on these sticks. Treasure hunts and your other files are left alone"/><Button Classes="quiet" Content="Look again" Click="LookAgain" IsEnabled="{Binding T.Idle}"/><Button Classes="main" Content="New vault" Click="NewVault" IsEnabled="{Binding T.EnoughSticks}"/></StackPanel>
         </Grid>
         <ScrollViewer Grid.Row="1" Margin="0,14,0,0">
           <ItemsControl ItemsSource="{Binding T.Vaults}" IsEnabled="{Binding T.Idle}">
@@ -106,6 +106,7 @@
                       <Button Classes="quiet" Content="Save copies to this PC" IsEnabled="{Binding CanOpen}" Click="AskRestore"/>
                       <Button Classes="quiet" Content="More"><Button.Flyout><MenuFlyout Placement="BottomEdgeAlignedLeft">
                         <MenuItem Header="Check and repair" IsEnabled="{Binding CanOpen}" Click="CheckVault"/>
+                        <MenuItem Header="Record" Click="ShowRecord"/>
                         <MenuItem Header="Change the key" IsEnabled="{Binding CanOpen}" Click="AskNewKey"/>
                         <Separator/>
                         <MenuItem Header="Delete this vault" Foreground="#FF9C9C" Click="AskDelete"/>
@@ -413,6 +414,37 @@
             <TextBlock Name="ReportHint" Classes="dim" FontSize="12.5" Text="Describe the problem to continue on GitHub."/>
             <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8"><Button Classes="quiet" Content="Save full report" Click="SaveFullReport"/><Button Grid.Column="1" Classes="quiet" Content="Copy" Click="CopyReport"/><Button Grid.Column="3" Classes="quiet" Content="Close" Click="CloseReport"/><Button Name="ReportGo" Grid.Column="4" Classes="main" Content="Continue on GitHub" Click="SendReport" IsEnabled="False"/></Grid>
           </StackPanel></Border>
+        </Grid>
+      </Border>
+    </Border>
+
+    <Border Name="RecordSheet" IsVisible="False" Background="#C00A0C0F">
+      <Border Width="720" MaxHeight="760" Margin="0,14" Background="#1B2028" BorderBrush="#323A46" BorderThickness="1" CornerRadius="16" Padding="26,20" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <StackPanel Spacing="3"><TextBlock Name="RecordTitle" FontSize="19" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock Classes="dim" FontSize="12.5" TextWrapping="Wrap" Text="What went in, who handled it, and whether it still matches. Each entry locks the ones before it, and the sticks keep a fingerprint, so changes show."/></StackPanel>
+          <ScrollViewer Grid.Row="1" Margin="0,12,0,0"><StackPanel Spacing="10" Margin="0,0,10,0">
+            <Border Classes="section"><StackPanel Spacing="8">
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8"><TextBlock Classes="head" Text="Record" VerticalAlignment="Center"/><TextBlock Name="RecordFile" Grid.Column="1" Classes="dim" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/><Button Grid.Column="2" Classes="quiet" Content="Open" Click="OpenRecord"/><Button Grid.Column="3" Classes="quiet" Content="Start a new one" Click="NewRecord"/></Grid>
+              <TextBlock Name="RecordStart" Classes="dim" FontSize="12.5" TextWrapping="Wrap" Text="Use one record for each vault. It lists file names and the names you type, and it isn't encrypted, so keep it somewhere private and back it up."/>
+              <TextBlock Name="RecordVouch" FontSize="12.5" TextWrapping="Wrap" IsVisible="{Binding #RecordVouch.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            </StackPanel></Border>
+            <Border Name="RecordEntryBox" Classes="section"><StackPanel Spacing="8">
+              <Grid ColumnDefinitions="*,Auto"><TextBlock Classes="head" Text="Add an entry" VerticalAlignment="Center"/><ComboBox Name="RecordAction" Grid.Column="1" MinWidth="140" SelectionChanged="RecordActionChanged" AutomationProperties.Name="What happened"/></Grid>
+              <TextBlock Name="RecordHint" Classes="dim" FontSize="12.5" TextWrapping="Wrap"/>
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="8"><TextBox Name="RecordBy" Watermark="Your name" MaxLength="120" TextChanged="RecordTyped" AutomationProperties.Name="Your name"/><TextBox Name="RecordWith" Grid.Column="1" MaxLength="120" TextChanged="RecordTyped" AutomationProperties.Name="Who else"/></Grid>
+              <TextBox Name="RecordNote" Watermark="What, where and why" AcceptsReturn="True" TextWrapping="Wrap" Height="58" MaxLength="2000" TextChanged="RecordTyped" AutomationProperties.Name="What, where and why"/>
+              <Button Name="RecordAdd" Classes="main" Content="Add to the record" HorizontalAlignment="Right" IsEnabled="False" Click="AddRecord"/>
+            </StackPanel></Border>
+            <Border Name="RecordHistoryBox" Classes="section"><StackPanel Spacing="8">
+              <TextBlock Classes="head" Text="Fingerprint"/><SelectableTextBlock Name="RecordPrint" FontFamily="Consolas,DejaVu Sans Mono,monospace" FontSize="12.5" TextWrapping="Wrap"/>
+              <TextBlock Classes="dim" FontSize="12.5" TextWrapping="Wrap" Text="Keep a copy away from this PC, such as in an email to someone else. Later, paste it below to prove nothing before it has changed."/>
+              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8"><TextBox Name="RecordKept" Watermark="A fingerprint you kept" MaxLength="200" AutomationProperties.Name="A fingerprint you kept"/><Button Grid.Column="1" Classes="quiet" Content="Compare" Click="FindKept"/><Button Grid.Column="2" Classes="quiet" Content="Copy fingerprint" Click="CopyPrint"/></Grid>
+              <TextBlock Classes="head" Text="Entries" Margin="0,6,0,0"/>
+              <ItemsControl Name="RecordList"><ItemsControl.ItemTemplate><DataTemplate><Border Background="#222934" CornerRadius="8" Padding="12,8" Margin="0,0,0,6"><StackPanel Spacing="3"><TextBlock Text="{Binding Head}" FontWeight="SemiBold" Foreground="{Binding Tint}"/><TextBlock Text="{Binding Body}" FontSize="12.5" TextWrapping="Wrap"/></StackPanel></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+            </StackPanel></Border>
+          </StackPanel></ScrollViewer>
+          <Border Grid.Row="2" Classes="foot"><StackPanel Spacing="10"><TextBlock Name="RecordSaid" TextWrapping="Wrap" MaxHeight="110" IsVisible="False"/>
+            <Grid ColumnDefinitions="Auto,*,Auto"><Button Name="RecordCopies" Classes="quiet" Content="Save a readable copy" Click="SaveReadable"/><Button Grid.Column="2" Classes="quiet" Content="Close" Click="CloseRecord"/></Grid></StackPanel></Border>
         </Grid>
       </Border>
     </Border>

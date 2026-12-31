@@ -22,6 +22,7 @@ Tap a line to jump to it.
   - [Save copies to your PC](#save-copies-to-your-pc)
   - [Look after a vault](#look-after-a-vault)
   - [If a stick goes missing](#if-a-stick-goes-missing)
+  - [Keep a record](#keep-a-record)
 - [Arrays](#arrays)
   - [Choose how to join them](#choose-how-to-join-them)
   - [Make an array](#make-an-array)
@@ -252,6 +253,29 @@ Taking both out first doesn't work, because only 2 pieces are left to rebuild fr
 
 Replacing a stick doesn't cancel the piece on the old one. In the example above, someone with both old sticks needs only one more to open the vault. If you still have an old stick, plug it in with the others and click **Remove extra piece**. If it was lost and that worries you, choose **More**, then **Change the key**. Old pieces can't be used with the new version. Someone who already has enough old pieces, or a copy of the files, can still read what they have.
 
+### Keep a record
+
+A record is a list of what happened to a vault: what went in, who handled it, and whether it still matches. It's optional, and it shows if someone changes it later.
+
+1. Choose **More** > **Record**, then **Start a new one**. Pick somewhere private to keep the file.
+2. Choose what happened, type your name, and add a note if it helps.
+3. Click **Add to the record**, and leave the sticks plugged in until it finishes.
+
+![A record of a vault. All five sticks agree with it.](record.png)
+
+- **Deposit** reads every file and notes its fingerprint. Start with this.
+- **Check** reads them again and tells you if anything is different.
+- **Handover** and **Release** say who got a stick or the contents, and why.
+- **Note** is for anything else, such as a bag number or the date of the next check.
+
+**Entries can't be edited or removed.** Each one locks those before it, so check your typing first. To correct a mistake, add a note.
+
+**Keep the fingerprint somewhere else.** Click **Copy fingerprint** and send it to someone you trust. Later, paste it in and click **Compare** to see whether anything before it has changed. The vault's sticks keep a copy too, and the app warns you in red if they disagree.
+
+**It isn't private or signed.** Anyone who has the file can read the names you typed and the vault's file names. It shows what was typed and when the PC thought it was, not who was really there.
+
+The **Records** button at the top of the page opens a record without its vault, to read it or add a handover, release or note.
+
 <!-- github -->
 [Back to contents](#contents)
 <!-- /github -->
@@ -418,16 +442,24 @@ A vault means no one person can open a secret alone, and no one lost stick can d
 - **Emergency access.** Put the password for an emergency admin account in a 3-of-5 vault, and give the sticks to five people or safes. Any three can get in. Two can't.
 - **Backup and recovery keys.** Keep an offline copy that survives a fire in one building.
 - **Handing over.** Leave instructions for a business or family that open only when two trusted people agree.
+- **Code escrow.** Supplier, customer and a neutral party each hold one stick of a 2-of-3 vault. Use it as a backup copy, not the main one.
+- **Provenance.** Keep a record of what went in and who has held it since.
 
 **Choose the numbers with care.** The number needed is how many people must agree. The number to spare is how many sticks you can lose. Don't need every stick, or one failure locks everyone out.
 
-**Make it a routine.** Write down who holds each stick. Every three months, and when someone leaves, bring them together, open the vault, and run **Check and repair**. After losing a stick, replace it and then use **Change the key**. After using the secret in an emergency, change the secret itself.
+**Make it a routine.** Keep a record of who holds each stick. Every three months, and when someone leaves, bring them together, run **Check and repair**, and add a **Check** to the record.
+
+**Refresh old sticks.** Flash memory fades when it's left without power, and reading it doesn't renew it. Once a year, use **Change the key**, which writes every piece again. The app doesn't remind you yet, so put the dates in your calendar.
+
+**Keeping and deleting.** If there is a date to keep something until, or a legal hold on it, write that in a **Note**. The app won't stop anyone deleting it. Under a legal hold, ask before you edit, refresh or delete anything.
+
+**When something happens.** After losing a stick, replace it and then use **Change the key**. After using the secret in an emergency, change the secret itself.
 
 **Know the limits.**
 
 - The encryption has not been independently reviewed or certified. Always keep another way in, and don't use this where rules require an approved product.
 - Once a vault is open, the whole secret is on that PC. Use a clean one, disconnected from the internet.
-- The app checks sticks, not people. Someone who collects enough sticks and knows their password can open it alone. The activity log isn't proof of who did what, so keep your own record.
+- The app checks sticks, not people. Someone who collects enough sticks and knows their password can open it alone. A record shows later changes, but it can't prove who typed it.
 - **Arrays don't do this.** They keep files available when a stick fails, but anyone at the PC can read them.
 
 There is a longer guide, with a step-by-step kit, in **SERIOUS-USES.md**. It comes in the zip and is on the app's GitHub page.
@@ -438,7 +470,7 @@ There is a longer guide, with a step-by-step kit, in **SERIOUS-USES.md**. It com
 
 ## Using them together
 
-Vaults, arrays, hunts and your own files can share the same sticks. Each keeps to its own folder: `StickyVault` for vaults and hunts, `StickyArray` for arrays. Don't rename or delete what is inside them yourself.
+Vaults, arrays, hunts and your own files can share the same sticks. Each keeps to its own folder: `StickyVault` for vaults and hunts, `StickyArray` for arrays, `StickyRecord` for the fingerprints of records. Don't rename or delete what is inside them yourself.
 
 ![Each card shows what a stick holds, and warns you while an array is using it.](sticks-in-use.png)
 

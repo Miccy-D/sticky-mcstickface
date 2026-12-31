@@ -134,9 +134,13 @@ A vault makes sure **no one person can open a secret alone, and no one lost stic
 - **Break-glass access:** an emergency admin password that any 3 of 5 people can reach together, and any 2 can't.
 - **Recovery keys:** an offline copy with no single point of failure.
 - **Separation of duties:** two or three person control, using nothing but sticks and separate safes.
+- **Code escrow:** a backup copy of source code that supplier, customer and a neutral party can only open two at a time.
+- **Provenance and custody:** a record of what went in and who has held it, which shows if anyone changes it later.
 - **Changing keys:** one click writes a new version, so pieces on lost sticks stop counting towards it.
 
-It hasn't been independently reviewed or certified, so use it beside something proven. **[Serious uses](SERIOUS-USES.md)** covers choosing numbers, setting up a kit, and the limits.
+It hasn't been independently reviewed or certified, so use it beside something proven. **[Serious uses](SERIOUS-USES.md)** covers choosing numbers, setting up a kit, how often to refresh old sticks, and the limits.
+
+![A record of a vault. All five sticks agree with it.](manual/record.png)
 
 ## Treasure hunts
 A secret message is split the same way, with a clue on each stick. Clues are readable as soon as a stick is unlocked. Finds are remembered until the app closes, so players need only one USB port. The PC used needs this app and the sticks' password.
@@ -153,6 +157,7 @@ These write test data to free space, read it back from the stick itself, then de
 <a href="ROADMAP.md"><img src="docs/art/roadmap.png" alt="Where could this go? Any drive. Any mix. Help build it." width="100%"></a>
 
 Today the app is for one model of stick. The idea is bigger: give old drives of any make a second life, and make a pile of them more dependable together than apart.
+- **Ready for serious use:** an independent review, signed records, and reminders to check, refresh, keep or delete.
 - **Any USB drive**, encrypted or not, in mixed makes and sizes.
 - **Network drives** alongside USB ones.
 - **Treasure hunts and party games** for a hub full of sticks.
@@ -161,7 +166,7 @@ Today the app is for one model of stick. The idea is bigger: give old drives of 
 None of this exists yet, and it is more than one person can build. **[The roadmap](ROADMAP.md)** explains how each part could work, what is hard about it, and good places to start.
 
 ## Contributing
-**Help is wanted**, especially from people who know Windows storage, Linux RAID, cryptography or home servers. You don't need a DT5000: the demo and most tests run without one. Pick something from [the roadmap](ROADMAP.md) and open an issue to talk it through before you write much code.
+**Help is wanted**, especially from people who know Windows storage, Linux RAID, cryptography or home servers. You don't need a DT5000: the demo and most tests run without one, and one or two helpers may be able to borrow some. [How to help](CONTRIBUTING.md) explains, with safety advice. Pick something from [the roadmap](ROADMAP.md) and open an issue to talk it through before you write much code.
 
 Reports from other DT5000 batches are welcome. **Report a problem** on the Health page fills in a GitHub issue for you, with names, serial numbers and file paths taken out. You see it all first, and nothing is posted until you click Create on GitHub.
 
