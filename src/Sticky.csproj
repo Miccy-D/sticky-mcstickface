@@ -10,7 +10,7 @@
     <Product>Sticky McStickface</Product>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Description>Unofficial toolkit for Kingston DT5000 USB sticks. Logs you in with your own password</Description>
-    <Version>0.8.2</Version>
+    <Version>0.8.3</Version>
     <InvariantGlobalization>true</InvariantGlobalization>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
@@ -23,6 +23,8 @@
     <EmbeddedResource Include="../LABS.md" LogicalName="manual/LABS.md" />
     <EmbeddedResource Include="../QUIZ.md" LogicalName="manual/QUIZ.md" />
     <EmbeddedResource Include="../manual/*.*" LogicalName="manual/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Voices/*.*" LogicalName="voices/%(Filename)%(Extension)" />
+    <PackageReference Include="Concentus" Version="2.2.2" />
     <PackageReference Include="Avalonia" Version="11.3.24" />
     <PackageReference Include="Avalonia.Desktop" Version="11.3.24" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24" />

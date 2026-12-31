@@ -42,7 +42,7 @@ It's a Windows app that gives old Kingston DataTraveler 5000 (DT5000) USB sticks
 
 **Security ideas are easier to grasp when you can pull a stick out and watch what happens.** [The labs](LABS.md) turn the free simulation into hands-on exercises for security and enterprise architecture: hashing, encryption, key pairs, zero-knowledge proof, multi-factor sign-in, a tiny blockchain, quorums, leavers, tampering, RAID failures, a 2am emergency role-play and more. Each one shows how the idea works at full scale, and where the small model stops being true.
 
-**Open the Learn tab and pick a lab.** Each takes about 5 to 30 minutes, in five short steps: guess, watch a short animation, try it, check yourself, and see how it works at full scale.
+**Open the Learn tab and pick a lab.** Each takes about 5 to 30 minutes, in five short steps: guess, watch a short animation that's read aloud, try it, check yourself, and see how it works at full scale.
 
 ![The Learn tab: every lab as a card, grouped by topic](manual/learn.png)
 

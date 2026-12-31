@@ -1,0 +1,65 @@
+avalanche|1|3.87|A hash turns a whole document into a short fingerprint.
+avalanche|2|2.98|Change one small thing in the document.
+avalanche|3|2.74|About half of the fingerprint changes.
+avalanche|4|4.70|Same input, same fingerprint. Any change, a very different one.
+collision|1|3.06|Two different files normally get two different fingerprints.
+collision|2|4.10|Files are endless, but fingerprints aren't. Somewhere, two must match.
+collision|3|2.61|A good hash makes finding a match hopeless.
+collision|4|4.24|A broken one lets a forger swap a file, and the fingerprint still fits.
+symmetric|1|2.46|Ann locks a message with a key.
+symmetric|2|2.87|On the way, it's nonsense to anyone else.
+symmetric|3|2.76|Ben opens it with the same key.
+symmetric|4|3.01|The hard part: how did Ben get that key?
+pairs|1|3.47|Ann keeps a private key, and gives her public key to everyone.
+pairs|2|2.48|Ben locks a message with Ann's public key.
+pairs|3|3.05|Nobody on the way can open it. Not even Ben.
+pairs|4|2.37|Only Ann's private key opens it.
+proof|1|3.47|Ann says she can open the door deep in this cave.
+proof|2|3.20|She goes in by either path while you look away.
+proof|3|2.73|You shout which path she must come out of.
+proof|4|5.59|She can always do it, by using the door. A bluffer is right only half the time.
+proof|5|5.57|Repeat it 20 times, and you're convinced. You still don't know how the door opens.
+mfa|1|4.40|The bank and your phone share a secret and a clock, so they show the same code.
+mfa|2|2.27|A lookalike site asks you for the code.
+mfa|3|3.20|It passes the code straight to the real bank, and gets in.
+mfa|4|4.06|A passkey answers only the real site. The lookalike gets nothing.
+history|1|3.67|Each entry carries the fingerprint of the one before.
+history|2|3.45|Change an old entry, and its fingerprint changes.
+history|3|2.89|Now every link after it is broken.
+history|4|4.96|Cut the last entry off, and the file looks fine. The sticks remember it.
+integrity|1|2.71|Take a fingerprint of each file while you trust it.
+integrity|2|2.40|Time passes. One file is changed.
+integrity|3|1.90|Compare the fingerprints again.
+integrity|4|4.99|The odd one out is the file that changed. Whether that was allowed is another question.
+ledger|1|3.83|Ann, Ben and Cara each hold a copy of the same list.
+ledger|2|4.29|Ann changes a payment, then repairs her copy so it looks right.
+ledger|3|2.82|The others compare. Hers doesn't match.
+ledger|4|4.97|If she wins Ben over, two copies out of three now tell the false story.
+quorum|1|2.37|One vault is split across five sticks.
+quorum|2|1.88|Lose two, and three are left.
+quorum|3|2.06|Any three are enough to open it.
+quorum|4|2.00|A thief with two gets nothing.
+thief|1|2.21|A thief finds one stick.
+thief|2|2.53|The files inside stay hidden.
+thief|3|2.72|But the name on the vault can be read.
+thief|4|4.09|Facts about a secret can leak, even when the secret doesn't.
+leaver|1|4.38|Any three of these four sticks open the vault. One person leaves with theirs.
+leaver|2|3.51|Rebuild their piece on a new stick. The vault is whole again.
+leaver|3|2.10|But their old stick still counts.
+leaver|4|2.54|Change the key, and the old stick is useless.
+raid|1|4.91|An array spreads each file over four sticks, with some spare information.
+raid|2|3.14|One stick fails. The files are still there.
+raid|3|2.98|A new stick is filled from the other three.
+raid|4|4.33|Lose two at once, and everything is gone. Keep a backup too.
+call|1|2.56|It's 2am, and nobody can log in.
+call|2|4.20|The emergency password is in a vault. Three of five people must agree.
+call|3|3.02|One is on a plane. One says: just take my stick.
+call|4|3.01|Good rules are easy to follow when everyone is tired.
+kn|1|3.19|Need too few sticks, and they're easy to steal.
+kn|2|3.18|Need too many, and you're easily locked out.
+kn|3|4.91|Three of five is a balance: two can be lost, and two can be stolen.
+kn|4|3.71|But keep them in one place, and one fire takes them all.
+gap|1|4.02|The PC on the right has never been on a network. That's an air gap.
+gap|2|2.54|Files still have to get in and out somehow.
+gap|3|2.64|The stick that carries them can carry malware too.
+gap|4|2.07|So the stick is the thing to guard.
