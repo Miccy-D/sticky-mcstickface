@@ -153,6 +153,24 @@ static class VaultTests
             foreach (var n in new[] { "../evil", "a/../../evil", "/abs", "C:\\x", "a\\..\\b", "x:stream" }) { var s = Sticks(2); var v = Vault.Create("x", [new(n, null, 1, DateTime.UtcNow, false, [1])], s, 2); Throws<InvalidDataException>(() => Restore(v), n); }
         });
         test("vault: restoring twice never overwrites; odd labels are safe", () => { var s = Sticks(2); var v = Vault.Create("a/b: ?", Archive.Collect([Source(5)]).Items, s, 2); var d = Path.Combine(Base, "twice"); Directory.CreateDirectory(d); var a = Vault.Open(v, d).Folder; var b = Vault.Open(v, d).Folder; Must(a != b && Path.GetDirectoryName(a) == d, a + b); });
+        test("vault: new sticks can't make up for too few originals, but one at a time works", () =>
+        {
+            var src = Source(2_500_000); var s = Sticks(6); Make(src, s.Take(4).ToList(), 3);
+            Throws<InvalidOperationException>(() => Vault.Check(Vault.Scan([s[0], s[1], s[4], s[5]]).Single(), false, (3, s[4])), "rebuilt from two"); Must(!Vault.Scan([s[0], s[1], s[4], s[5]]).Single().CanOpen && Vault.Scan([s[4], s[5]]).Count == 0, "opened or left something");
+            Vault.Check(Vault.Scan([s[0], s[1], s[2], s[4]]).Single(), false, (4, s[4])); Vault.Check(Vault.Scan([s[0], s[1], s[4], s[5]]).Single(), false, (3, s[5]));
+            Must(Digest(Restore(Vault.Scan([s[1], s[4], s[5]]).Single())) == Digest(src), "after two swaps"); Must(Vault.Scan([s[2], s[3], s[0]]).Single().CanOpen, "old sticks still count");
+            // An old stick comes back: one piece is on two sticks, and either copy can go.
+            var v = Vault.Scan(s).Single(); Must(v.Present == 4 && v.Pieces.Count == 6, "copies"); Piece At(int i, Place p) => v.Pieces.Single(x => x.Index == i && x.Place.Key == p.Key);
+            Throws<InvalidOperationException>(() => Vault.DropExtra(v, At(1, s[0]), At(2, s[1])), "different pieces"); Flip(At(4, s[4]).Path, 60_000 + 200); Throws<IOException>(() => Vault.DropExtra(v, At(4, s[3]), At(4, s[4])), "kept a damaged one"); Must(File.Exists(At(4, s[3]).Path), "deleted anyway");
+            Vault.DropExtra(v, At(4, s[4]), At(4, s[3])); Vault.DropExtra(v, At(3, s[2]), At(3, s[5])); v = Vault.Scan(s).Single(); Must(v.Present == 4 && v.Pieces.Count == 4 && Vault.Check(v, false).Clean, "tidied");
+        });
+        test("vault: a new key makes pieces on lost sticks useless with the new version", () =>
+        {
+            var src = Source(2_500_000, 0, 7); var s = Sticks(5); var v = Make(src, s.Take(4).ToList(), 3); string Lost(int i) => v.Pieces.Single(p => p.Index == i).Path; var kept = new[] { 3, 4 }.ToDictionary(Lost, i => File.ReadAllBytes(Lost(i))); // two old pieces that got away
+            var (n, warn) = Vault.NewKey(v, s); Must(warn == null && n.Id != v.Id && !n.Check.SequenceEqual(v.Check) && n.K == 3 && n.N == 4 && n.Label == v.Label, "not a new version"); Must(Digest(Restore(Vault.Scan(s.Skip(1)).Single())) == Digest(src), "contents");
+            foreach (var (path, bytes) in kept) File.WriteAllBytes(path, bytes); var mixed = Vault.Scan([s[2], s[3]]); Must(mixed.Count == 2 && mixed.All(m => m.Present == 2 && !m.CanOpen), "old and new were mixed");
+            var all = Vault.Scan(s); Must(all.Single(x => x.Id == v.Id) is { Present: 2, CanOpen: false } && all.Single(x => x.Id == n.Id) is { Present: 4 }, "old still opens"); Throws<InvalidOperationException>(() => Vault.NewKey(Vault.Scan(s.Take(3)).Single(x => x.Id == n.Id), s), "with a stick missing");
+        });
         test("vault: two vaults share sticks, delete removes one", () => { var s = Sticks(3); var a = Make(Source(5), s, 2); Make(Source(6), s, 2); Must(Vault.Scan(s).Count == 2, "two"); Must(Vault.Delete(a) == 3, "deleted"); Must(Vault.Scan(s).Count == 1, "one"); });
         test("edit: add, replace, remove, move, rename; the rest is untouched", () =>
         {

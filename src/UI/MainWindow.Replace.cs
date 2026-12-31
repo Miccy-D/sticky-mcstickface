@@ -94,13 +94,8 @@ public partial class MainWindow
                 if (_vm.AutoReplace && c.Running) { OnLog($"{c.Label}: the new stick {r.Name} is taking the place of {Who(c, i)}"); _ = _vm.A.PutPiece(c, i, r.Place); return; }
                 Ask($"Use {r.Name} in {c.Label}?", $"{Who(c, i)} is missing from {c.Label}. {r.Name} is new and empty, so it can take over and be filled in from the others.\n\nIf {Who(c, i)} is only somewhere else for now, choose Not now. Once it is replaced, what it holds of this array will be out of date and won't be used.", "Replace it", () => _ = _vm.A.PutPiece(c, i, r.Place), no: "Not now"); return;
             }
-            if (_vm.T.Vaults.FirstOrDefault(v => v.CanReplace && r.Place.FreeBytes > v.V.Length / v.V.K + (32L << 20)) is { } v)
-            {
-                var piece = v.V.Missing.First(); _offered.Add(r.Place.Key);
-                Ask($"Put a piece of {v.Label} on {r.Name}?", $"Piece {piece} of {v.Label} isn't plugged in. If its stick is lost or broken, the app can rebuild that piece on {r.Name}, which is new and empty.\n\nOnly do this if the old stick is gone for good. Someone who finds it still has a working piece of this vault. If the stick is just kept somewhere else, choose Not now.", "Rebuild it here", () =>
-                    _ = _vm.T.Job($"Rebuilding piece {piece} on {r.Name}", (p, ct) => { Vault.Check(v.V, false, (piece, r.Place), p, ct); return $"Piece {piece} of {v.Label} is now on {r.Name}."; }), no: "Not now"); return;
-            }
         }
+        if (OfferVault(states)) return;
         foreach (var c in _vm.A.List.Where(c => c.HasOld)) if (_offered.Add("old/" + c.Info.Old[0].Path + c.Info.Old[0].Place.Key) && !_vm.T.HasSaidAction) { _vm.T.Say($"{c.Info.Old[0].Place.Name} is back, but it has been replaced in {c.Label}. Its old piece won't be used."); _vm.T.Offer("Choose what to do", () => AskOldStick(c)); return; }
     }
 }

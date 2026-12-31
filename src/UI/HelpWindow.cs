@@ -20,7 +20,7 @@ public sealed class HelpWindow : Window
     {
         Title = "Sticky McStickface manual"; Width = 980; Height = 780; MinWidth = 640; MinHeight = 420; Background = Brush.Parse("#0F1216"); WindowStartupLocation = WindowStartupLocation.CenterOwner;
         var body = new StackPanel { Spacing = 12, Margin = new(34, 26, 34, 60), MaxWidth = 700, HorizontalAlignment = HorizontalAlignment.Left };
-        using var r = new StreamReader(Resource("manual.md")); Fill(body, r.ReadToEnd().Replace("{version}", MainModel.AppVersion));
+        using var r = new StreamReader(Resource("manual.md")); Fill(body, r.ReadToEnd());
         _scroll = new ScrollViewer { Content = body };
         _list = new ListBox { ItemsSource = _sections.Keys.ToList(), Background = Brushes.Transparent, Margin = new(12, 22, 0, 12) };
         _list.SelectionChanged += (_, _) => { if (!_jumping && _list.SelectedItem is string t) Jump(t); };
@@ -33,11 +33,15 @@ public sealed class HelpWindow : Window
 
     void Fill(StackPanel to, string md)
     {
-        foreach (var raw in md.Replace("\r", "").Split('\n'))
+        // GitHub shows the same file. Its contents list and links back to it are for there: this window has its own list.
+        md = Regex.Replace(md.Replace("\r", ""), @"<!-- github -->.*?<!-- /github -->", "", RegexOptions.Singleline); bool first = true;
+        foreach (var raw in md.Split('\n'))
         {
             var l = raw.TrimEnd(); if (l == "") continue;
+            if (l.StartsWith("Pictures show") && first) { l = $"For version {MainModel.AppVersion}. " + l; first = false; }
             if (l.StartsWith("# ")) to.Children.Add(Line(l[2..], 27, FontWeight.Bold));
             else if (l.StartsWith("## ")) { var h = Line(l[3..], 21, FontWeight.Bold); h.Margin = new(0, 26, 0, 0); _sections[l[3..]] = h; to.Children.Add(h); }
+            else if (l.StartsWith("#### ")) { var h = Line(l[5..], 14.5, FontWeight.SemiBold); h.Margin = new(0, 4, 0, 0); to.Children.Add(h); }
             else if (l.StartsWith("### ")) { var h = Line(l[4..], 16, FontWeight.SemiBold); h.Margin = new(0, 8, 0, 0); to.Children.Add(h); }
             else if (Regex.Match(l, @"^!\[(.*)\]\((.+)\)$") is { Success: true } m)
             {

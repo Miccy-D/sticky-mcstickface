@@ -1,10 +1,50 @@
 # Sticky McStickface manual
 
-For version {version}. Pictures show the built-in demo, so your sticks will have different names.
+Pictures show the built-in demo, so your sticks will have different names.
+
+<!-- github -->
+## Contents
+
+Tap a line to jump to it.
+
+- [Start here](#start-here)
+  - [First time](#first-time)
+- [What it needs](#what-it-needs)
+  - [Getting Linux for arrays](#getting-linux-for-arrays)
+- [Sticks](#sticks)
+  - [What the labels mean](#what-the-labels-mean)
+  - [New sticks](#new-sticks)
+  - [Settings](#settings)
+- [Vaults](#vaults)
+  - [Make a vault](#make-a-vault)
+  - [Open a vault](#open-a-vault)
+  - [Change what's inside](#change-whats-inside)
+  - [Save copies to your PC](#save-copies-to-your-pc)
+  - [Look after a vault](#look-after-a-vault)
+  - [If a stick goes missing](#if-a-stick-goes-missing)
+- [Arrays](#arrays)
+  - [Choose how to join them](#choose-how-to-join-them)
+  - [Make an array](#make-an-array)
+  - [Use it safely](#use-it-safely)
+  - [See how much will fit](#see-how-much-will-fit)
+  - [The fun bit: pull one out](#the-fun-bit-pull-one-out)
+  - [Replace a lost stick](#replace-a-lost-stick)
+  - [If the old stick comes back](#if-the-old-stick-comes-back)
+  - [If it stops](#if-it-stops)
+- [Treasure hunts](#treasure-hunts)
+  - [Run a safe hunt](#run-a-safe-hunt)
+- [Health checks](#health-checks)
+- [Not just for games](#not-just-for-games)
+- [Using them together](#using-them-together)
+- [If something goes wrong](#if-something-goes-wrong)
+  - [Report a problem](#report-a-problem)
+  - [Activity](#activity)
+- [Privacy](#privacy)
+<!-- /github -->
 
 ## Start here
 
-Sticky McStickface keeps old Kingston DT5000 sticks useful. It unlocks them for you when you plug them in, and gives you four things to do with a pile of them:
+Sticky McStickface keeps old Kingston DT5000 sticks useful. When you plug one in, it logs you in with your own password, and it gives you four things to do with a pile of them:
 
 - **Vaults** split your files across several sticks, so no single stick can open them.
 - **Arrays** join several sticks into one folder you can use like a drive.
@@ -15,9 +55,15 @@ Sticky McStickface keeps old Kingston DT5000 sticks useful. It unlocks them for 
 
 1. The app asks for a password when it first opens. If your sticks are already in use, type the one they have. If they are brand new, choose one: 6 to 128 characters, with at least three of capitals, lower case, digits and symbols. Click **Save password**.
 2. Plug in one stick. If it is brand new, the app offers to set it up for you. See **New sticks** below.
-3. Plug in the rest, one at a time. Each unlocks by itself.
+3. Plug in the rest, one at a time. The app logs in to each one by itself.
 
-**Unofficial.** This app is not made, endorsed or supported by Kingston. It cannot recover or guess a password, and it cannot remove the stick's encryption or its small CD drive.
+**You need the password.** The app types your saved password into Kingston's own login window, as you would. It isn't a way around the encryption: it cannot recover, guess or bypass a password, and it cannot remove the stick's encryption or its small CD drive.
+
+**Unofficial.** This app is not made, endorsed or supported by Kingston.
+
+<!-- github -->
+[Back to contents](#contents)
+<!-- /github -->
 
 ## What it needs
 
@@ -32,13 +78,19 @@ Click **Settings**, then **Check this PC**. It shows what you have and gives the
 ### Getting Linux for arrays
 
 1. Open PowerShell as administrator and run the command below. Restart if it asks.
-    wsl --install
+
+       wsl --install
+
 2. Open Ubuntu once from the Start menu and choose a name and password.
 3. Come back to the app and open the **Arrays** page. If the RAID tool is missing, click **Add the RAID tool**. You need to be online, but you don't need your Ubuntu password.
 
 If WSL is already installed but old, run this instead:
 
     wsl --update
+
+<!-- github -->
+[Back to contents](#contents)
+<!-- /github -->
 
 ## Sticks
 
@@ -73,7 +125,7 @@ If you agree, it accepts Kingston's licence for you, enters your shared password
 
 - **It stops if anything looks unfamiliar.** Kingston's window stays open for you to finish yourself, using your shared password.
 - **It never sets up a stick it has unlocked before**, because setting one up again may erase it. A stick you used before version 0.6 counts once 0.6 has unlocked it.
-- To turn this on or off, click **Settings** and use **Set up new sticks**. It also needs **Unlock sticks automatically** to be on. If that is off, click **Set it up** on the stick's card.
+- To turn this on or off, click **Settings** and use **Set up new sticks**. It also needs **Log in to sticks automatically** to be on. If that is off, click **Set it up** on the stick's card.
 
 ### Settings
 
@@ -82,6 +134,10 @@ If you agree, it accepts Kingston's licence for you, enters your shared password
 **Replace array sticks without asking** is explained under **Replace a lost stick** in the Arrays section.
 
 **Stay in front** keeps the app above the folders Windows opens for each new stick. It lets go a few seconds after unlocking finishes.
+
+<!-- github -->
+[Back to contents](#contents)
+<!-- /github -->
 
 ## Vaults
 
@@ -95,7 +151,7 @@ A vault encrypts your files, then splits them so that, for example, any 3 of 5 s
 2. Click **New vault**, or drop files onto the Vaults page.
 3. Give it a name. The name can be read on every stick, so keep secrets out of it.
 4. Drop files or folders in the dashed box, or click it to choose files. For a whole folder, click **Choose a folder**.
-5. Tick the sticks to use and choose how many are needed to open it.
+5. Tick the sticks to use and choose how many are needed to open it. Leave at least one to spare: if every stick is needed, losing one loses the vault.
 6. Click **Create vault**, and leave the sticks plugged in until it finishes.
 
 **Which folder should I pick?** Pick the files where they are now, usually on your PC. The app puts encrypted copies on the sticks for you, so you don't need to make a folder on a stick first.
@@ -114,7 +170,7 @@ Files opened this way are temporary, read-only copies. They are deleted when too
 
 ### Change what's inside
 
-All of the vault's sticks must be plugged in and unlocked. If one is lost, use **Replace a lost piece** first.
+All of the vault's sticks must be plugged in and unlocked. If one is lost, use **Replace missing stick** first.
 
 1. Click **Edit** on the vault, or drop files straight onto it.
 2. Drop files in the dashed box, or click it to choose them. Drop them on a folder in the list to put them inside it. The box says where they will go before you let go.
@@ -147,10 +203,58 @@ Saved copies are ordinary files and are **not encrypted**. The vault stays on th
 Click **More** on the vault for these:
 
 - **Check and repair** reads every piece and mends any damage it can.
-- **Replace a lost piece** rebuilds a missing piece on another stick. The app also offers this when you plug in a brand new stick, but it never does it without asking. The lost stick still counts as a piece if someone finds it.
+- **Change the key** writes a new version with a new key, so pieces on old or lost sticks no longer count towards it. All of the vault's sticks must be plugged in, with room for both versions.
 - **Delete this vault** removes the pieces on the sticks plugged in now.
 
+To replace a lost stick, see **If a stick goes missing** below.
+
 **Delete all** removes every vault from the sticks plugged in. Arrays, treasure hunts and your other files are left alone.
+
+### If a stick goes missing
+
+Every vault card says how things stand, and the app speaks up when you unplug a stick that matters. This is what it means for a vault that needs any 3 of its 4 sticks:
+
+- **4 here:** everything is fine. You can lose one stick.
+- **3 here:** it still opens, but if one more goes it won't. If the missing stick is lost for good, replace it now.
+- **2 here:** it won't open, **even if you add new sticks**. A new stick has no piece of the vault, and a missing piece can only be rebuilt while 3 others are plugged in.
+
+![What happens to a vault that needs any 3 of its 4 sticks.](vault-pieces.png)
+
+![This vault still opens, but it has no stick to spare.](vault-edge.png)
+
+**Too few sticks isn't the end** if you still have one of the missing ones. Plug it back in and the vault opens again. Click **What to do** to see which ones are missing.
+
+![What to do when too few sticks are here.](vault-help.png)
+
+If fewer than 3 of its original or rebuilt pieces still exist, nobody can open that vault. That is why you should keep another copy of your files.
+
+#### Replace one stick
+
+1. Plug in and unlock enough of the vault's other sticks to open it, plus the stick that will take over. It needs enough free space, and its other files are left alone.
+2. Click **Replace missing stick**, check the choices, then click **Replace it**. When you plug in a brand new stick, the app may offer this by itself. It always asks first.
+3. Leave every stick plugged in until the app says it has finished.
+
+![Choose what is missing and which stick takes over.](vault-replace.png)
+
+![The app can offer a brand new stick to a vault that needs one.](vault-offer.png)
+
+#### Replace several sticks
+
+**Do one at a time.** To move a 3-of-4 vault onto two new sticks:
+
+1. Take out one original stick. Three are left, so the vault still opens.
+2. Plug in the first new stick, click **Replace missing stick**, and wait for it to finish. All 4 pieces are here again.
+3. Now take out the second original and do the same with the second new stick.
+
+Taking both out first doesn't work, because only 2 pieces are left to rebuild from.
+
+#### Old sticks still count
+
+Replacing a stick doesn't cancel the piece on the old one. In the example above, someone with both old sticks needs only one more to open the vault. If you still have an old stick, plug it in with the others and click **Remove extra piece**. If it was lost and that worries you, choose **More**, then **Change the key**. Old pieces can't be used with the new version. Someone who already has enough old pieces, or a copy of the files, can still read what they have.
+
+<!-- github -->
+[Back to contents](#contents)
+<!-- /github -->
 
 ## Arrays
 
@@ -235,6 +339,10 @@ A spare or an extra stick can't add space to Shared safety or Double safety. Mak
 
 Pulling out more sticks than it can spare stops the array. Plug them all back in and click **Start**. If the pieces don't agree, the app offers to recover it using the newest ones. Anything saved around the time it stopped may be lost.
 
+<!-- github -->
+[Back to contents](#contents)
+<!-- /github -->
+
 ## Treasure hunts
 
 Split a secret message across sticks, hide them, and leave a clue on each.
@@ -285,6 +393,10 @@ A hunt teaches people to pick up USB sticks and plug them in, which is normally 
 - Small sticks and bags are a choking risk, so keep them away from very young children.
 - Clues can be read by anyone who can unlock the stick. Don't put addresses, door codes or children's full names in them.
 
+<!-- github -->
+[Back to contents](#contents)
+<!-- /github -->
+
 ## Health checks
 
 ![Results stay with each stick.](health.png)
@@ -295,6 +407,35 @@ The list at the bottom of this page shows what the app has been doing, and is wh
 
 A pass means no fault was found today. It doesn't promise the stick will last. If a stick fails, don't trust it with anything.
 
+<!-- github -->
+[Back to contents](#contents)
+<!-- /github -->
+
+## Not just for games
+
+A vault means no one person can open a secret alone, and no one lost stick can destroy it. That suits more than photos:
+
+- **Emergency access.** Put the password for an emergency admin account in a 3-of-5 vault, and give the sticks to five people or safes. Any three can get in. Two can't.
+- **Backup and recovery keys.** Keep an offline copy that survives a fire in one building.
+- **Handing over.** Leave instructions for a business or family that open only when two trusted people agree.
+
+**Choose the numbers with care.** The number needed is how many people must agree. The number to spare is how many sticks you can lose. Don't need every stick, or one failure locks everyone out.
+
+**Make it a routine.** Write down who holds each stick. Every three months, and when someone leaves, bring them together, open the vault, and run **Check and repair**. After losing a stick, replace it and then use **Change the key**. After using the secret in an emergency, change the secret itself.
+
+**Know the limits.**
+
+- The encryption has not been independently reviewed or certified. Always keep another way in, and don't use this where rules require an approved product.
+- Once a vault is open, the whole secret is on that PC. Use a clean one, disconnected from the internet.
+- The app checks sticks, not people. Someone who collects enough sticks and knows their password can open it alone. The activity log isn't proof of who did what, so keep your own record.
+- **Arrays don't do this.** They keep files available when a stick fails, but anyone at the PC can read them.
+
+There is a longer guide, with a step-by-step kit, in **SERIOUS-USES.md**. It comes in the zip and is on the app's GitHub page.
+
+<!-- github -->
+[Back to contents](#contents)
+<!-- /github -->
+
 ## Using them together
 
 Vaults, arrays, hunts and your own files can share the same sticks. Each keeps to its own folder: `StickyVault` for vaults and hunts, `StickyArray` for arrays. Don't rename or delete what is inside them yourself.
@@ -303,15 +444,22 @@ Vaults, arrays, hunts and your own files can share the same sticks. Each keeps t
 
 One big job runs at a time. While you make a vault or run a health check, other buttons wait. Sticks in a running array slow everything else down.
 
+<!-- github -->
+[Back to contents](#contents)
+<!-- /github -->
+
 ## If something goes wrong
 
 - **The next version's zip won't extract.** Right-click it, choose **Properties**, tick **Unblock**, click **OK**, then extract it. Only do this for a copy from the app's own GitHub page.
+- **A vault won't open after you swapped sticks.** New sticks don't hold any of it. Plug an original back in, then see **If a stick goes missing** in the Vaults section.
 - **A vault or array is missing.** Check that its sticks say Unlocked, then click **Look again**.
 - **A stick won't unlock.** Click **Try again**. If that fails, unplug it, wait a few seconds and plug it back in. Close any Kingston windows left open.
 - **A stick won't rejoin its array.** It has to unlock first. On the **Sticks** page, click **Try again** if it isn't unlocked. If it is, click **Look again** on the Arrays page.
 - **A stick has no drive letter.** Windows has run out. Unplug other drives, then plug the stick back in.
 - **Linux isn't answering.** Close your Linux windows, then run this in PowerShell. It stops everything running in WSL.
-    wsl --shutdown
+
+      wsl --shutdown
+
 - **A running array has no drive letter.** Unplug a drive you aren't using to free a letter, then stop the array and start it again. The activity list on the **Health** page says why if Windows refused.
 - **An array can't be stopped.** A file or folder on it is still open somewhere. Close it and try again.
 
@@ -335,6 +483,10 @@ Neither one includes your password or what's inside a vault.
 
 The list on the **Health** page shows what the app has done. A tick means it worked and an exclamation mark means it needs attention. **Problems only** hides the rest. For older entries, click **Open full log**.
 
+<!-- github -->
+[Back to contents](#contents)
+<!-- /github -->
+
 ## Privacy
 
 The app has no accounts, adverts or tracking, and it sends nothing by itself. It goes online only if you agree to **Add the RAID tool**, when Ubuntu downloads it from its own package store. **Continue on GitHub** opens your browser with a report for you to check and post.
@@ -342,3 +494,7 @@ The app has no accounts, adverts or tracking, and it sends nothing by itself. It
 Your shared password is kept in Windows Credential Manager on this PC. That is convenient, but anyone using your unlocked Windows account can open your sticks.
 
 Created by Miccy D with AI assistance. Free and open source under the MIT licence.
+
+<!-- github -->
+[Back to contents](#contents)
+<!-- /github -->

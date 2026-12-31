@@ -1,6 +1,6 @@
 # Roadmap
 
-Sticky McStickface unlocks one model of old USB stick and puts a pile of them to use. It could grow into a tool that does the same for almost any drive: pool what you have, survive the ones that fail, and reach the files from Windows or Linux.
+Sticky McStickface logs you in to one model of old USB stick, using your own password, and puts a pile of them to use. It could grow into a tool that does the same for almost any drive: pool what you have, survive the ones that fail, and reach the files from Windows or Linux.
 
 **These are ideas, not promises.** There are no dates. Nothing here is built unless it says so. The order is a suggestion, because each stage makes the next one easier.
 
@@ -104,6 +104,8 @@ Sticky McStickface unlocks one model of old USB stick and puts a pile of them to
 These matter as much as anything new.
 
 - **An independent review of the vault encryption.** The format is described in `src/Core/Vault.cs`. Until this happens, vaults stay labelled as unreviewed.
+- **A choice of encryption for vaults.** Each vault already carries a format number. A second format could offer newer algorithms, and move an old vault over with the same safe steps as **Change the key**. This should follow the review, not come before it.
+- **Better tools for shared control:** named holders, a printable custody record, reminders to test a vault, and a log that shows if it has been changed. [Serious uses](SERIOUS-USES.md) explains why.
 - **Reports from other DT5000 batches** and Windows versions.
 - **Signing the app**, so Windows stops warning about it.
 - **Adding space to RAID 5 and 6 arrays.**
@@ -115,6 +117,7 @@ These matter as much as anything new.
 | If you know about | Start with |
 | --- | --- |
 | Cryptography | Reviewing `src/Core/Vault.cs` and `src/Core/Sharing.cs` |
+| Security or audit | Testing [Serious uses](SERIOUS-USES.md) against how your team works |
 | Windows storage | The finder for ordinary drives, or the drive letter test |
 | Linux RAID and LVM | `src/Core/array-helper.sh`, and layers for mixed sizes |
 | C# and Avalonia | Password groups, or the game mode screen |

@@ -27,7 +27,7 @@ public sealed class InsideRow(Entry e, bool editing) : Notifier
 
 public sealed record Dot(IBrush Fill, string Tip);
 
-public sealed class VaultCard(VaultInfo v, Func<string, string> name, Func<int, string?>? missing = null, bool twin = false)
+public sealed class VaultCard(VaultInfo v, Func<string, string> name, Func<int, string?>? missing = null, bool twin = false, bool away = false)
 {
     static readonly IBrush On = Brush.Parse("#4CCB8F"), Off = Brush.Parse("#333C48");
     public VaultInfo V => v;
@@ -39,6 +39,26 @@ public sealed class VaultCard(VaultInfo v, Func<string, string> name, Func<int, 
     public string Where => string.Join("   ", Enumerable.Range(1, v.N).Select(i => v.Pieces.FirstOrDefault(p => p.Index == i) is { } p ? $"{i}: {name(p.Place.Key)}" : missing?.Invoke(i) is { } m ? $"{i}: {m}" : null).OfType<string>());
     public List<string> Clues => v.Pieces.Where(p => p.Clue != "").Select(p => $"Clue on {name(p.Place.Key)}: {p.Clue}").ToList();
     public bool CanOpen => v.CanOpen; public bool CanReplace => v.CanOpen && v.Present < v.N;
+
+    // What the sticks here mean for this vault, in words, and what to do about it.
+    /// <summary>Some of its sticks are here but not enough, which is when people try adding a new stick.</summary>
+    public bool Stuck => !v.IsHunt && v.Present > 0 && !v.CanOpen;
+    /// <summary>It still opens, but not if one more stick goes. False if the missing ones only need unlocking.</summary>
+    public bool OnTheEdge => !v.IsHunt && v.Present == v.K && v.N > v.K && away;
+    public bool CanAdvise => Stuck || OnTheEdge;
+    public string MissingName(int i) => missing?.Invoke(i) is { } m ? $"piece {i}, {m}" : $"piece {i}";
+    /// <summary>A piece that is on more than one stick here, usually because a replaced stick has come back.</summary>
+    public List<Piece>? Twice => v.IsHunt ? null : v.Pieces.GroupBy(p => p.Index).Select(g => g.DistinctBy(p => p.Place.Key).ToList()).FirstOrDefault(g => g.Count > 1);
+    public bool CanTidy => v.CanOpen && Twice != null;
+    static string Pieces(int n) => n == 1 ? "1 piece is" : $"{n} pieces are";
+    public string Note => (v.IsHunt ? "" : v.Present == 0 ? $"Plug in any {v.K} of its sticks to open it."
+        : Stuck ? $"Won't open yet. Plug in {v.K - v.Present} more of its own sticks. A new stick can't help until then, because a missing piece can only be rebuilt while {v.K} are here."
+        : v.K == v.N ? "Every stick is needed. If one is lost, this vault is gone for good."
+        : v.Present == v.N ? $"All here. If you lose {(v.N - v.K == 1 ? "one stick" : $"up to {v.N - v.K} sticks")}, it still opens."
+        : v.Present == v.K ? $"Still opens, but {Pieces(v.N - v.Present)} missing. If one more stick goes, it won't open. If a stick is lost for good, replace it now."
+        : $"Still opens. {Pieces(v.N - v.Present)} missing, and it can manage without {v.Present - v.K} more. If a stick is lost for good, replace it.")
+        + (Twice is { } t ? $" Piece {t[0].Index} is on two sticks, {name(t[0].Place.Key)} and {name(t[1].Place.Key)}. It only counts once." : "");
+    public bool HasNote => Note != ""; public IBrush NoteTint => Brush.Parse(Stuck ? "#FF9C9C" : v.Present == v.K || Twice != null ? "#F2B84B" : v.Present == 0 ? "#9BA5B3" : v.Present == v.N ? "#9BE3BF" : "#F2B84B");
     public static string Size(long b) => b >= 1L << 30 ? $"{b / 1073741824.0:0.00} GB" : b >= 1 << 20 ? $"{b / 1048576.0:0.#} MB" : $"{Math.Max(1, b / 1024)} KB";
 }
 
@@ -61,7 +81,7 @@ public sealed class StickRow(Place p, HealthResult? h) : Notifier
 public sealed class ToolsModel : Notifier
 {
     readonly StickManager _m; readonly Func<StickInfo, string> _root; readonly long _cap; readonly Action<string> _log; readonly HuntMemory _hunts = new();
-    CancellationTokenSource? _cts; string _seen = ""; bool _scanning, _again; string _task = "", _said = ""; double _progress; bool _good = true;
+    CancellationTokenSource? _cts; string _seen = ""; bool _scanning, _again; string _task = "", _said = ""; double _progress; bool _good = true, _warn; long _saidAt;
     public ObservableCollection<VaultCard> Vaults { get; } = new(); public ObservableCollection<VaultCard> Hunts { get; } = new(); public ObservableCollection<StickRow> Rows { get; } = new();
     public ToolsModel(StickManager m, Func<StickInfo, string> root, long cap, Action<string> log) => (_m, _root, _cap, _log) = (m, root, cap, log);
 
@@ -69,12 +89,13 @@ public sealed class ToolsModel : Notifier
     public string Task_ { get => _task; set { _task = value; Raise(); } }
     public double Progress { get => _progress; set { _progress = value; Raise(); } }
     public string Said { get => _said; private set { _said = value; Raise(); Raise(nameof(HasSaid)); } } public bool HasSaid => _said != "";
-    public IBrush SaidTint => Brush.Parse(_good ? "#9BE3BF" : "#FFB0A8"); public IBrush SaidBack => Brush.Parse(_good ? "#14281F" : "#331E20");
+    public IBrush SaidTint => Brush.Parse(_warn ? "#F6D08A" : _good ? "#9BE3BF" : "#FFB0A8"); public IBrush SaidBack => Brush.Parse(_warn ? "#2A2214" : _good ? "#14281F" : "#331E20");
     public string SaidAction { get; private set; } = ""; public bool HasSaidAction => SaidAction != ""; Action? _saidGo;
     public void SaidGo() => _saidGo?.Invoke();
     /// <summary>Adds a button to the message now showing.</summary>
     public void Offer(string label, Action go) { SaidAction = label; _saidGo = go; Raise(nameof(SaidAction)); Raise(nameof(HasSaidAction)); }
-    public void Say(string t, bool good = true) { Offer("", () => { }); _good = good; Raise(nameof(SaidTint)); Raise(nameof(SaidBack)); Said = t; }
+    public bool JustSaid => HasSaid && Environment.TickCount64 - _saidAt < 8000;
+    public void Say(string t, bool good = true, bool warn = false) { Offer("", () => { }); _good = good; _warn = warn; _saidAt = Environment.TickCount64; Raise(nameof(SaidTint)); Raise(nameof(SaidBack)); Said = t; }
     public string VaultsTab => Tab("Vaults", Vaults.Count); public string HuntsTab => Tab("Treasure hunt", Hunts.Count); internal static string Tab(string t, int n) => n == 0 ? t : $"{t}  {n}";
     /// <summary>What each stick holds, by stick key.</summary>
     public string Holds(string key)
@@ -126,8 +147,10 @@ public sealed class ToolsModel : Notifier
                 foreach (var v in all.Where(v => !v.IsHunt)) { var id = Vault.Identity(v); if (!_known.TryGetValue(id, out var k)) _known[id] = k = (v, new()); foreach (var p in v.Pieces) k.Sticks[p.Index] = (p.Place.Key, p.Place.Name); }
                 var states = _m.Snapshot().ToDictionary(s => s.Stick.Info.Key, s => s.Stick.State);
                 string? Missing(string id, int i) => !_known[id].Sticks.TryGetValue(i, out var s) ? null : $"{s.Name} ({(!states.TryGetValue(s.Key, out var st) ? "not plugged in" : st == StickState.Unlocked ? "no piece found on it" : "not unlocked")})";
+                // Missing because it isn't plugged in, rather than still locked.
+                bool Away(string id, List<VaultInfo> found) => found.FirstOrDefault(v => Vault.Identity(v) == id) is { } v && v.Missing.Any(i => !_known[id].Sticks.TryGetValue(i, out var s) || !states.ContainsKey(s.Key));
                 Vaults.Clear();
-                foreach (var (id, k) in _known.OrderBy(k => k.Value.Vault.Label, StringComparer.CurrentCultureIgnoreCase)) Vaults.Add(new(all.FirstOrDefault(v => Vault.Identity(v) == id) ?? Vault.WithoutPieces(k.Vault), Name, i => Missing(id, i), _known.Values.Count(o => o.Vault.Label.Equals(k.Vault.Label, StringComparison.OrdinalIgnoreCase)) > 1));
+                foreach (var (id, k) in _known.OrderBy(k => k.Value.Vault.Label, StringComparer.CurrentCultureIgnoreCase)) Vaults.Add(new(all.FirstOrDefault(v => Vault.Identity(v) == id) ?? Vault.WithoutPieces(k.Vault), Name, i => Missing(id, i), _known.Values.Count(o => o.Vault.Label.Equals(k.Vault.Label, StringComparison.OrdinalIgnoreCase)) > 1, Away(id, all)));
                 Hunts.Clear(); foreach (var v in _hunts.Merge(all)) Hunts.Add(new(v, Name));
                 Arrays?.Found(arrays, states);
                 var summary = string.Join("; ", all.Select(v => $"{v.Label}: {v.Present} of {v.N} pieces here, {v.K} needed")); if (summary != _lastFound) { _lastFound = summary; if (summary != "") _log("Found " + summary); }
@@ -155,6 +178,8 @@ public sealed class ToolsModel : Notifier
     public void Cancel() { if (_cts != null) { Task_ = "Stopping and tidying up"; _cts.Cancel(); } }
     public void Forget(Guid id) { _hunts.Forget(id); lock (_known) foreach (var k in _known.Where(k => k.Value.Vault.Id == id).Select(k => k.Key).ToList()) _known.Remove(k); }
     public void ForgetAll(bool hunts) { if (hunts) _hunts.Clear(); else lock (_known) _known.Clear(); }
+    /// <summary>The stick that held this piece when it was last seen, or null.</summary>
+    public string? KeyOf(VaultInfo v, int i) => _known.TryGetValue(Vault.Identity(v), out var k) && k.Sticks.TryGetValue(i, out var s) ? s.Key : null;
     public void SaveHealth(string key, HealthResult h) => _m.SaveHealth(key, h);
     sealed class Direct(Action<double> a) : IProgress<double> { public void Report(double v) => a(v); }
 }

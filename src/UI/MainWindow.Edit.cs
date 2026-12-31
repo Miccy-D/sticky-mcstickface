@@ -25,7 +25,7 @@ public partial class MainWindow
     bool AllHere(VaultInfo v)
     {
         if (v.Present == v.N) return true; int gone = v.N - v.Present; var where = _vm.T.Vaults.FirstOrDefault(c => c.V.Id == v.Id)?.Where ?? "";
-        var why = $"To edit {v.Label}, plug in and unlock all {v.N} of its sticks. {gone} {(gone == 1 ? "is" : "are")} missing. Otherwise the missing {(gone == 1 ? "stick" : "sticks")} would keep a piece of the old version. If one is lost, use More > Replace a lost piece first.";
+        var why = $"To change {v.Label}, plug in and unlock all {v.N} of its sticks. {gone} {(gone == 1 ? "is" : "are")} missing. Otherwise the missing {(gone == 1 ? "stick" : "sticks")} would keep a piece of the old version. If one is lost, use Replace missing stick first.";
         if (InsideSheet.IsVisible) InsideNote.Text = why; else _vm.T.Say(why, false); return false;
     }
 

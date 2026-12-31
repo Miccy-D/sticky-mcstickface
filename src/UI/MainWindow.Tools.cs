@@ -69,6 +69,7 @@ public partial class MainWindow
         Describe();
     }
     void MakeProblem(string t) { MakeError.Text = t; MakeError.IsVisible = true; }
+    bool _allNeeded;
     async void Make(object? s, RoutedEventArgs e)
     {
         var name = (MakeName.Text ?? "").Trim(); var rows = Chosen; var text = MakeMessage.Text ?? ""; int k = _k; bool hunt = _hunt;
@@ -77,6 +78,10 @@ public partial class MainWindow
         if (hunt ? text.Trim() == "" : _items.All(i => i.IsFolder)) { MakeProblem(hunt ? "Write a secret message first." : "Add at least one file."); return; }
         var items = hunt ? Vault.Message(text) : _items; var places = rows.Select(r => r.Place).ToList(); var clues = hunt ? rows.Select(r => r.Clue.Trim()).ToList() : null;
         long need = Vault.PieceSize(Archive.Length(items), k); if (places.FirstOrDefault(p => p.FreeBytes < need + (1 << 20)) is { } small) { MakeProblem($"{small.Name} doesn't have room. Each stick needs about {VaultCard.Size(need)}."); return; }
+        if (!hunt && k == rows.Count && !_allNeeded)
+        {
+            Ask("Need every stick?", $"You've chosen to need all {k} sticks. If any one is lost, broken or wiped, nobody can open {name} again, and no new stick can fix it.\n\nTo allow for a lost stick, go back and lower the number needed, or add another stick.", "Create it anyway", () => { _allNeeded = true; Make(s, e); _allNeeded = false; }, danger: true, no: "Go back"); return;
+        }
         _safe.Hide(hunt ? "hunt" : "vault", name); CloseMake(s, e);
         await _vm.T.Job($"Making {name}. Leave the sticks plugged in.", (p, ct) =>
         {
@@ -133,17 +138,6 @@ public partial class MainWindow
         var names = (hunts ? _vm.T.Hunts : _vm.T.Vaults).Where(c => c.V.Pieces.Any(p => places.Any(x => x.Key == p.Place.Key))).Select(c => c.Label).ToList();
         Ask($"Delete all {kind}s?", $"This deletes {n} {kind} {(n == 1 ? "piece" : "pieces")} on: {string.Join(", ", places.Select(p => p.Name))}." + (names.Count > 0 ? $"\n\nIncluding: {string.Join(", ", names)}." : "") + $"\n\n{other} and your other files are left alone. {(hunts ? "Hunts" : "Vaults")} deleted here can't be brought back unless enough pieces are on other sticks." + odd, $"Delete {n} {(n == 1 ? "piece" : "pieces")}", () =>
             _ = _vm.T.Job($"Deleting {kind}s", (_, _) => { int d = Vault.DeleteAll(places, hunts); _vm.T.ForgetAll(hunts); return $"{d} {kind} {(d == 1 ? "piece" : "pieces")} deleted and confirmed gone. {other} and other files were left alone." + (hunts ? "" : Left(places)); }), danger: true);
-    }
-    void AskReplace(object? s, RoutedEventArgs e)
-    {
-        if (VaultOf(s) is not { } v) return; var spare = _vm.T.Rows.Where(r => v.Pieces.All(p => p.Place.Key != r.Place.Key)).ToList();
-        if (spare.Count == 0) { _vm.T.Say("Plug in and unlock a stick that doesn't hold a piece of this vault yet.", false); return; }
-        var missing = v.Missing.ToList(); PickPiece.ItemsSource = missing.Select(i => $"Piece {i}").ToList(); PickStick.ItemsSource = spare.Select(r => r.Name).ToList(); PickPiece.SelectedIndex = PickStick.SelectedIndex = 0;
-        Ask("Replace a lost piece", "This rebuilds a piece that isn't plugged in and writes it to another stick. The lost stick, if someone finds it, still counts as a piece.", "Replace", () =>
-        {
-            int i = missing[PickPiece.SelectedIndex]; var to = spare[PickStick.SelectedIndex].Place;
-            _ = _vm.T.Job($"Rebuilding piece {i} on {to.Name}", (p, ct) => { Vault.Check(v, false, (i, to), p, ct); return $"Piece {i} of {v.Label} is now on {to.Name}."; });
-        }, true);
     }
     void Reveal_(object? s, RoutedEventArgs e) { if (VaultOf(s) is { } v) try { Ask($"You found it: {v.Label}", Vault.ReadMessage(v), null, null); } catch (Exception x) { _vm.T.Say(x.Message, false); } }
 
