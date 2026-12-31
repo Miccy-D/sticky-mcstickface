@@ -55,6 +55,8 @@ Click a stick's name to rename it. Naming sticks after where you keep them works
 - **Paused**: the login failed, so the app won't try again by itself. Check the password, then click **Try again**.
 - **Check needed**: the stick has a Kingston software version this app doesn't know. Trust it only if you know where the stick came from.
 
+Kingston's programs can stay running after a stick is pulled out, and stop the next stick from opening. The app closes those left-behind programs, but never ones for sticks that are still plugged in.
+
 If Kingston's login window doesn't open, the app restarts the stick's Kingston program once and waits again. This happens before any password is entered, so it can't use up a try.
 
 A DT5000 locks itself after 10 wrong passwords and must then be formatted. The app stops after 5 failed tries of its own to keep you away from that limit.

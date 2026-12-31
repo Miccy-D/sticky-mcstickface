@@ -127,11 +127,12 @@ public sealed partial class LauncherUnlocker : IUnlocker
             if (!retried && sw.Elapsed > RetryAfter)
             {
                 // Kingston's program sometimes starts but never shows its window. Starting it afresh once is safe: no password has been entered yet.
-                retried = true; Note?.Invoke(stick, "Kingston's login window did not open, so its program is being started again"); ClearLeftovers(stick);
+                retried = true; Note?.Invoke(stick, "Kingston's login window did not open, so its program is being started again"); ClearLeftovers(stick, true);
                 try { Process.Start(new ProcessStartInfo(stick.CdRoot + "DT5000_Launcher.exe") { UseShellExecute = false, WorkingDirectory = stick.CdRoot })?.Dispose(); }
                 catch (Win32Exception e) { return new(UnlockKind.Error, "Kingston's launcher would not start: " + e.Message); }
                 sw.Restart(); continue;
             }
+            if (sw.Elapsed > WindowTimeout && !top.Any(IsSetup)) Note?.Invoke(stick, Describe(stick));
             if (sw.Elapsed > WindowTimeout) return top.Any(IsSetup) ? new(UnlockKind.NeedsSetup, NewStick) : new(UnlockKind.NoWindow, "Kingston's login window did not open. Re-plug the stick, then try again.");
             Thread.Sleep(300);
         }
@@ -184,20 +185,63 @@ public sealed partial class LauncherUnlocker : IUnlocker
 
     public void StickRemoved(string key) { }
 
+    /// <summary>Serial numbers of the sticks plugged in now.</summary>
+    public Func<IEnumerable<string>> Connected = () => new StickScanner().Scan().Select(s => s.Serial);
+
     /// <summary>
-    /// Kingston's helper can stay running after its stick is pulled out, and then no login window opens when the stick comes back.
-    /// Each helper runs from a folder named after its stick's serial number, so the right one can be found whoever started it.
-    /// This only runs for a stick that is locked, so its old helper has nothing left to do. Other sticks' helpers are never touched.
+    /// Kingston's programs can stay running after their stick is pulled out. Then no window opens when that stick comes back, or when a different stick is given
+    /// the same drive letter. This only runs for a stick that is locked, so nothing still running for it, or from its drive letter, is doing anything useful.
+    /// Programs belonging to other sticks that are plugged in are never touched.
     /// </summary>
-    static void ClearLeftovers(StickInfo stick)
+    /// <param name="settled">True once Windows has had time to list every stick, so a stick it can't see really has gone.</param>
+    void ClearLeftovers(StickInfo stick, bool settled = false)
     {
         // A login or setup window that is still open is in use, not left over.
         foreach (var h in Native.TopWindows()) { Native.GetWindowThreadProcessId(h, out uint o); if (IsLeftover(stick, Native.ProcessPath(o)) && (IsLogin(h) || IsSetup(h))) return; }
+        var all = Running(); var end = all.Where(p => IsLeftover(stick, p.Path)).ToList();
+        // The stick that was in this drive letter before: its launcher, and the helper that launcher started.
+        end.AddRange(all.Where(p => p.IsHelper && end.Any(l => !l.IsHelper && l.Id == p.Parent && l.Started <= p.Started)));
+        if (settled && stick.Serial != "")
+            try
+            {
+                var here = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { stick.Serial }; for (int i = 0; i < 3; i++) { if (i > 0) Thread.Sleep(700); here.UnionWith(Connected()); }
+                end.AddRange(all.Where(p => p.IsHelper && p.Serial != "" && !here.Contains(p.Serial)));
+            }
+            catch (Exception e) when (e is Win32Exception or IOException or UnauthorizedAccessException) { }
+        end = end.Distinct().ToList(); if (end.Count == 0) return;
+        if (end.Any(p => p.IsHelper && !p.Serial.Equals(stick.Serial, StringComparison.OrdinalIgnoreCase))) Note?.Invoke(stick, "closing Kingston programs left behind by a stick that was unplugged");
+        foreach (var p in end.OrderBy(p => p.IsHelper)) // launchers first, so they can't start their helper again
+            try { using var x = Process.GetProcessById(p.Id); if (x.StartTime == p.Started) { x.Kill(); x.WaitForExit(3000); } }
+            catch (Exception e) when (e is Win32Exception or InvalidOperationException or ArgumentException) { }
+    }
+
+    sealed record Program(int Id, uint Parent, DateTime Started, string? Path)
+    {
+        public bool IsHelper => System.IO.Path.GetFileName(Path ?? "").Equals("DT5000Svc.exe", StringComparison.OrdinalIgnoreCase);
+        public string Serial => IsHelper ? System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(Path!) ?? "") : "";
+    }
+    static List<Program> Running()
+    {
+        var r = new List<Program>();
         foreach (var name in new[] { "DT5000Svc", "DT5000_Launcher" })
             foreach (var p in Process.GetProcessesByName(name))
                 using (p)
-                    try { if (IsLeftover(stick, Native.ProcessPath((uint)p.Id))) { p.Kill(); p.WaitForExit(3000); } }
+                    try { r.Add(new(p.Id, Native.ParentOf((uint)p.Id), p.StartTime, StartedFrom(p))); }
                     catch (Exception e) when (e is Win32Exception or InvalidOperationException) { }
+        return r;
+    }
+    /// <summary>Where a program was started from. Once its stick is unplugged Windows can no longer work this out, but the program still remembers.</summary>
+    static string? StartedFrom(Process p)
+    {
+        try { if (p.MainModule?.FileName is { Length: > 0 } f) return f; } catch (Exception e) when (e is Win32Exception or InvalidOperationException) { }
+        return Native.ProcessPath((uint)p.Id);
+    }
+
+    /// <summary>For the log when no window appears: what of Kingston's is running, without serial numbers.</summary>
+    static string Describe(StickInfo stick)
+    {
+        var all = Running(); var open = Native.TopWindows().Where(IsKingston).Select(h => $"\"{Native.Text(h)}\" with controls {string.Join(",", Native.Children(h).Select(Native.GetDlgCtrlID).Where(i => i is > 0 and < 65535).Take(12))}").ToList();
+        return $"Kingston programs running: {all.Count(p => p.IsHelper && p.Serial.Equals(stick.Serial, StringComparison.OrdinalIgnoreCase))} for this stick, {all.Count(p => p.IsHelper && !p.Serial.Equals(stick.Serial, StringComparison.OrdinalIgnoreCase))} for others, {all.Count(p => !p.IsHelper)} launchers. Windows: {(open.Count == 0 ? "none" : string.Join("; ", open))}";
     }
     public static bool IsLeftover(StickInfo stick, string? path) => path != null && stick.Serial != "" && (Path.GetFileName(path).Equals("DT5000Svc.exe", StringComparison.OrdinalIgnoreCase)
         ? Path.GetFileName(Path.GetDirectoryName(path) ?? "").Equals(stick.Serial, StringComparison.OrdinalIgnoreCase)
