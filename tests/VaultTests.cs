@@ -34,6 +34,22 @@ static class VaultTests
             var p = Sticks(1); var d = Directory.CreateDirectory(Path.Combine(p[0].Root, ArrayFiles.Folder)).FullName; File.WriteAllText(Path.Combine(d, "array-1.json"), "{"); File.WriteAllText(Path.Combine(d, "array-2.json"), "{\"Format\":1,\"Id\":\"a; rm\",\"Level\":\"5\",\"Sticks\":3,\"Piece\":1}"); File.WriteAllText(Path.Combine(d, "array-3.json"), "null");
             var bad = new List<string>(); True(ArrayFiles.Scan(p, bad).Count == 0 && bad.Count == 3, "bad " + bad.Count); Directory.Delete(p[0].Root, true);
         });
+        test("array files: a replacement takes over and the old piece is set aside", () =>
+        {
+            var p = Sticks(5); var a = ArrayFiles.Create("R", ArrayKind.Of("5"), p.Take(3).ToList(), ArrayFiles.MinPiece); var two = ArrayFiles.Scan(p.Take(2)).Single(); True(two.Missing.Single() == 3, "missing");
+            foreach (var bad in new Action[] { () => ArrayFiles.Replace(two, 1, p[3]), () => ArrayFiles.Replace(two, 3, p[0]), () => ArrayFiles.Replace(two, 4, p[3]), () => ArrayFiles.Replace(two, 3, p[3] with { FreeBytes = 9 << 20 }) }) { bool threw = false; try { bad(); } catch (Exception e) when (e is ArgumentException or InvalidOperationException or IOException) { threw = true; } True(threw, "allowed a bad replacement"); }
+            var made = ArrayFiles.Replace(two, 3, p[3]); var now = ArrayFiles.Scan(p.Take(4)).Single(); True(now.Pieces.Count == 3 && now.Pieces[2].Place.Key == "k3" && now.Old.Single().Place.Key == "k2" && !now.Missing.Any(), "new one not used");
+            // The new stick is out and the old one is in: only this PC's memory can tell that it is old.
+            var parts = p.Take(3).SelectMany(x => ArrayFiles.Scan([x])).ToList(); var m = ArrayFiles.Merge(parts, i => i == 3 ? made.Made : default); True(m.Pieces.Count == 2 && m.Old.Count == 1 && m.Missing.Single() == 3, "old one trusted"); True(ArrayFiles.Merge(parts).Pieces.Count == 3, "no memory");
+            var back = ArrayFiles.Replace(m, 3, p[2]); True(back.Made > made.Made && ArrayFiles.Scan(p.Take(4)).Single() is { } s && s.Pieces[2].Place.Key == "k2" && s.Old.Single().Place.Key == "k3", "could not go back");
+            var w = ArrayFiles.Scan(p.Take(4)).Single(); True(ArrayFiles.DeleteOld(w) == 1 && ArrayFiles.Scan(p.Take(4)).Single().Old.Count == 0 && !Directory.Exists(Path.Combine(p[3].Root, ArrayFiles.Folder)), "old not deleted");
+            var c = new CancellationTokenSource(); c.Cancel(); try { ArrayFiles.Replace(two, 3, p[4], null, c.Token); True(false, "not cancelled"); } catch (OperationCanceledException) { } True(!Directory.Exists(Path.Combine(p[4].Root, ArrayFiles.Folder)), "left something"); foreach (var x in p) Directory.Delete(x.Root, true);
+        });
+        test("array files: a mirror can have one more copy", () =>
+        {
+            var p = Sticks(3); ArrayFiles.Create("M", ArrayKind.Of("1"), p.Take(2).ToList(), ArrayFiles.MinPiece); ArrayFiles.Replace(ArrayFiles.Scan(p.Take(2)).Single(), 3, p[2]);
+            True(ArrayFiles.Scan(p).Single() is { N: 3, Pieces.Count: 3 }, "all"); True(ArrayFiles.Scan(p.Take(2)).Single() is { N: 3, Pieces.Count: 2 }, "others not told"); foreach (var x in p) Directory.Delete(x.Root, true);
+        });
         test("array status is read correctly", () => { var s = LinuxArrayHost.Parse("recover 42 0 1024 4096 1=ok 2=rebuilding 3=out", 3); True(s is { Rebuilding: true, Checking: false, Percent: 42, Total: 4 << 20 } && s.Pieces[2] == PieceState.Out, "status"); });
         test("array space and safety sums", () => { long g = 1 << 30; True(ArrayKind.Of("5").Usable(4, g) == 3 * g && ArrayKind.Of("6").CanLose(5) == 2 && ArrayKind.Of("1").Needed(3) == 1 && ArrayKind.Of("linear").Usable(3, g) == 3 * g && ArrayKind.Of("0").CanLose(3) == 0, "sums"); });
     }

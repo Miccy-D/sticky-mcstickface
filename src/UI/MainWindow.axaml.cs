@@ -18,7 +18,7 @@ public partial class MainWindow : Window
         // On short windows the activity list gives way to the page.
         SizeChanged += (_, _) => LayOut();
         // While a sheet is up, the page behind it must not take key presses.
-        foreach (var sheet in Sheets) sheet.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty) Page.IsEnabled = Sheets.All(x => !x.IsVisible); };
+        foreach (var sheet in Sheets) sheet.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty) { Page.IsEnabled = Sheets.All(x => !x.IsVisible); if (Page.IsEnabled) Dispatcher.UIThread.Post(NextOffer); } };
     }
     // A control that has just been shown can't take focus until it has been laid out.
     static void FocusSoon(Control c) => Dispatcher.UIThread.Post(() => c.Focus(), DispatcherPriority.Loaded);
@@ -28,19 +28,19 @@ public partial class MainWindow : Window
         DataContext = _vm = new MainModel(m, demo ? Demo.Folder : i => i.DataRoot!, demo ? 400L << 20 : long.MaxValue, OnLog, demo ? new DemoArrays() : Sticky.Windows.WslHost.Create(OnLog));
         SetUpDrop(); TabArrays.IsCheckedChanged += (_, _) => { if (TabArrays.IsChecked == true) _ = _vm.A.Check(); };
         _vm.A.Changed = _vm.ShowHolds; _vm.Events.CollectionChanged += (_, _) => { LastEvent.Text = _vm.Events.FirstOrDefault()?.Text; if (_onlyProblems) ShowEvents(); };
-        _vm.T.RowsChanged = () => { Describe(); if (InsideSheet.IsVisible) DescribeEdit(); }; _vm.T.VaultsChanged = () => { _vm.ShowHolds(); KnowNames(); HideInsideIfLocked(); }; _vm.T.ReportAsked = () => OpenReport(null, null);
+        _vm.T.RowsChanged = () => { Describe(); if (InsideSheet.IsVisible) DescribeEdit(); }; _vm.T.VaultsChanged = () => { _vm.ShowHolds(); KnowNames(); HideInsideIfLocked(); NextOffer(); }; _vm.T.ReportAsked = () => OpenReport(null, null);
         _opened = new(demo ? Path.Combine(Demo.Temp, "opened") : Path.Combine(Path.GetDirectoryName(logPath!)!, "Opened")); _opened.CloseAll(); Closed += (_, _) => _opened.CloseAll();
         m.Changed += () => Dispatcher.UIThread.Post(HoldFront);
         if (demo) _vm.Notice = "Demo mode. These sticks are simulated and use a temporary folder.";
         if (demo) Closed += (_, _) => Demo.CleanUp();
         m.Log += OnLog;
-        m.Changed += () => Dispatcher.UIThread.Post(_vm.Sync);
+        m.Changed += () => Dispatcher.UIThread.Post(() => { _vm.Sync(); if (!_vm.T.Busy) NextOffer(); });
         Closing += (_, e) =>
         {
             // Let a running job tidy up its half-written files, and stop arrays cleanly, before the window goes.
             bool windowsClosing = e.CloseReason == WindowCloseReason.OSShutdown;
             if (!windowsClosing && !_left && !_dropEdits && Unsaved) { e.Cancel = true; Ask("Close without saving?", $"{_edit!.Summary} These changes to {InsideCard?.Label ?? "the vault"} haven't been saved.", "Close without saving", () => { _dropEdits = true; Close(); }, danger: true, no: "Keep editing"); return; }
-            if (!windowsClosing && !_left && (_vm.T.Busy || _vm.A.AnyRunning)) { e.Cancel = true; _vm.T.Cancel(); if (!_leaving) { _leaving = true; _ = LeaveWhenIdle(); } return; }
+            if (!windowsClosing && !_left && (_vm.T.Busy || _vm.A.AnyRunning)) { e.Cancel = true; _vm.T.Cancel(); if (!_leaving) { _leaving = true; ShowClosing(); _ = LeaveWhenIdle(); } return; }
             _stop.Cancel(); if (windowsClosing) Task.Run(_vm.A.Host.Close).Wait(4000);
         };
         Opened += (_, _) => { _ = Task.Run(WatchLoop); _ = Task.Run(UnlockLoop); if (!m.HasPassword) OpenPassword(null, new()); };
@@ -54,7 +54,7 @@ public partial class MainWindow : Window
         foreach (var c in _vm.A.List.Where(c => c.Running).ToList())
             if (!await _vm.A.Stop(c) && c.Running)
             {
-                _leaving = false; Ask($"{c.Label} is still in use", "A file or folder on it is still open. Close any windows showing it, then close this app again. If you close now, unsaved changes in other programs will be lost.", "Close anyway", () => { _leaving = true; _ = Force(); }, danger: true); return;
+                _leaving = false; ClosingSheet.IsVisible = false; Ask($"{c.Label} is still in use", "A file or folder on it is still open. Close any windows showing it, then close this app again. If you close now, unsaved changes in other programs will be lost.", "Close anyway", () => { _leaving = true; ShowClosing(); _ = Force(); }, danger: true); return;
             }
         _left = true; Close();
         async Task Force() { foreach (var c in _vm.A.List.Where(c => c.Running).ToList()) await _vm.A.Stop(c, true); _left = true; Close(); }
@@ -69,7 +69,8 @@ public partial class MainWindow : Window
         // If Kingston's own window needs the user, get out of its way, once per occurrence.
         var needs = now.Where(s => s.Stick.State is StickState.NeedsSetup or StickState.Paused or StickState.Problem).Select(s => s.Stick.Info.Key).ToHashSet();
         bool newNeed = needs.Any(k => !_asked.Contains(k)); _asked = needs;
-        if (newNeed && !_demo && TryGetPlatformHandle() is { } h) { Topmost = false; if (Sticky.Windows.LauncherUnlocker.GoBehindKingston(h.Handle)) { _holding = false; return; } if (_holding) Topmost = true; }
+        // The question about setting up new sticks has to be seen first; this window goes behind once it is answered.
+        if (newNeed && !_demo && (_m.Read(d => d.AskedSetup) || now.All(s => s.Stick.State != StickState.NeedsSetup)) && TryGetPlatformHandle() is { } h) { Topmost = false; if (Sticky.Windows.LauncherUnlocker.GoBehindKingston(h.Handle)) { _holding = false; return; } if (_holding) Topmost = true; }
         if (arrived && _m.StayInFront && WindowState != Avalonia.Controls.WindowState.Minimized || _holding && working)
         {
             if (arrived) _holdLimit = Environment.TickCount64 + 45000; // a stick that gets stuck must not pin the window forever
@@ -107,7 +108,7 @@ public partial class MainWindow : Window
     void Try(Action a) { try { a(); _vm.Notice = _demo ? _vm.Notice : ""; } catch (Exception e) { _vm.Notice = e.Message; } }
 
     static Card? CardOf(object? s) => (s as Control)?.DataContext as Card;
-    void CardAction(object? s, RoutedEventArgs e) { if (CardOf(s) is { } c) Try(() => { if (c.IsTrust) _m.Trust(c.Key); else _m.RequestUnlock(c.Key); }); }
+    void CardAction(object? s, RoutedEventArgs e) { if (CardOf(s) is { } c) Try(() => { if (c.IsTrust) _m.Trust(c.Key); else if (c.IsSetup && !_m.AutoSetup) AskSetup(c.Key); else _m.RequestUnlock(c.Key); }); }
     void OpenDrive(object? s, RoutedEventArgs e) { if (!_demo && CardOf(s)?.DataRoot is { } r) Try(() => Process.Start(new ProcessStartInfo(r) { UseShellExecute = true })); }
     void Renamed(object? s, RoutedEventArgs e) { if (CardOf(s) is { } c) { KnowNames(); Try(() => _m.Rename(c.Key, c.Name)); KnowNames(); } }
     void NameKey(object? s, KeyEventArgs e) { if (e.Key == Key.Enter) Focus(); }

@@ -11,6 +11,7 @@ public sealed class Stick
     public string? Fingerprint { get; set; }
     public int Missed { get; set; }   // scans in a row it was not seen
     public int Relocks { get; set; }
+    public bool SetUpHere { get; set; } // set up since it was plugged in, so never put through setup again
 }
 
 /// <summary>
@@ -47,6 +48,24 @@ public sealed class StickManager
     {
         get => _settings.Data.AutoUnlock;
         set { lock (_gate) { _settings.Data.AutoUnlock = value; _settings.Save(); } Write(value ? "Auto-unlock on" : "Auto-unlock off"); }
+    }
+
+    /// <summary>Sticks that were brand new when this run of the app first saw them.</summary>
+    readonly HashSet<string> _fresh = new();
+    public bool IsFresh(string key) { lock (_gate) return _fresh.Contains(key); }
+    public T Read<T>(Func<SettingsData, T> f) { lock (_gate) return f(_settings.Data); }
+    public void Edit(Action<SettingsData> f) { lock (_gate) { f(_settings.Data); _settings.Save(); } }
+    public bool AutoSetup { get => Read(d => d.AutoSetup); set { Edit(d => { d.AutoSetup = value; d.AskedSetup = true; }); Write(value ? "New sticks will be set up automatically" : "New sticks won't be set up automatically"); } }
+
+    /// <summary>Why the app won't set this stick up by itself, or null if it may.</summary>
+    string? NoSetup(Stick s, string pw)
+    {
+        var r = Rec(s);
+        if (!_settings.Data.AutoSetup) return "New stick. Click Set it up, or finish Kingston's window yourself using your shared password.";
+        if (s.Fingerprint != KnownLauncher) return "This stick has a Kingston software version the app hasn't been taught to set up. Finish Kingston's window yourself using your shared password.";
+        if (r.Used || r.Failures > 0 || r.Health != null) return "Kingston's setup window has opened, but this stick has been used here before, so the app won't touch it. Setting it up again may erase it.";
+        if (s.SetUpHere) return "Kingston's setup window opened a second time, so the app has left it to you.";
+        return PasswordRules.Problem(pw) is { } p ? "Your saved password can't be used to set up a stick. " + p : null;
     }
 
     public bool StayInFront { get => _settings.Data.StayInFront; set { lock (_gate) { _settings.Data.StayInFront = value; _settings.Save(); } } }
@@ -97,7 +116,7 @@ public sealed class StickManager
                 if (s.State == StickState.Unlocking) continue; // the unlock worker owns it
                 if (info.DataReady)
                 {
-                    if (!wasUnlocked) { Set(s, StickState.Unlocked); Cleared(s); Write($"{Name(info)} is unlocked"); }
+                    if (!wasUnlocked) { if (s.State == StickState.NeedsSetup) _fresh.Add(key); Set(s, StickState.Unlocked); Cleared(s); Write($"{Name(info)} is unlocked"); }
                     s.AutoTried = true; s.Requested = false;
                     continue;
                 }
@@ -119,7 +138,7 @@ public sealed class StickManager
     void Cleared(Stick s)
     {
         var r = Rec(s);
-        if (r.Failures != 0 || r.Paused) { r.Failures = 0; r.Paused = false; _settings.Save(); }
+        if (r.Failures != 0 || r.Paused || !r.Used) { r.Failures = 0; r.Paused = false; r.Used = true; _settings.Save(); }
     }
 
     static void Set(Stick s, StickState st, string detail = "") { s.State = st; s.Detail = detail; }
@@ -170,11 +189,11 @@ public sealed class StickManager
         var key = s.Info.Key; var name = Name(s.Info);
         Write($"{name}: unlocking");
         bool submitted = false;
-        UnlockOutcome o;
+        UnlockOutcome o; bool Open() => _scanner.Scan().Any(i => i.Key == key && i.DataReady);
         try
         {
             o = _unlocker.Unlock(s.Info, pw, locked,
-                () => _scanner.Scan().Any(i => i.Key == key && i.DataReady),
+                Open,
                 () =>
                 {
                     lock (_gate)
@@ -184,12 +203,19 @@ public sealed class StickManager
                         submitted = true;
                     }
                 });
+            if (o.Kind == UnlockKind.NeedsSetup && !submitted)
+            {
+                string? no; lock (_gate) { no = NoSetup(s, pw); if (no == null) Set(s, StickState.Unlocking, "Setting up this new stick with your shared password. Leave Kingston's window alone and don't unplug it."); }
+                if (no != null) o = o with { Detail = no };
+                else { Changed?.Invoke(); Write($"{name}: new stick, setting it up"); o = _unlocker.SetUp(s.Info, pw, PasswordRules.Reminder(pw), Open); }
+            }
         }
         catch (Exception e) { o = new(UnlockKind.Error, e.Message); }
 
         lock (_gate)
         {
-            if (o.Kind == UnlockKind.Unlocked) { Cleared(s); Set(s, StickState.Unlocked); }
+            if (o.Kind == UnlockKind.SetUp) { _fresh.Add(key); s.SetUpHere = s.Requested = true; Set(s, StickState.Locked, "Set up. Unlocking it now."); }
+            else if (o.Kind == UnlockKind.Unlocked) { if (s.State == StickState.Unlocking && s.Detail != "") _fresh.Add(key); Cleared(s); Set(s, StickState.Unlocked); }
             else if (submitted || o.Kind == UnlockKind.Rejected)
                 Set(s, StickState.Paused, o.Detail + (o.AttemptsLeft is int n ? $" {n} attempts left before the stick locks." : ""));
             else Set(s, o.Kind == UnlockKind.NeedsSetup ? StickState.NeedsSetup : StickState.Problem, o.Detail);

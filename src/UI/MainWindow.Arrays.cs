@@ -134,7 +134,7 @@ public partial class MainWindow
     }
 
     // ---- settings, help, keys, dropping files ----
-    void OpenSettings(object? s, RoutedEventArgs e) { SettingsSheet.IsVisible = true; FocusSoon(SettingsClose); }
+    void OpenSettings(object? s, RoutedEventArgs e) { SetupSwitch.IsChecked = _m.AutoSetup; SettingsSheet.IsVisible = true; FocusSoon(SettingsClose); }
     void CloseSettings(object? s, RoutedEventArgs? e) => SettingsSheet.IsVisible = false;
     void PasswordFromSettings(object? s, RoutedEventArgs e) { CloseSettings(s, e); OpenPassword(s, e); }
     void NeedsFromSettings(object? s, RoutedEventArgs e) { CloseSettings(s, e); ShowNeeds(s, e); }
@@ -154,7 +154,7 @@ public partial class MainWindow
         _help.GoTo(at);
     }
 
-    Control[] Sheets => [AskSheet, ReportSheet, RestoreSheet, NeedsSheet, InsideSheet, ArraySheet, MakeSheet, PasswordSheet, SettingsSheet];
+    Control[] Sheets => [AskSheet, ReportSheet, RestoreSheet, NeedsSheet, InsideSheet, ArraySheet, MakeSheet, PasswordSheet, SettingsSheet, ClosingSheet];
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e); if (e.Handled) return;
@@ -162,6 +162,7 @@ public partial class MainWindow
         if (e.Key == Key.Enter && PasswordSheet.IsVisible && (Pw1.IsFocused || Pw2.IsFocused)) { e.Handled = true; if (Pw1.IsFocused && (Pw2.Text ?? "") == "") Pw2.Focus(); else SavePassword(null, new()); }
         if (e.Key == Key.Z && e.KeyModifiers == KeyModifiers.Control && _edit is { CanUndo: true } && InsideSheet.IsVisible && !AskSheet.IsVisible) { e.Handled = true; UndoEdit(null, null); }
         if (e.Key != Key.Escape || Sheets.FirstOrDefault(x => x.IsVisible) is not { } top) return; e.Handled = true; var none = new RoutedEventArgs();
+        if (top == ClosingSheet) return;
         if (top == AskSheet) CloseAsk(null, none); else if (top == ReportSheet) CloseReport(null, null); else if (top == RestoreSheet) CloseRestore(null, null); else if (top == NeedsSheet) CloseNeeds(null, none); else if (top == InsideSheet) CloseInside(null, null);
         else if (top == ArraySheet) CloseArraySheet(null, none); else if (top == MakeSheet) CloseMake(null, none); else if (top == PasswordSheet) ClosePassword(null, none); else CloseSettings(null, null);
     }

@@ -96,14 +96,15 @@ public partial class MainWindow
             return $"{v.Label}: {r.Fixed} damaged blocks repaired on {string.Join(" and ", r.Pieces.Where(x => x.BadBlocks > 0).Select(x => x.Stick))}. Run a health check there too.";
         });
     }
-    Action? _askAlt;
-    void Ask(string title, string text, string? yes, Action? go, bool pick = false, bool danger = false, string? no = null, string? alt = null, Action? altGo = null)
+    Action? _askAlt, _askAlt2;
+    void Ask(string title, string text, string? yes, Action? go, bool pick = false, bool danger = false, string? no = null, string? alt = null, Action? altGo = null, string? alt2 = null, Action? alt2Go = null)
     {
         AskYes.Classes.Set("danger", danger); AskYes.Classes.Set("main", !danger); AskTitle.Text = title; AskText.Text = text; AskPick.IsVisible = pick; AskYes.IsVisible = yes != null; AskYes.Content = yes; AskNo.Content = no ?? (yes == null ? "Close" : "Cancel");
-        AskAlt.IsVisible = alt != null; AskAlt.Content = alt; _ask = go; _askAlt = altGo; AskSheet.IsVisible = true; FocusSoon(AskNo);
+        AskAlt.IsVisible = alt != null; AskAlt.Content = alt; AskAlt2.IsVisible = alt2 != null; AskAlt2.Content = alt2; _ask = go; _askAlt = altGo; _askAlt2 = alt2Go; AskSheet.IsVisible = true; FocusSoon(AskNo);
     }
-    void CloseAsk(object? s, RoutedEventArgs e) { AskSheet.IsVisible = false; AskText.Text = ""; _ask = _askAlt = null; }
+    void CloseAsk(object? s, RoutedEventArgs e) { AskSheet.IsVisible = false; AskText.Text = ""; _ask = _askAlt = _askAlt2 = null; if (_behindAfter) { _behindAfter = false; GoBehind(); } }
     void AskGo(object? s, RoutedEventArgs e) { var a = _ask; CloseAsk(s, e); a?.Invoke(); }
+    void AskAlt2Go(object? s, RoutedEventArgs e) { var a = _askAlt2; CloseAsk(s, e); a?.Invoke(); }
     void AskAltGo(object? s, RoutedEventArgs e) { var a = _askAlt; CloseAsk(s, e); a?.Invoke(); }
 
     void AskDelete(object? s, RoutedEventArgs e)
@@ -152,7 +153,7 @@ public partial class MainWindow
         try
         {
             var found = _demo ? [Needs.Windows(new(10, 0, 22631), true), Needs.Letters(5), Needs.Wsl("3.0.1", true)] : await Task.Run(Sticky.Windows.NeedsCheck.Run);
-            found.Insert(1, new("Kingston's login software", NeedState.Ok, "Already on each DT5000. A new stick needs Kingston's setup wizard once."));
+            found.Insert(1, new("Kingston's login software", NeedState.Ok, "Already on each DT5000. The app can work through Kingston's setup window on a new stick for you."));
             NeedsIntro.Text = found.Any(n => n.State == NeedState.Missing) ? "Something here needs attention." : found.Any(n => n.State == NeedState.Optional) ? "Everything needed for sticks, vaults, hunts and health checks is here. Arrays need one more thing." : "Nothing is missing. Arrays also need a small RAID tool inside Linux, which the Arrays page checks for.";
             NeedsList.ItemsSource = found.Select(n => new NeedRow(n)).ToList(); NeedsSheet.IsVisible = true; FocusSoon(NeedsClose);
         }

@@ -21,6 +21,16 @@ Test("sticks locked by a neighbour's re-plug are unlocked again, once", () => { 
 Test("two sticks, one failing, stay independent", () => { var f = new Fake(A, B) { WrongFor = "B" }; f.Pump(6); Eq(StickState.Unlocked, f.State("A")); Eq(StickState.Paused, f.State("B")); Eq(2, f.Submits); });
 Test("no window is not counted as a failure, nor retried by itself", () => { var f = new Fake(A) { NoWindow = true }; f.Pump(6); Eq(1, f.Calls); Eq(0, f.Rec("A").Failures); Eq(StickState.Problem, f.State("A")); });
 Test("new stick: setup by hand, then recognised", () => { var f = new Fake(A) { Setup = true }; f.Pump(5); Eq(StickState.NeedsSetup, f.State("A")); f.Open("A"); f.Pump(1); Eq(StickState.Unlocked, f.State("A")); Eq(0, f.Submits); });
+Test("new stick: nothing is set up until the user agrees", () => { var f = new Fake(A) { Setup = true }; f.Pump(5); Eq(0, f.SetUps); f.M.AutoSetup = true; f.M.RequestUnlock("A"); f.Pump(3); Eq(1, f.SetUps); Eq(StickState.Unlocked, f.State("A")); Eq(true, f.M.IsFresh("A")); Eq(0, f.Rec("A").Failures); });
+Test("new stick: set up, then logged in if it is still locked", () => { var f = new Fake(A) { Setup = true, SetupLogin = true }; f.M.AutoSetup = true; f.Pump(6); Eq(1, f.SetUps); Eq(1, f.Submits); Eq(StickState.Unlocked, f.State("A")); Eq(true, f.M.IsFresh("A")); });
+Test("a stick used before is never set up automatically", () => { var f = new Fake(A); f.M.AutoSetup = true; f.Pump(3); f.Unplug("A"); f.Pump(3); f.Plug(A); f.Setup = true; f.Pump(4); Eq(0, f.SetUps); Eq(StickState.NeedsSetup, f.State("A")); f.M.RequestUnlock("A"); f.Pump(3); Eq(0, f.SetUps); Eq(false, f.M.IsFresh("A")); });
+Test("setup: only with known software, a valid password, and once", () =>
+{
+    var f = new Fake(A) { Setup = true, Print = "other" }; f.M.AutoSetup = true; f.M.Refresh(); f.M.Refresh(); f.M.Trust("A"); f.Pump(3); Eq(0, f.SetUps, "unknown"); f = new Fake(A) { Setup = true, Pw = "weak" }; f.M.AutoSetup = true; f.Pump(4); Eq(0, f.SetUps, "weak");
+    f = new Fake(A) { Setup = true, SetupLogin = true, SetupAgain = true }; f.M.AutoSetup = true; f.Pump(12); Eq(1, f.SetUps, "loop"); Eq(StickState.NeedsSetup, f.State("A"));
+});
+Test("setup finished by hand counts as a new stick", () => { var f = new Fake(A) { Setup = true }; f.Pump(4); f.Open("A"); f.Pump(1); Eq(true, f.M.IsFresh("A")); });
+Test("the reminder never resembles the password", () => { foreach (var p in new[] { "Sticky99!", "Usual1!aB", "Bob411", "xSETup1McS usual owner" }) { var h = PasswordRules.Reminder(p); for (int i = 0; i + 3 <= p.Length; i++) if (h.Contains(p.Substring(i, 3), StringComparison.OrdinalIgnoreCase)) throw new Exception(p + " / " + h); } Eq("Set up with Sticky McStickface", PasswordRules.Reminder("Bob411")); });
 Test("no password saved: no tries", () => { var f = new Fake(A) { Pw = null }; f.Build(null); f.Pump(4); Eq(0, f.Calls); f.M.SetPassword("Abc123"); f.Pump(3); Eq(1, f.Submits); });
 Test("password rules match the manual", () => { Eq(null, PasswordRules.Problem("Bob411")); Eq(null, PasswordRules.Problem("ABC$123")); Eq(false, PasswordRules.Problem("abcdef1") == null); Eq(false, PasswordRules.Problem("Ab1") == null); });
 Test("requirements: right advice for each WSL state", () => { Eq("wsl --install", Needs.Wsl(null, false).Command); Eq("wsl --update", Needs.Wsl(null, true).Command); Eq("wsl --install -d Ubuntu", Needs.Wsl("3.0.1", false).Command); Eq(Needs.MdadmCommand, Needs.Wsl("3.0.1", true).Command); foreach (var n in new[] { Needs.Wsl(null, false), Needs.Wsl(null, true), Needs.Wsl("3", false) }) Eq(NeedState.Optional, n.State); Eq(NeedState.Missing, Needs.Letters(1).State); Eq(NeedState.Ok, Needs.Windows(new(10, 0, 19045), true).State); });
@@ -30,7 +40,7 @@ Console.WriteLine(bad == 0 ? "All passed" : bad + " failed"); return bad;
 class Fake : IStickScanner, IUnlocker, ILauncherTrust, IPasswordStore
 {
     readonly Dictionary<string, StickInfo> _in = new(); Settings _s = null!; public StickManager M = null!;
-    public bool Right = true, CrashAfterSubmit, NoWindow, Setup; public string? WrongFor, Pw = "Abc123", Print = StickManager.KnownLauncher; public int Submits, Calls;
+    public bool Right = true, CrashAfterSubmit, NoWindow, Setup, SetupLogin, SetupAgain; public string? WrongFor, Pw = "Abc123", Print = StickManager.KnownLauncher; public int Submits, Calls, SetUps;
     public Fake(params StickInfo[] s) { foreach (var i in s) Plug(i); Build(null); }
     public void Build(string? path) { _s = new Settings(path); M = new StickManager(this, this, this, this, _s); }
     public void Pump(int n) { for (int i = 0; i < n; i++) { M.Refresh(); while (M.ProcessNext()) { } } }
@@ -44,6 +54,7 @@ class Fake : IStickScanner, IUnlocker, ILauncherTrust, IPasswordStore
         before(); Submits++; if (CrashAfterSubmit) throw new Exception("crash");
         if (!Right || WrongFor == s.Key) return new(UnlockKind.Rejected, "no", 9); Open(s.Key); return new(UnlockKind.Unlocked);
     }
+    public UnlockOutcome SetUp(StickInfo s, string p, string hint, Func<bool> u) { SetUps++; Setup = SetupAgain; if (SetupLogin) return new(UnlockKind.SetUp); Open(s.Key); return new(UnlockKind.Unlocked); }
     public int Removed; bool _blink; public void Blink() => _blink = !_blink; public void StickRemoved(string k) => Removed++; public string? Fingerprint(StickInfo s) => Print;
     public string? Load() => Pw; public void Save(string p) => Pw = p; public void Delete() => Pw = null;
 }

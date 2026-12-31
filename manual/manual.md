@@ -13,8 +13,8 @@ Sticky McStickface keeps old Kingston DT5000 sticks useful. It unlocks them for 
 
 ### First time
 
-1. Plug in one stick. If it is brand new, Kingston's setup window opens. Finish it once, using the password you want for all your sticks.
-2. Click **Settings**, then **Set password**, type that same password and click **Save password**.
+1. The app asks for a password when it first opens. If your sticks are already in use, type the one they have. If they are brand new, choose one: 6 to 128 characters, with at least three of capitals, lower case, digits and symbols. Click **Save password**.
+2. Plug in one stick. If it is brand new, the app offers to set it up for you. See **New sticks** below.
 3. Plug in the rest, one at a time. Each unlocks by itself.
 
 **Unofficial.** This app is not made, endorsed or supported by Kingston. It cannot recover or guess a password, and it cannot remove the stick's encryption or its small CD drive.
@@ -50,7 +50,8 @@ Click a stick's name to rename it. Naming sticks after where you keep them works
 
 - **Unlocked**: ready to use.
 - **Waiting** or **Unlocking**: sticks unlock one at a time. Leave Kingston's window alone while it works.
-- **Needs setup**: a new stick. Finish Kingston's window using your shared password.
+- **Needs setup**: a new stick. Click **Set it up**, or finish Kingston's window yourself using your shared password.
+- **Setting up**: the app is working through Kingston's setup window. Leave the window and the stick alone.
 - **Paused**: the login failed, so the app won't try again by itself. Check the password, then click **Try again**.
 - **Check needed**: the stick has a Kingston software version this app doesn't know. Trust it only if you know where the stick came from.
 
@@ -58,9 +59,25 @@ If Kingston's login window doesn't open, the app restarts the stick's Kingston p
 
 A DT5000 locks itself after 10 wrong passwords and must then be formatted. The app stops after 5 failed tries of its own to keep you away from that limit.
 
+### New sticks
+
+A brand new DT5000 needs Kingston's setup window finished once. The first time the app sees one, it asks whether to do that for you, now and for every new stick.
+
+![The app asks once before it sets up any stick.](new-stick.png)
+
+If you agree, it accepts Kingston's licence for you, enters your shared password, leaves the contact details blank and sets the password reminder to "Set up with Sticky McStickface". To read the licence first, click **Next** in Kingston's window before you answer.
+
+![A new stick being set up. It takes a minute or so.](setting-up.png)
+
+- **It stops if anything looks unfamiliar.** Kingston's window stays open for you to finish yourself, using your shared password.
+- **It never sets up a stick it has unlocked before**, because setting one up again may erase it. A stick you used before version 0.6 counts once 0.6 has unlocked it.
+- To turn this on or off, click **Settings** and use **Set up new sticks**. It also needs **Unlock sticks automatically** to be on. If that is off, click **Set it up** on the stick's card.
+
 ### Settings
 
 ![Settings holds the switches, the shared password and the PC check.](settings.png)
+
+**Replace array sticks without asking** is explained under **Replace a lost stick** in the Arrays section.
 
 **Stay in front** keeps the app above the folders Windows opens for each new stick. It lets go a few seconds after unlocking finishes.
 
@@ -128,7 +145,7 @@ Saved copies are ordinary files and are **not encrypted**. The vault stays on th
 Click **More** on the vault for these:
 
 - **Check and repair** reads every piece and mends any damage it can.
-- **Replace a lost piece** rebuilds a missing piece on another stick. The lost stick still counts as a piece if someone finds it.
+- **Replace a lost piece** rebuilds a missing piece on another stick. The app also offers this when you plug in a brand new stick, but it never does it without asking. The lost stick still counts as a piece if someone finds it.
 - **Delete this vault** removes the pieces on the sticks plugged in now.
 
 **Delete all** removes every vault from the sticks plugged in. Arrays, treasure hunts and your other files are left alone.
@@ -163,7 +180,7 @@ An array joins sticks into one folder that you use like a drive: copy files in, 
 
 - **Click Stop array before you unplug its sticks.** Wait for the message that says they are safe to unplug.
 - An array doesn't start by itself. Next time, plug in its sticks and click **Start**.
-- Closing the app stops its arrays for you.
+- Closing the app stops its arrays first. It shows a message while it does, so leave the sticks in until the window has gone. If a file on an array is still open, it asks what to do.
 
 ### See how much will fit
 
@@ -182,6 +199,35 @@ Plug it back in. Once its card on the **Sticks** page says Unlocked, it rejoins 
 ![The returned stick being rebuilt.](array-rebuild.png)
 
 **Check sticks agree** reads the whole array and confirms that every stick matches.
+
+### Replace a lost stick
+
+If a stick is lost or broken, another can take its place. This works for Shared safety, Mirror and Double safety, as long as enough of the other sticks are here.
+
+- **With a brand new stick:** plug it in. Once it is set up, the app offers to use it. Click **Replace it**.
+- **With any other stick:** click **Replace missing stick** on the array and choose which to use. It needs enough free space, and its own files are left alone.
+
+![A new stick can take over from a missing one.](replace-offer.png)
+
+The app gets the stick ready, then fills it in from the others. You can keep using your files, but don't pull another stick until it finishes. If the array isn't running, the stick is filled in when you next click **Start**.
+
+![The new stick being filled in.](replace-rebuild.png)
+
+**To skip the question**, click **Settings** and turn on **Replace array sticks without asking**. If a running array is missing a stick, the next brand new one takes its place. Leave this off if you like pulling sticks out for fun.
+
+### If the old stick comes back
+
+What it holds of the array is out of date, so the app doesn't use it. Click **Choose what to do**, or **Returned stick** on the array.
+
+![Choose what happens to a stick that has been replaced.](old-stick.png)
+
+- **Keep as a spare**: leave it plugged in. If another stick is missing for 30 seconds while the array is running, the spare takes over. Click **Stop using spare** to change your mind.
+- **Add another copy**: for a Mirror only, once no stick is missing. It joins as one more stick. The array gets safer, not bigger. **Add another copy** on the array does the same with any stick.
+- **Delete old piece**: the stick is free for something else.
+
+The app remembers replacements on this PC. If you use the array on another PC, delete the old piece first so the two can't be mixed up.
+
+A spare or an extra stick can't add space to Shared safety or Double safety. Make a new array for that.
 
 ### If it stops
 

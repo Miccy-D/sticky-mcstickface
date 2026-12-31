@@ -42,12 +42,32 @@ foreach (var (level, pull) in new[] { ("5", "K"), ("1", "J"), ("6", "KM") })
         var kind = ArrayKind.Of(level); var h = Host(); var a = ArrayFiles.Create("Test", kind, Ps("JKLM"[..Math.Max(3, kind.Min)]), ArrayFiles.MinPiece); h.Create(a); var f = h.FolderFor(a); var s1 = Put(f, "a", 20);
         foreach (var c in pull) { Out(c.ToString()); True(h.Drop(a.Id, a.Pieces.First(p => p.Place.Key == c.ToString()).Index), "array was lost"); }
         Eq(s1, Sum(f, "a"), "file while short"); var s2 = Put(f, "b", 15); Eq(s2, Sum(f, "b"), "new file while short"); Eq(pull.Length, h.Status(a.Id, a.N).Pieces.Count(p => p == PieceState.Out), "out");
-        foreach (var c in pull) { In(c.ToString()); h.Join(a.Id, a.Pieces.First(p => p.Place.Key == c.ToString())); }
+        foreach (var c in pull) { In(c.ToString()); h.Join(a.Id, a.Pieces.First(p => p.Place.Key == c.ToString()), a.N); }
         var s = Settle(h, a); True(s.Pieces.All(p => p == PieceState.Ok), "rebuild: " + string.Join(",", s.Pieces)); h.Verify(a.Id); Thread.Sleep(300); Eq(0L, Settle(h, a).Mismatches, "mismatches");
         // The rebuilt sticks must really hold the data: drop different ones and read again.
         foreach (var p in a.Pieces.Where(p => !pull.Contains(p.Place.Key)).Take(kind.CanLose(a.N))) True(h.Drop(a.Id, p.Index), "lost");
         Eq(s1, Sum(f, "a"), "file from rebuilt sticks"); Eq(s2, Sum(f, "b"), "second file from rebuilt sticks"); h.Stop(a.Id, false); Clean(h);
     });
+foreach (var level in new[] { "5", "1", "6" })
+    Test($"RAID {level}: replace a lost stick with a new one, then the old one returns", () =>
+    {
+        var kind = ArrayKind.Of(level); int n = level == "6" ? 4 : level == "5" ? 3 : 2; var used = "JKLM"[..n]; var fresh = "KLMN"[n - 1].ToString(); if (level == "6") In("N"); var h = Host(); var a = ArrayFiles.Create("Rep", kind, Ps(used), ArrayFiles.MinPiece); h.Create(a); var f = h.FolderFor(a); var s1 = Put(f, "a", 20);
+        Out("K"); True(h.Drop(a.Id, 2), "lost"); var s2 = Put(f, "b", 10); var left = ArrayFiles.Scan(Ps(used.Replace("K", ""))).Single(); var made = ArrayFiles.Replace(left, 2, P(fresh)); h.Join(a.Id, made, a.N);
+        True(Settle(h, a).Pieces.All(p => p == PieceState.Ok), "not whole"); h.Verify(a.Id); Thread.Sleep(300); Eq(0L, Settle(h, a).Mismatches, "mismatches"); True(h.Drop(a.Id, 1), "lost 1"); Eq(s1, Sum(f, "a"), "a from the new stick"); Eq(s2, Sum(f, "b"), "b from the new stick"); h.Stop(a.Id, false);
+        In("K"); var all = ArrayFiles.Scan(Ps(used + fresh)).Single(); Eq("K", all.Old.Single().Place.Key, "old one"); h.Start(all, false); True(Settle(h, a).Pieces.All(p => p == PieceState.Ok), "not whole after restart"); Eq(s1, Sum(f, "a"), "a"); Eq(s2, Sum(f, "b"), "b"); h.Stop(a.Id, false); ArrayFiles.Delete(all); Clean(h);
+    });
+Test("RAID 5: a replacement prepared while stopped is filled in at the next start", () =>
+{
+    var h = Host(); var a = ArrayFiles.Create("Rep", ArrayKind.Of("5"), Ps("JKL"), ArrayFiles.MinPiece); h.Create(a); var f = h.FolderFor(a); var s1 = Put(f, "a", 20); h.Stop(a.Id, false);
+    ArrayFiles.Replace(ArrayFiles.Scan(Ps("JK")).Single(), 3, P("M")); h.Start(ArrayFiles.Scan(Ps("JKM")).Single(), false); True(Settle(h, a).Pieces.All(p => p == PieceState.Ok), "not whole"); True(h.Drop(a.Id, 1), "lost"); Eq(s1, Sum(f, "a"), "a"); h.Stop(a.Id, false); ArrayFiles.Delete(ArrayFiles.Scan(Ps("JKLM")).Single()); Clean(h);
+});
+Test("mirror: add another copy while it runs, and again while stopped", () =>
+{
+    var h = Host(); var a = ArrayFiles.Create("Mir", ArrayKind.Of("1"), Ps("JK"), ArrayFiles.MinPiece); h.Create(a); var f = h.FolderFor(a); var s1 = Put(f, "a", 20);
+    var p3 = ArrayFiles.Replace(ArrayFiles.Scan(Ps("JK")).Single(), 3, P("L")); var three = ArrayFiles.Scan(Ps("JKL")).Single(); Eq(3, three.N, "n"); h.Join(a.Id, p3, 3); var s = Settle(h, three); True(s.Pieces.Length == 3 && s.Pieces.All(p => p == PieceState.Ok), "three: " + string.Join(",", s.Pieces));
+    True(h.Drop(a.Id, 1) && h.Drop(a.Id, 2), "lost"); Eq(s1, Sum(f, "a"), "from the third alone"); h.Stop(a.Id, false); h.Start(three, false); True(Settle(h, three).Pieces.All(p => p == PieceState.Ok), "restart"); h.Stop(a.Id, false);
+    ArrayFiles.Replace(ArrayFiles.Scan(Ps("JKL")).Single(), 4, P("M")); var four = ArrayFiles.Scan(Ps("JKLM")).Single(); h.Start(four, false); s = Settle(h, four); True(s.Pieces.Length == 4 && s.Pieces.All(p => p == PieceState.Ok), "four: " + string.Join(",", s.Pieces)); True(h.Drop(a.Id, 1) && h.Drop(a.Id, 2) && h.Drop(a.Id, 3), "lost"); Eq(s1, Sum(f, "a"), "from the fourth alone"); h.Stop(a.Id, false); ArrayFiles.Delete(four); Clean(h);
+});
 Test("RAID 5: start with one stick missing, then add the out-of-date one", () =>
 {
     var h = Host(); var a = ArrayFiles.Create("Test", ArrayKind.Of("5"), Ps("JKL"), ArrayFiles.MinPiece); h.Create(a); var f = h.FolderFor(a); var s1 = Put(f, "a", 10); h.Stop(a.Id, false);

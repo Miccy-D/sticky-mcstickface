@@ -143,6 +143,10 @@
                   <Button Classes="main" Content="Open folder" IsVisible="{Binding IsRunning}" Click="OpenArray"/>
                   <Button Classes="quiet" Content="Stop array" IsVisible="{Binding IsRunning}" Click="StopArray" ToolTip.Tip="Do this before unplugging its sticks"/>
                   <Button Classes="quiet" Content="Bring failed stick back" IsVisible="{Binding CanRepair}" Click="RepairArray"/>
+                  <Button Classes="main" Content="Replace missing stick" IsVisible="{Binding CanReplace}" Click="AskReplaceStick" ToolTip.Tip="Rebuild what was on a lost stick onto another one"/>
+                  <Button Classes="quiet" Content="Returned stick" IsVisible="{Binding HasOld}" Click="AskOld" ToolTip.Tip="Choose what to do with a stick that has been replaced"/>
+                  <Button Classes="quiet" Content="Add another copy" IsVisible="{Binding CanCopy}" Click="AskCopy" ToolTip.Tip="Add one more stick to this mirror"/>
+                  <Button Classes="quiet" Content="Stop using spare" IsVisible="{Binding HasSpare}" Click="DropSpares"/>
                   <Button Classes="quiet" Content="Check sticks agree" IsVisible="{Binding CanVerify}" Click="VerifyArray"/>
                   <Button Classes="danger" Content="Delete this array" IsVisible="{Binding CanDelete}" Click="AskDeleteArray"/>
                 </WrapPanel>
@@ -364,16 +368,18 @@
     </Border>
 
     <Border Name="SettingsSheet" IsVisible="False" Background="#C00A0C0F">
-      <Border Width="480" MaxHeight="700" Margin="0,24" Background="#1B2028" BorderBrush="#323A46" BorderThickness="1" CornerRadius="16" Padding="26,24" HorizontalAlignment="Center" VerticalAlignment="Center">
-        <StackPanel Spacing="9">
+      <Border Width="480" MaxHeight="700" Margin="0,24" Background="#1B2028" BorderBrush="#323A46" BorderThickness="1" CornerRadius="16" Padding="26,24,14,24" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <ScrollViewer><StackPanel Spacing="8" Margin="0,0,12,0">
           <TextBlock Text="Settings" FontSize="19" FontWeight="SemiBold"/>
           <Border Classes="section" Padding="16,9"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Unlock sticks automatically" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="Tries your shared password once each time a stick is plugged in."/></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoUnlock}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="Unlock sticks automatically"/></Grid></Border>
+          <Border Classes="section" Padding="16,9"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Set up new sticks" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="Works through Kingston's setup window with your shared password. Accepts Kingston's licence for you."/></StackPanel><ToggleSwitch Name="SetupSwitch" Grid.Column="1" Click="ToggleSetup" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="Set up new sticks"/></Grid></Border>
+          <Border Classes="section" Padding="16,9"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Replace array sticks without asking" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="If a running array is missing a stick, the next brand new one takes its place."/></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoReplace}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="Replace array sticks without asking"/></Grid></Border>
           <Border Classes="section" Padding="16,9"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Stay in front" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="Keeps this window above the folders Windows opens for a new stick, then lets go."/></StackPanel><ToggleSwitch Grid.Column="1" IsChecked="{Binding StayInFront}" OnContent="" OffContent="" MinWidth="0" AutomationProperties.Name="Stay in front"/></Grid></Border>
           <Border Classes="section" Padding="16,9"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Shared password" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="Kept in Windows Credential Manager on this PC."/></StackPanel><Button Grid.Column="1" Classes="quiet" Content="{Binding PasswordButton}" Click="PasswordFromSettings" VerticalAlignment="Center"/></Grid></Border>
           <Border Classes="section" Padding="16,9"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="What it needs" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="Checks this PC and gives the exact command for anything missing."/></StackPanel><Button Grid.Column="1" Classes="quiet" Content="Check this PC" Click="NeedsFromSettings" VerticalAlignment="Center"/></Grid></Border>
           <Border Classes="section" Padding="16,9"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><StackPanel Spacing="2"><TextBlock Text="Activity log" FontWeight="SemiBold"/><TextBlock Classes="dim" FontSize="13" TextWrapping="Wrap" Text="A record of what the app has done. It stays on this PC."/></StackPanel><Button Grid.Column="1" Classes="quiet" Content="Open log" Click="OpenLog" VerticalAlignment="Center"/></Grid></Border>
           <Button Name="SettingsClose" Classes="main" Content="Close" Click="CloseSettings" HorizontalAlignment="Right"/>
-        </StackPanel>
+        </StackPanel></ScrollViewer>
       </Border>
     </Border>
 
@@ -415,8 +421,13 @@
           <TextBlock Name="AskTitle" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap"/>
           <ScrollViewer MaxHeight="320"><SelectableTextBlock Name="AskText" TextWrapping="Wrap" LineHeight="21"/></ScrollViewer>
           <Grid Name="AskPick" ColumnDefinitions="*,*" ColumnSpacing="10"><ComboBox Name="PickPiece" HorizontalAlignment="Stretch"/><ComboBox Name="PickStick" Grid.Column="1" HorizontalAlignment="Stretch"/></Grid>
-          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right"><Button Name="AskNo" Classes="quiet" Content="Cancel" Click="CloseAsk"/><Button Name="AskAlt" Classes="quiet" Click="AskAltGo"/><Button Name="AskYes" Classes="main" Click="AskGo"/></StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right"><Button Name="AskNo" Classes="quiet" Content="Cancel" Click="CloseAsk"/><Button Name="AskAlt2" Classes="quiet" Click="AskAlt2Go"/><Button Name="AskAlt" Classes="quiet" Click="AskAltGo"/><Button Name="AskYes" Classes="main" Click="AskGo"/></StackPanel>
         </StackPanel>
+      </Border>
+    </Border>
+    <Border Name="ClosingSheet" IsVisible="False" Background="#C00A0C0F">
+      <Border Width="430" Background="#1B2028" BorderBrush="#323A46" BorderThickness="1" CornerRadius="16" Padding="26,24" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="12"><TextBlock Name="ClosingTitle" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock Name="ClosingText" TextWrapping="Wrap" LineHeight="21"/><ProgressBar IsIndeterminate="True" Height="4" MinHeight="4"/></StackPanel>
       </Border>
     </Border>
     <Border Name="DropHint" IsVisible="False" IsHitTestVisible="False" Background="#F2B84B" CornerRadius="20" Padding="20,10" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,26"><TextBlock Name="DropText" Foreground="#1A1408" FontWeight="SemiBold" MaxWidth="600" TextTrimming="CharacterEllipsis"/></Border>

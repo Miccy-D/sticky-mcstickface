@@ -4,7 +4,7 @@ Sticky McStickface has no accounts, analytics or advertising, and it sends nothi
 
 It keeps these on your PC:
 - Your shared stick password, in Windows Credential Manager (`StickyMcStickface/DT5000`).
-- Settings: stick names, USB device IDs (which include serial numbers), failed-try counts and trusted software versions.
+- Settings: stick names, USB device IDs (which include serial numbers), failed-try counts, trusted software versions, and which sticks have been used, replaced or kept as spares.
 - An activity log.
 
 Settings and the log are in `%LOCALAPPDATA%\StickyMcStickface`.
@@ -17,6 +17,10 @@ Settings and the log are in `%LOCALAPPDATA%\StickyMcStickface`.
 - **Save full report** saves a file on your Desktop and sends nothing. It is not cleaned. It includes the activity log, stick, vault and array names, connected USB drives and their serial numbers, the paths of running Kingston programs (which can include your Windows user name), the name of your Linux system, and the names and sizes of files at the top level of your unlocked sticks. Send it only to someone you trust.
 
 None of these include your password, or the names or contents of files inside a vault.
+
+## Setting up new sticks
+
+If you agree, the app fills in Kingston's setup window for you. Your shared password goes only into that window, and the contact details are left blank. The reminder it sets is a fixed line, usually "Set up with Sticky McStickface". Anyone who plugs in the stick can read it, and it gives nothing away about your password.
 
 ## Removing everything
 
