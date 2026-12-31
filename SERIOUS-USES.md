@@ -21,23 +21,30 @@ A vault needs any K of its N sticks. Those two numbers set two different protect
 - **K is how many people must agree.** With K at 3, two people acting together get nothing.
 - **N minus K is how many sticks you can lose.** With 3 of 5, two can burn, break or go missing.
 
-| Security idea | How a vault helps | What it doesn't do |
-| --- | --- | --- |
-| **Split knowledge** | NIST describes [splitting a key into shares](https://csrc.nist.gov/glossary/term/split_knowledge) so that fewer than K shares reveal nothing about it, except possibly its length. A vault uses Shamir's scheme, which is designed to do this. | Protect the key once the vault is open |
-| **Two or three person control** | Give each person one stick and nobody can open it alone. NIST gives [the two-person rule](https://csrc.nist.gov/glossary/term/separation_of_duty) as an example of separation of duty. | Prove who was in the room, or stop one person collecting K sticks |
-| **No single point of failure** | Any K sticks work, so there is no master stick to lose. | Save you if too many go. There is no recovery |
-| **Separate places** | Pieces can sit in different safes, buildings or towns. | Work without bringing K of them to one PC |
+**Split knowledge**
+- **It helps:** NIST describes [splitting a key into shares](https://csrc.nist.gov/glossary/term/split_knowledge) so that fewer than K shares reveal nothing about it, except possibly its length. A vault uses Shamir's scheme, which is designed to do this.
+- **It doesn't:** protect the key once the vault is open.
+
+**Two or three person control**
+- **It helps:** Give each person one stick and nobody can open it alone. NIST gives [the two-person rule](https://csrc.nist.gov/glossary/term/separation_of_duty) as an example of separation of duty.
+- **It doesn't:** prove who was in the room, or stop one person collecting K sticks.
+
+**No single point of failure**
+- **It helps:** Any K sticks work, so there is no master stick to lose.
+- **It doesn't:** save you if too many go. There is no recovery.
+
+**Separate places**
+- **It helps:** Pieces can sit in different safes, buildings or towns.
+- **It doesn't:** work without bringing K of them to one PC.
 
 ## Where it fits
 
-| Use | What goes in | A sensible start |
-| --- | --- | --- |
-| **Emergency admin access** ("break glass") | The password and recovery codes for an emergency admin account | 2 of 3, or 3 of 5 for a larger team |
-| **Backup recovery key** | The key or passphrase that decrypts your backups | 3 of 5, with two held off site |
-| **Root or signing key** | An offline copy of a private key and the notes to restore it | 3 of 5 |
-| **Handover of a small business** | Where things are, who to call, how to get in | 2 of 3: owner, deputy, solicitor |
-| **Family papers** | A will's location, account list, instructions | 2 of 3 or 3 of 5 |
-| **Teaching** | A harmless secret | 3 of 5, so a class can watch 2 fail and 3 work |
+- **Emergency admin access** ("break glass"): the password and recovery codes for an emergency admin account. **Try 2 of 3, or 3 of 5 for a larger team.**
+- **Backup recovery key**: the key or passphrase that decrypts your backups. **Try 3 of 5, with two held off site.**
+- **Root or signing key**: an offline copy of a private key and the notes to restore it. **Try 3 of 5.**
+- **Handover of a small business**: where things are, who to call, how to get in. **Try 2 of 3: owner, deputy, solicitor.**
+- **Family papers**: a will's location, account list, instructions. **Try 2 of 3 or 3 of 5.**
+- **Teaching**: a harmless secret. **Try 3 of 5, so a class can watch 2 fail and 3 work.**
 
 Emergency access is a good match for the idea. Microsoft advises keeping emergency account credentials in [secure, fireproof safes in separate locations](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access). The UK's NCSC says only authorised people should have access to them, and that access should be [monitored and audited](https://www.ncsc.gov.uk/files/ncsc-principles-for-secure-privileged-access-workstations--paws-.pdf). A vault helps with the first. The second is up to you.
 
