@@ -73,7 +73,7 @@ Files are encrypted, then the data and key are split so that, for example, any 3
 
 ## Arrays
 Each stick holds one large file in a folder called `StickyArray`. Linux joins those files with its standard `mdadm` software and shows the result as a folder in File Explorer. No stick is formatted, and vaults and other files can stay on the same sticks.
-- **It is an experiment.** Keep another copy of anything you store. On real DT5000 sticks through WSL, a four-stick RAID 6 array has been made, checked, run with one stick pulled out, and rebuilt when it came back. The returned stick needed **Try again** to unlock; version 0.5 now makes that second go itself, but this has only been tested on a simulated stick so far.
+- **It is an experiment.** Keep another copy of anything you store. On real DT5000 sticks through WSL, a four-stick RAID 6 array has been made, checked, run with one stick pulled out, and rebuilt when it came back. In version 0.5 a returned stick has unlocked and been rebuilt without help.
 - Choose RAID 5, RAID 1, RAID 6, RAID 0 or a spanned volume (JBOD). The last two lose everything if one stick is lost.
 - **Click Stop array before unplugging its sticks.** With RAID 5, 1 or 6 you can pull a stick out for fun. It rejoins and is rebuilt when it comes back.
 - A running array also gets its own drive letter if Windows allows it, so **This PC** shows its size and free space. The app tries this each time an array starts, and removes the letter when it stops. If Windows won't do it, the array stays a folder and the app shows its space.

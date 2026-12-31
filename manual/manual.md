@@ -167,7 +167,7 @@ An array joins sticks into one folder that you use like a drive: copy files in, 
 
 ### See how much will fit
 
-When an array starts, the app asks Windows to give it a drive letter, usually Z. Open **This PC** to see its size and free space, like any other drive. The array's card tells you which letter it has.
+When an array starts, the app asks Windows to give it a drive letter, usually Z. Open **This PC** and look for **Network Drive** to see its size and free space. Windows calls it that because it reaches Linux as if over a network, but the files are on your sticks. The array's card tells you which letter it has.
 
 If Windows won't give it a letter, the array stays a folder and its card shows the space instead. A folder's **Properties** in Windows only adds up the files in it, so an empty array says 0 bytes.
 
