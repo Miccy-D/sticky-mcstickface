@@ -24,7 +24,7 @@
     <EmbeddedResource Include="../QUIZ.md" LogicalName="manual/QUIZ.md" />
     <EmbeddedResource Include="../manual/*.*" LogicalName="manual/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Voices/*.*" LogicalName="voices/%(Filename)%(Extension)" />
-    <PackageReference Include="Concentus" Version="2.2.2" />
+    <PackageReference Include="Concentus" Version="2.2.3" />
     <PackageReference Include="Avalonia" Version="11.3.24" />
     <PackageReference Include="Avalonia.Desktop" Version="11.3.24" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24" />
